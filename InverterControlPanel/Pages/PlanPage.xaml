@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="InverterControlPanel.Pages.PlanPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:chart="clr-namespace:Syncfusion.Maui.Charts;assembly=Syncfusion.Maui.Charts"
+    xmlns:model="clr-namespace:InverterControlPanel.PageModels">
+
+    <ScrollView x:DataType="model:AreaSeriesViewModel">
+        <VerticalStackLayout Padding="30,0" Spacing="25">
+
+            <!--
+            <chart:SfCartesianChart x:Name="Chart" PaletteBrushes="{AppThemeBinding Light={StaticResource PaletteBrushesLight}, Dark={StaticResource PaletteBrushesDark}}" HorizontalOptions="Fill" VerticalOptions="Fill">
+            -->
+            <chart:SfCartesianChart MinimumHeightRequest="600">
+                <chart:SfCartesianChart.Resources>
+                    <DoubleCollection x:Key="dashArray">
+                        <x:Double>10</x:Double>
+                        <x:Double>10</x:Double>
+                    </DoubleCollection>
+                </chart:SfCartesianChart.Resources>
+
+                <chart:SfCartesianChart.Legend>
+                    <chart:ChartLegend ToggleSeriesVisibility="True" />
+                </chart:SfCartesianChart.Legend>
+                <!--
+                <chart:SfCartesianChart.BindingContext>
+                    <model:AreaSeriesViewModel/>
+                </chart:SfCartesianChart.BindingContext>
+                -->
+                <chart:SfCartesianChart.Title>
+                    <Label
+                        Margin="0"
+                        FontSize="16"
+                        HorizontalOptions="Fill"
+                        HorizontalTextAlignment="Center"
+                        Text="Inverter Day Execution Plan"
+                        VerticalOptions="Center" />
+                </chart:SfCartesianChart.Title>
+
+                <chart:SfCartesianChart.XAxes>
+                    <chart:DateTimeAxis Interval="2" IntervalType="Minutes">
+                        <chart:DateTimeAxis.LabelStyle>
+                            <chart:ChartAxisLabelStyle LabelFormat="hh:mm" />
+                        </chart:DateTimeAxis.LabelStyle>
+                    </chart:DateTimeAxis>
+                </chart:SfCartesianChart.XAxes>
+
+                <chart:SfCartesianChart.YAxes>
+
+
+
+                    <chart:NumericalAxis
+                        x:Name="socY"
+                        Name="socY"
+                        CrossesAt="1000000.0"
+                        Interval="10"
+                        Maximum="101"
+                        Minimum="0">
+                        <chart:NumericalAxis.Title>
+                            <chart:ChartAxisTitle Text="SOC%" />
+                        </chart:NumericalAxis.Title>
+                        <chart:NumericalAxis.LabelStyle>
+                            <chart:ChartAxisLabelStyle LabelFormat="0'%" />
+                        </chart:NumericalAxis.LabelStyle>
+                        <chart:NumericalAxis.AxisLineStyle>
+                            <chart:ChartLineStyle StrokeWidth="2" />
+                        </chart:NumericalAxis.AxisLineStyle>
+                    </chart:NumericalAxis>
+
+                    <chart:NumericalAxis
+                        x:Name="powerY"
+                        Name="powerY"
+                        Interval="1"
+                        Maximum="13"
+                        Minimum="0">
+                        <chart:NumericalAxis.Title>
+                            <chart:ChartAxisTitle Text="Power (kW)" />
+                        </chart:NumericalAxis.Title>
+                        <chart:NumericalAxis.LabelStyle>
+                            <chart:ChartAxisLabelStyle LabelFormat="0'kW" />
+                        </chart:NumericalAxis.LabelStyle>
+                        <chart:NumericalAxis.AxisLineStyle>
+                            <chart:ChartLineStyle StrokeWidth="2" />
+                        </chart:NumericalAxis.AxisLineStyle>
+                    </chart:NumericalAxis>
+                </chart:SfCartesianChart.YAxes>
+
+                <chart:SfCartesianChart.Series>
+                    <!--
+                    <chart:AreaSeries Label="Min Batt SOC" EnableAnimation="{Binding EnableAnimation}" EnableTooltip="True" Stroke="{AppThemeBinding Light={StaticResource series4Light}, Dark={StaticResource series4Dark}}" Fill="{AppThemeBinding Light={StaticResource series4Light30}, Dark={StaticResource series4Dark30}}" StrokeWidth="2" ItemsSource="{Binding AreaData1}" XBindingPath="TimeOfDay" YBindingPath="MinBattCharge" LegendIcon="SeriesType">
+                    -->
+                    <chart:LineSeries
+                        EnableAnimation="{Binding EnableAnimation}"
+                        EnableTooltip="True"
+                        ItemsSource="{Binding AreaData1}"
+                        Label="SOC"
+                        LegendIcon="SeriesType"
+                        StrokeWidth="2"
+                        XBindingPath="TimeOfDay"
+                        YAxisName="socY"
+                        YBindingPath="SOC" />
+                    <!--
+                    <chart:LineSeries Label="Battery Power" EnableAnimation="{Binding EnableAnimation}" EnableTooltip="True"  StrokeWidth="2" ItemsSource="{Binding AreaData1}" XBindingPath="TimeOfDay" YBindingPath="BatteryPower" LegendIcon="SeriesType" YAxisName="powerY">
+
+                    </chart:LineSeries>
+                    -->
+                    <chart:LineSeries
+                        EnableAnimation="{Binding EnableAnimation}"
+                        EnableTooltip="True"
+                        ItemsSource="{Binding AreaData1}"
+                        Label="Bat to Load"
+                        LegendIcon="SeriesType"
+                        StrokeWidth="2"
+                        XBindingPath="TimeOfDay"
+                        YAxisName="powerY"
+                        YBindingPath="BatteryToLoad" />
+
+                    <chart:LineSeries
+                        EnableAnimation="{Binding EnableAnimation}"
+                        EnableTooltip="True"
+                        ItemsSource="{Binding AreaData1}"
+                        Label="Bat to Grid"
+                        LegendIcon="SeriesType"
+                        StrokeWidth="2"
+                        XBindingPath="TimeOfDay"
+                        YAxisName="powerY"
+                        YBindingPath="BatteryToGrid" />
+
+                    <chart:LineSeries
+                        EnableAnimation="{Binding EnableAnimation}"
+                        EnableTooltip="True"
+                        ItemsSource="{Binding AreaData1}"
+                        Label="Solar to Load"
+                        LegendIcon="SeriesType"
+                        StrokeWidth="2"
+                        XBindingPath="TimeOfDay"
+                        YAxisName="powerY"
+                        YBindingPath="SolarToLoad" />
+
+                    <chart:LineSeries
+                        EnableAnimation="{Binding EnableAnimation}"
+                        EnableTooltip="True"
+                        ItemsSource="{Binding AreaData1}"
+                        Label="Solar to Chg"
+                        LegendIcon="SeriesType"
+                        StrokeWidth="2"
+                        XBindingPath="TimeOfDay"
+                        YAxisName="powerY"
+                        YBindingPath="SolarToCharge" />
+
+                    <chart:LineSeries
+                        EnableAnimation="{Binding EnableAnimation}"
+                        EnableTooltip="True"
+                        ItemsSource="{Binding AreaData1}"
+                        Label="Solar to Grid"
+                        LegendIcon="SeriesType"
+                        StrokeWidth="2"
+                        XBindingPath="TimeOfDay"
+                        YAxisName="powerY"
+                        YBindingPath="SolarToGrid" />
+
+                    <chart:LineSeries
+                        EnableAnimation="false"
+                        EnableTooltip="True"
+                        ItemsSource="{Binding AreaData1}"
+                        Label="Min SOC"
+                        LegendIcon="SeriesType"
+                        StrokeDashArray="{StaticResource dashArray}"
+                        StrokeWidth="2"
+                        XBindingPath="TimeOfDay"
+                        YAxisName="socY"
+                        YBindingPath="MinBattCharge" />
+
+                    <chart:LineSeries
+                        EnableAnimation="{Binding EnableAnimation}"
+                        EnableTooltip="True"
+                        ItemsSource="{Binding AreaData1}"
+                        Label="Solar Avail"
+                        LegendIcon="SeriesType"
+                        StrokeWidth="2"
+                        XBindingPath="TimeOfDay"
+                        YAxisName="powerY"
+                        YBindingPath="SolarUnused" />
+
+                    <chart:LineSeries
+                        EnableAnimation="{Binding EnableAnimation}"
+                        EnableTooltip="True"
+                        ItemsSource="{Binding AreaData1}"
+                        Label="Load"
+                        LegendIcon="SeriesType"
+                        StrokeWidth="2"
+                        XBindingPath="TimeOfDay"
+                        YAxisName="powerY"
+                        YBindingPath="Load" />
+
+                    <chart:LineSeries
+                        EnableAnimation="{Binding EnableAnimation}"
+                        EnableTooltip="True"
+                        ItemsSource="{Binding AreaData1}"
+                        Label="Grid to Load"
+                        LegendIcon="SeriesType"
+                        StrokeWidth="2"
+                        XBindingPath="TimeOfDay"
+                        YAxisName="powerY"
+                        YBindingPath="GridToLoad" />
+
+                    <chart:LineSeries
+                        EnableAnimation="{Binding EnableAnimation}"
+                        EnableTooltip="True"
+                        ItemsSource="{Binding AreaData1}"
+                        Label="Grid to Chg"
+                        LegendIcon="SeriesType"
+                        StrokeWidth="2"
+                        XBindingPath="TimeOfDay"
+                        YAxisName="powerY"
+                        YBindingPath="GridToCharge" />
+                </chart:SfCartesianChart.Series>
+
+
+            </chart:SfCartesianChart>
+
+
+
+
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

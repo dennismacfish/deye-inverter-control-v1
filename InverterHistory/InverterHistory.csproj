@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="ConsolidatedPowerReadingCollection.cs" />
+    <Compile Remove="PowerCollection.cs" />
+    <Compile Remove="PowerForecast.cs" />
+    <Compile Remove="PowerReading.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DeyeAPI\DeyeAPI.csproj" />
+    <ProjectReference Include="..\DeyeEnergyUtilities\DeyeEnergyUtilities.csproj" />
+    <ProjectReference Include="..\JsonFileManagement\JsonArchiveManagement.csproj" />
+    <ProjectReference Include="..\Settings\Settings.csproj" />
+    <ProjectReference Include="..\TaranisInterfaces\TaranisInterfaces.csproj" />
+  </ItemGroup>
+
+</Project>

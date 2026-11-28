@@ -1,0 +1,504 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="InverterControlPanel.Pages.TimeOfUsePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:inputs="clr-namespace:Syncfusion.Maui.Inputs;assembly=Syncfusion.Maui.Inputs"
+    xmlns:model="clr-namespace:InverterControlPanel.PageModels"
+    xmlns:picker="clr-namespace:Syncfusion.Maui.Picker;assembly=Syncfusion.Maui.Picker">
+
+
+    <ScrollView x:DataType="model:TimeOfUsePageModel">
+
+        <VerticalStackLayout Padding="30,0" Spacing="25">
+            <Label
+                SemanticProperties.HeadingLevel="Level1"
+                Style="{StaticResource Headline}"
+                Text="Time Of Use Settings" />
+            <Grid
+                ColumnDefinitions="135, 100, 100, 100, 150, 150, 100"
+                ColumnSpacing="10"
+                RowDefinitions="25, 40">
+
+                <Label Text="Solar Sell:" />
+                <CheckBox
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    IsChecked="{Binding TOUSettings.SolarSellEnabled, Mode=TwoWay}"
+                    SemanticProperties.Description="Enable selling of excess Solar" />
+                <Label Grid.Column="2" Text="Max Sell Power:" />
+                <Entry
+                    Grid.Row="0"
+                    Grid.Column="3"
+                    ClearButtonVisibility="WhileEditing"
+                    MaxLength="5"
+                    Placeholder="Max Sell Power"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.MaxSellPower, Mode=TwoWay}"
+                    TextColor="Black" />
+                <Label Grid.Column="4" Text="System Work Mode:" />
+
+                <inputs:SfComboBox
+                    x:Name="comboBox"
+                    Grid.Row="0"
+                    Grid.Column="5"
+                    DisplayMemberPath="Name"
+                    ItemsSource="{Binding SystemWorkMode}"
+                    SelectedValue="{Binding TOUSettings.SystemWorkMode}"
+                    SelectedValuePath="Value"
+                    WidthRequest="250" />
+
+                <Label Text="Auto Buy/Sell:" 
+                    Grid.Row="1"
+                    Grid.Column="0"/>
+                <CheckBox
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    IsChecked="{Binding SettingsInverterControl.UseAutoEnergySell, Mode=TwoWay}"
+                    SemanticProperties.Description="Use automatic generation of Buy / Sell Plan" />
+
+
+            </Grid>
+
+            <Grid
+                ColumnDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto"
+                ColumnSpacing="10"
+                RowDefinitions="25, 35, 35, 35, 35, 35, 35, 35">
+                <Label Grid.Column="0" Text="Start Time" />
+                <Label Grid.Column="1" Text="End Time" />
+                <Label Grid.Column="2" Text="Sell" />
+                <Label Grid.Column="3" Text="Grid Chg" />
+                <Label Grid.Column="4" Text="Bat SOC%" />
+                <Label Grid.Column="5" Text="Power Watts" />
+                <Label Grid.Column="6" Text="Message" />
+
+                <Label
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[0].StartTime, StringFormat='{}{0:hh\\:mm}'}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="OnTimePicker1Tapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <Label
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[1].StartTime, StringFormat='{}{0:hh\\:mm}'}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="OnTimePicker2Tapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <CheckBox
+                    Grid.Row="1"
+                    Grid.Column="2"
+                    IsChecked="{Binding TOUSettings.TimePeriods[0].Sell, Mode=TwoWay}"
+                    SemanticProperties.Description="Agree to terms and conditions" />
+                <CheckBox
+                    Grid.Row="1"
+                    Grid.Column="3"
+                    IsChecked="{Binding TOUSettings.TimePeriods[0].GridCharge, Mode=TwoWay}"
+                    SemanticProperties.Description="Agree to terms and conditions" />
+                <Entry
+                    Grid.Row="1"
+                    Grid.Column="4"
+                    ClearButtonVisibility="WhileEditing"
+                    HeightRequest="25"
+                    MaxLength="3"
+                    Placeholder="SOC%"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.TimePeriods[0].BatterySOC, Mode=TwoWay}"
+                    TextColor="Black" />
+
+                <Entry
+                    Grid.Row="1"
+                    Grid.Column="5"
+                    ClearButtonVisibility="WhileEditing"
+                    HeightRequest="25"
+                    MaxLength="5"
+                    Placeholder="Power"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.TimePeriods[0].Power, Mode=TwoWay}"
+                    TextColor="Black" />
+
+                <Label
+                    Grid.Row="1"
+                    Grid.Column="6"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[0].StartTime_State.Message}" />
+
+                <Label
+                    Grid.Row="2"
+                    Grid.Column="0"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[1].StartTime, StringFormat='{}{0:hh\\:mm}'}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="OnTimePicker2Tapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <Label
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[2].StartTime, StringFormat='{}{0:hh\\:mm}'}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="OnTimePicker3Tapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <CheckBox
+                    Grid.Row="2"
+                    Grid.Column="2"
+                    IsChecked="{Binding TOUSettings.TimePeriods[1].Sell, Mode=TwoWay}"
+                    SemanticProperties.Description="Agree to terms and conditions" />
+                <CheckBox
+                    Grid.Row="2"
+                    Grid.Column="3"
+                    IsChecked="{Binding TOUSettings.TimePeriods[1].GridCharge, Mode=TwoWay}"
+                    SemanticProperties.Description="Agree to terms and conditions" />
+                <Entry
+                    Grid.Row="2"
+                    Grid.Column="4"
+                    ClearButtonVisibility="WhileEditing"
+                    HeightRequest="25"
+                    MaxLength="3"
+                    Placeholder="SOC%"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.TimePeriods[1].BatterySOC, Mode=TwoWay}"
+                    TextColor="Black" />
+
+                <Entry
+                    Grid.Row="2"
+                    Grid.Column="5"
+                    ClearButtonVisibility="WhileEditing"
+                    HeightRequest="25"
+                    MaxLength="5"
+                    Placeholder="Power"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.TimePeriods[1].Power, Mode=TwoWay}"
+                    TextColor="Black" />
+
+                <Label
+                    Grid.Row="2"
+                    Grid.Column="6"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[1].StartTime_State.Message}" />
+
+                <Label
+                    Grid.Row="3"
+                    Grid.Column="0"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[2].StartTime, StringFormat='{}{0:hh\\:mm}'}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="OnTimePicker3Tapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <Label
+                    Grid.Row="3"
+                    Grid.Column="1"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[3].StartTime, StringFormat='{}{0:hh\\:mm}'}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="OnTimePicker4Tapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <CheckBox
+                    Grid.Row="3"
+                    Grid.Column="2"
+                    IsChecked="{Binding TOUSettings.TimePeriods[2].Sell, Mode=TwoWay}"
+                    SemanticProperties.Description="Agree to terms and conditions" />
+                <CheckBox
+                    Grid.Row="3"
+                    Grid.Column="3"
+                    IsChecked="{Binding TOUSettings.TimePeriods[2].GridCharge, Mode=TwoWay}"
+                    SemanticProperties.Description="Agree to terms and conditions" />
+                <Entry
+                    Grid.Row="3"
+                    Grid.Column="4"
+                    ClearButtonVisibility="WhileEditing"
+                    HeightRequest="25"
+                    MaxLength="3"
+                    Placeholder="SOC%"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.TimePeriods[2].BatterySOC, Mode=TwoWay}"
+                    TextColor="Black" />
+
+                <Entry
+                    Grid.Row="3"
+                    Grid.Column="5"
+                    ClearButtonVisibility="WhileEditing"
+                    HeightRequest="25"
+                    MaxLength="5"
+                    Placeholder="Power"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.TimePeriods[2].Power, Mode=TwoWay}"
+                    TextColor="Black" />
+
+                <Label
+                    Grid.Row="3"
+                    Grid.Column="6"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[2].StartTime_State.Message}" />
+
+                <Label
+                    Grid.Row="4"
+                    Grid.Column="0"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[3].StartTime, StringFormat='{}{0:hh\\:mm}'}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="OnTimePicker4Tapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <Label
+                    Grid.Row="4"
+                    Grid.Column="1"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[4].StartTime, StringFormat='{}{0:hh\\:mm}'}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="OnTimePicker5Tapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <CheckBox
+                    Grid.Row="4"
+                    Grid.Column="2"
+                    IsChecked="{Binding TOUSettings.TimePeriods[3].Sell, Mode=TwoWay}"
+                    SemanticProperties.Description="Agree to terms and conditions" />
+                <CheckBox
+                    Grid.Row="4"
+                    Grid.Column="3"
+                    IsChecked="{Binding TOUSettings.TimePeriods[3].GridCharge, Mode=TwoWay}"
+                    SemanticProperties.Description="Agree to terms and conditions" />
+                <Entry
+                    Grid.Row="4"
+                    Grid.Column="4"
+                    ClearButtonVisibility="WhileEditing"
+                    HeightRequest="25"
+                    MaxLength="3"
+                    Placeholder="SOC%"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.TimePeriods[3].BatterySOC, Mode=TwoWay}"
+                    TextColor="Black" />
+
+                <Entry
+                    Grid.Row="4"
+                    Grid.Column="5"
+                    ClearButtonVisibility="WhileEditing"
+                    HeightRequest="25"
+                    MaxLength="5"
+                    Placeholder="Power"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.TimePeriods[3].Power, Mode=TwoWay}"
+                    TextColor="Black" />
+
+                <Label
+                    Grid.Row="4"
+                    Grid.Column="6"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[3].StartTime_State.Message}" />
+
+                <Label
+                    Grid.Row="5"
+                    Grid.Column="0"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[4].StartTime, StringFormat='{}{0:hh\\:mm}'}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="OnTimePicker5Tapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <Label
+                    Grid.Row="5"
+                    Grid.Column="1"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[5].StartTime, StringFormat='{}{0:hh\\:mm}'}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="OnTimePicker6Tapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <CheckBox
+                    Grid.Row="5"
+                    Grid.Column="2"
+                    IsChecked="{Binding TOUSettings.TimePeriods[4].Sell, Mode=TwoWay}"
+                    SemanticProperties.Description="Agree to terms and conditions" />
+                <CheckBox
+                    Grid.Row="5"
+                    Grid.Column="3"
+                    IsChecked="{Binding TOUSettings.TimePeriods[4].GridCharge, Mode=TwoWay}"
+                    SemanticProperties.Description="Agree to terms and conditions" />
+                <Entry
+                    Grid.Row="5"
+                    Grid.Column="4"
+                    ClearButtonVisibility="WhileEditing"
+                    HeightRequest="25"
+                    MaxLength="3"
+                    Placeholder="SOC%"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.TimePeriods[4].BatterySOC, Mode=TwoWay}"
+                    TextColor="Black" />
+
+                <Entry
+                    Grid.Row="5"
+                    Grid.Column="5"
+                    ClearButtonVisibility="WhileEditing"
+                    HeightRequest="25"
+                    MaxLength="5"
+                    Placeholder="Power"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.TimePeriods[4].Power, Mode=TwoWay}"
+                    TextColor="Black" />
+
+                <Label
+                    Grid.Row="5"
+                    Grid.Column="6"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[4].StartTime_State.Message}" />
+
+                <Label
+                    Grid.Row="6"
+                    Grid.Column="0"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[5].StartTime, StringFormat='{}{0:hh\\:mm}'}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="OnTimePicker6Tapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <Label
+                    Grid.Row="6"
+                    Grid.Column="1"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[0].StartTime, StringFormat='{}{0:hh\\:mm}'}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="OnTimePicker1Tapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <CheckBox
+                    Grid.Row="6"
+                    Grid.Column="2"
+                    IsChecked="{Binding TOUSettings.TimePeriods[5].Sell, Mode=TwoWay}"
+                    SemanticProperties.Description="Agree to terms and conditions" />
+                <CheckBox
+                    Grid.Row="6"
+                    Grid.Column="3"
+                    IsChecked="{Binding TOUSettings.TimePeriods[5].GridCharge, Mode=TwoWay}"
+                    SemanticProperties.Description="Agree to terms and conditions" />
+                <Entry
+                    Grid.Row="6"
+                    Grid.Column="4"
+                    ClearButtonVisibility="WhileEditing"
+                    HeightRequest="25"
+                    MaxLength="3"
+                    Placeholder="SOC%"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.TimePeriods[5].BatterySOC, Mode=TwoWay}"
+                    TextColor="Black" />
+
+                <Entry
+                    Grid.Row="6"
+                    Grid.Column="5"
+                    ClearButtonVisibility="WhileEditing"
+                    HeightRequest="25"
+                    MaxLength="5"
+                    Placeholder="Power"
+                    PlaceholderColor="Gray"
+                    Text="{Binding TOUSettings.TimePeriods[5].Power, Mode=TwoWay}"
+                    TextColor="Black" />
+
+                <Label
+                    Grid.Row="6"
+                    Grid.Column="6"
+                    Padding="0,10"
+                    Text="{Binding TOUSettings.TimePeriods[5].StartTime_State.Message}" />
+
+                <Button
+                    Grid.Row="7"
+                    Grid.Column="1"
+                    Clicked="OnCancelButtonClicked"
+                    HorizontalOptions="End"
+                    IsEnabled="{Binding TOUSettings.HasChanged, Mode=OneWay}"
+                    Text="Cancel">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CommonStates">
+
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="0.8" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOver" />
+
+                                <VisualState x:Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Green" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </VisualState.Setters>
+                                </VisualState>
+
+                                <!--  State when IsEnabled="False"  -->
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Gray" />
+                                        <Setter Property="TextColor" Value="LightGray" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                </Button>
+
+                <Button
+                    Grid.Row="7"
+                    Grid.Column="2"
+                    Clicked="OnSaveButtonClicked"
+                    HorizontalOptions="Center"
+                    IsEnabled="{Binding TOUSettings.HasChanged, Mode=OneWay}"
+                    Text="Save">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CommonStates">
+
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="0.8" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOver" />
+
+                                <VisualState x:Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Green" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </VisualState.Setters>
+                                </VisualState>
+
+                                <!--  State when IsEnabled="False"  -->
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Gray" />
+                                        <Setter Property="TextColor" Value="LightGray" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                </Button>
+
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

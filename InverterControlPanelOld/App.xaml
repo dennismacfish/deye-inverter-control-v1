@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<Application
+    x:Class="InverterControlPanel.App"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:gauge="clr-namespace:Syncfusion.Maui.Gauges;assembly=Syncfusion.Maui.Gauges"
+    xmlns:local="clr-namespace:InverterControlPanel">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="Entry">
+                <Setter Property="FontAutoScalingEnabled" Value="False" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="VisualStateManager.VisualStateGroups">
+                    <VisualStateGroupList>
+                        <VisualStateGroup Name="CommonStates">
+                            <VisualState Name="Normal">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="LightGray" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState Name="Focused">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="LightBlue" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="DarkGray" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState Name="PointerOver">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="LightBlue" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </Setter>
+            </Style>
+
+            <Style TargetType="Label">
+                <Setter Property="FontAutoScalingEnabled" Value="False" />
+            </Style>
+
+
+            <Style TargetType="gauge:SfRadialGauge">
+                <Setter Property="HeightRequest" Value="140" />
+                <Setter Property="WidthRequest" Value="140" />
+            </Style>
+
+            <Style TargetType="gauge:NeedlePointer">
+                <Setter Property="NeedleLengthUnit" Value="Factor" />
+                <Setter Property="NeedleLength" Value="0.55" />
+                <Setter Property="NeedleStartWidth" Value="1" />
+                <Setter Property="NeedleEndWidth" Value="4" />
+                <Setter Property="NeedleFill" Value="Black" />
+            </Style>
+
+            <Style TargetType="gauge:GaugeLabelStyle">
+                <Setter Property="FontSize" Value="7" />
+                <Setter Property="FontAttributes" Value="None" />
+                <Setter Property="TextColor" Value="Black" />
+            </Style>
+
+            <Style TargetType="Button">
+                <Setter Property="FontAutoScalingEnabled" Value="False" />
+            </Style>
+
+            <!--  Add other text-bearing controls if necessary  -->
+        </ResourceDictionary>
+
+    </Application.Resources>
+</Application>

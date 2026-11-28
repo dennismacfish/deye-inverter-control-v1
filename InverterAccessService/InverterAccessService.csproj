@@ -1,0 +1,57 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-InverterAccessService-39e88404-91ed-4b69-af3b-e697a3c3fbda</UserSecretsId>
+    <!-- Force reflection-based serialization/deserialization to stay ON -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="logs\**" />
+    <Content Remove="logs\**" />
+    <EmbeddedResource Remove="logs\**" />
+    <None Remove="logs\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.14" />
+    <PackageReference Include="Serilog" Version="4.4.0" />
+    <PackageReference Include="Serilog.AspNetCore" Version="11.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageReference Include="SolarCalculator" Version="3.6.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AmberAccessUtilities\AmberAccessUtilities.csproj" />
+    <ProjectReference Include="..\AmberElectricityAPI-main\AmberElectricityAPI.csproj" />
+    <ProjectReference Include="..\DeyeEnergyUtilities\DeyeEnergyUtilities.csproj" />
+    <ProjectReference Include="..\InverterHistory\InverterHistory.csproj" />
+    <ProjectReference Include="..\InverterModel\InverterModel.csproj" />
+    <ProjectReference Include="..\ModbusUtilities\ModbusUtilities.csproj" />
+    <ProjectReference Include="..\QueueManager\QueueManager.csproj" />
+    <ProjectReference Include="..\Settings\Settings.csproj" />
+    <ProjectReference Include="..\TaranisInterfaces\TaranisInterfaces.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="AnalysisUtilities\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="install-service.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

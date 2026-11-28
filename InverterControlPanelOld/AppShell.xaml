@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="InverterControlPanel.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:InverterControlPanel"
+    Title="Inverter Manager"
+    HeightRequest="500"
+    WidthRequest="500">
+
+    <TabBar>
+
+        <Tab Title="Home" Icon="home_icon.png">
+            <ShellContent ContentTemplate="{DataTemplate local:Pages.MainPage}" />
+        </Tab>
+
+        <Tab Title="Plan" Icon="settings_icon.png">
+            <ShellContent ContentTemplate="{DataTemplate local:Pages.PlanPage}" />
+        </Tab>
+
+
+        <Tab Title="Settings" Icon="settings_icon.png">
+            <ShellContent ContentTemplate="{DataTemplate local:Pages.SettingsPage}" />
+        </Tab>
+
+        <Tab Title="Time of Use" Icon="settings_icon.png">
+            <ShellContent ContentTemplate="{DataTemplate local:Pages.TimeOfUsePage}" />
+        </Tab>
+
+    </TabBar>
+
+</Shell>

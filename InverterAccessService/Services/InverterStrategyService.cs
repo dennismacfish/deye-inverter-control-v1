@@ -1,0 +1,297 @@
+﻿using CommunityToolkit.Mvvm.DependencyInjection;
+using InverterAccessService.AnalysisUtilities;
+using InverterAccessService.Utilities;
+using InverterHistory;
+using Settings;
+using TaranisInterfaces;
+
+namespace InverterAccessService.Services
+{
+    internal class InverterStrategyService : BackgroundService
+    {
+        public EnergySaleInterval[] CurrentSaleIntervals { get; private set; } = Array.Empty<EnergySaleInterval>();
+        private ReadingIntervals_SolarForecast? _solarForecast;
+        public ReadingIntervals_SolarForecast SolarForecast
+        {
+            get
+            {
+                if (_solarForecast is null)
+                    throw new Exception("InverterStrategyService.SolarForecast read while null");
+                return _solarForecast;
+            }
+            private set { _solarForecast = value; }
+        }
+
+        private ReadingIntervals_LoadEstimate? _loadEstimate;
+        public ReadingIntervals_LoadEstimate LoadEstimate
+        {
+            get
+            {
+                if (_loadEstimate is null)
+                    throw new Exception("InverterAccessService.LoadEstimate read while null");
+                return _loadEstimate;
+            }
+            private set { _loadEstimate = value; }
+        }
+
+        private Dictionary<int, IndexRange>? previousDictionary = null;
+
+        private ReadingIntervals_Price? _currentPriceRecords;
+        public ReadingIntervals_Price CurrentPriceRecords
+        {
+            get
+            {
+                if (_currentPriceRecords is null)
+                    throw new Exception("InverterStrategyService.CurrentPriceRecords read while null");
+                return _currentPriceRecords;
+            }
+            private set { _currentPriceRecords = value; }
+        }
+
+        private AmberPriceService _amberPriceService;
+        private QueryInverterService _queryInverterService;
+        private CollectInverterHistoryService _collectInverterHistoryService;
+
+        private SettingsService _settingsService;
+
+        private DateTime? loadedDateEstimates = null;
+
+        private ILogger<InverterStrategyService> logger;
+
+        public InverterStrategyService(
+            SettingsService settingsService,
+            QueryInverterService queryInverterService,
+            AmberPriceService amberPriceService,
+            CollectInverterHistoryService collectInverterHistoryService,
+            ILogger<InverterStrategyService> logger
+        )
+        {
+            _settingsService = settingsService;
+            _queryInverterService = queryInverterService;
+            _amberPriceService = amberPriceService;
+            _collectInverterHistoryService = collectInverterHistoryService;
+            this.logger = logger;
+        }
+
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        {
+            logger.LogInformation("InverterStrategyService - Starting");
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                Exception? exception = null;
+                try
+                {
+                    await StartProcessingAsync(stoppingToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    // Expected when the service is stopped via Ctrl+C; exit gracefully.
+                }
+                catch (Exception e)
+                {
+                    logger.LogError(e, "InverterStrategyService - Threw Unhandled Exception");
+                    exception = e;
+                }
+                finally
+                {
+                    if (exception is not null && !stoppingToken.IsCancellationRequested)
+                    {
+                        logger.LogInformation("InverterStrategyService - Retry after exception in 10 seconds");
+                        await Task.Delay(10000, stoppingToken);
+                    }
+                }
+            }
+            logger.LogInformation("InverterStrategyService - Stopping");
+        }
+
+        public async Task StartProcessingAsync(CancellationToken stoppingToken)
+        {
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                await _queryInverterService.EnergyAndPower_Ready.Task;
+                ushort SOC = (ushort)_queryInverterService.EnergyReading.InvSOC;
+                await _amberPriceService.AmberUtilities.ReadingInterval_Price_Ready.Task;
+
+                // create a shallow copy as we will modify this and do not want to affect other users
+                CurrentPriceRecords = (ReadingIntervals_Price)_amberPriceService.AmberUtilities.CurrentPriceRecords.CreateCopy();
+                logger.LogTrace("InverterStrategyService.StartProcessingAsync CurrentPriceRecords Date: {date} Interval Count {count}"
+                        , CurrentPriceRecords.StartTime.DateTime, CurrentPriceRecords.Intervals.Length);
+
+                // Align current time to current billing time interval
+                DateTime calcTime = IntervalDateTime.AlignDateTime(
+                    DateTime.Now,
+                    IntervalType.FiveMinute
+                );
+
+                // Load current day Solar and Load estimates from history
+                if (loadedDateEstimates == null || loadedDateEstimates.Value.Date != calcTime.Date)
+                {
+                    loadedDateEstimates = calcTime;
+                    (SolarForecast, LoadEstimate) =
+                        await ForecastSolarAndLoad.CalcForecastSolarAndLoadAsync(
+                            calcTime,
+                            IntervalType.FiveMinute,
+                            10,
+                            _settingsService.SettingsAnalysis.AmberApiKey,
+                            logger
+                        );
+                }
+
+                ReadingIntervals_SolarForecast solarForecast;
+                bool usedSolarForecastFactor;
+                (usedSolarForecastFactor, solarForecast) = await CalculateSolarForecastFactorAsync(stoppingToken);
+
+                if (usedSolarForecastFactor)
+                    logger.LogTrace("InverterStrategyService.StartProcessingAsync Factored solarForecast Date: {date} Interval Count {count}"
+                        , solarForecast.StartTime.DateTime, solarForecast.Intervals.Length);
+                else
+                    logger.LogTrace("InverterStrategyService.StartProcessingAsync SolarForecastFactor cannot be calculated");
+
+                // Adjust the Solar, Load and Price estimates such that
+                // the current time interval is the first entry in the arrays
+                ReadingIntervals_Base<ReadingInterval_SolarForecast>.ResetStartTime(
+                    solarForecast!,
+                    calcTime
+                );
+                ReadingIntervals_Base<ReadingInterval_LoadEstimate>.ResetStartTime(
+                    LoadEstimate,
+                    calcTime
+                );
+
+                logger.LogTrace("InverterStrategyService.StartProcessingAsync Time Adjusted solarForecast Date: {date} Interval Count {count}"
+                        , solarForecast.StartTime.DateTime, solarForecast.Intervals.Length);
+                logger.LogTrace("InverterStrategyService.StartProcessingAsync Time Adjusted loadEstimate Date: {date} Interval Count {count}"
+                        , LoadEstimate.StartTime.DateTime, LoadEstimate.Intervals.Length);
+
+                // Note For Prices - ResetStartTime overwrites the Intervals array in the shallow copy
+                // - not affecting the original Intervals
+                ReadingIntervals_Base<ReadingInterval_Price>.ResetStartTime(
+                    CurrentPriceRecords,
+                    calcTime
+                );
+                logger.LogTrace("InverterStrategyService.StartProcessingAsync Time Adjusted CurrentPriceRecords Date: {date} Interval Count {count}"
+                        , CurrentPriceRecords.StartTime.DateTime, CurrentPriceRecords.Intervals.Length);
+
+                SettingsInverter settingsInverter = _settingsService.SettingsInverterCopy;
+                SettingsAnalysis settingsAnalysis = _settingsService.SettingsAnalysisCopy;
+
+                // Prepare the structure for estimating battery capacity over the next 24 hours
+                // and for identifying optimal energy buy and sell points
+                AnalysisIntervals analysisIntervals = new AnalysisIntervals(
+                    settingsAnalysis,
+                    settingsInverter,
+                    solarForecast,
+                    LoadEstimate,
+                    CurrentPriceRecords,
+                    logger
+                );
+
+                if (stoppingToken.IsCancellationRequested)
+                    return;
+
+                DateTime startTime;
+                EnergySaleInterval[] saleIntervals;
+                // Perform Buy / Sell analysis over the next 24 hours
+                (startTime, saleIntervals, previousDictionary) = analysisIntervals.CalculateIntervals(
+                    settingsInverter.Capacity * ((float)SOC / 100.0f)
+                );
+
+                // Save the results for use by InverterControlService
+                CurrentSaleIntervals = saleIntervals;
+                if (saleIntervals[0].BatteryToGrid_W > 500.0)
+                    logger.LogInformation("InverterStrategyService.StartProcessingAsync - Selling: {power}", saleIntervals[0].BatteryToGrid_W);
+                else
+                    logger.LogTrace("InverterStrategyService.StartProcessingAsync - Not Selling");
+
+                // Despatch results to connected clients
+                PlanDespatchManager.DespatchCurrentPlan(
+                    settingsInverter.Capacity,
+                    startTime,
+                    saleIntervals
+                );
+                logger.LogInformation("InverterStrategyService.StartProcessingAsync Chart Data Sent");
+
+                await Task.Delay(15000, stoppingToken);
+            }
+        }
+
+        private async Task<(bool, ReadingIntervals_SolarForecast)> CalculateSolarForecastFactorAsync(CancellationToken stoppingToken)
+        {
+            
+            ReadingIntervals_Inverter? currentReadings = await _collectInverterHistoryService.GetFiveMinuteReadingsAsync(stoppingToken);
+            if (currentReadings is null)
+            {
+                // cancellation requested
+                return (false, (ReadingIntervals_SolarForecast)SolarForecast.CreateCopy());
+            }
+
+            ReadingIntervals_SolarForecast? solarForecast = (ReadingIntervals_SolarForecast)SolarForecast.CreateCopy();
+            
+            float currentForecastFactor = 1.0f;
+
+            // Note - no moderation performed across day change - algorithm does not cope with this
+            // And solar is effectively zero at this time
+            if (DateTime.Now.TimeOfDay <= TimeSpan.FromHours(22.5) && DateTime.Now.TimeOfDay >= TimeSpan.FromHours(1.5))
+                currentForecastFactor = ModerateSolarForecast(solarForecast, currentReadings);
+            _queryInverterService.CurrentSolarForecastFactor = currentForecastFactor;
+            return (true, solarForecast);
+        }      
+
+        // Return value is the last factor applied to forecast based on current solar
+        private float ModerateSolarForecast(ReadingIntervals_SolarForecast solarForecast, ReadingIntervals_Inverter currentDayReadings)
+        {
+            int sumIntervals = _settingsService.SettingsInverterControl.SolarModerationIntervals;
+            int thresholdPower = _settingsService.SettingsInverterControl.SolarModerationThresholdPower;
+
+            DateTime currentStartTime = currentDayReadings.StartTime.DateTime;
+            DateTime currentLastIntervalTime = currentDayReadings.Intervals[((int)currentDayReadings.IntervalCount) - 1].StartTime;
+            int currentLastIntervalIndex = (int)currentDayReadings.IntervalCount - 1;
+
+            DateTime solarStartTime = solarForecast.StartTime.DateTime.Date + currentStartTime.TimeOfDay;
+            int solarStartIndex = solarForecast.CalcIntervalNumber(solarStartTime);
+            DateTime solarLastIntervalTime = solarForecast.StartTime.DateTime.Date + currentLastIntervalTime.TimeOfDay;
+            int solarLastIntervalIndex = solarForecast.CalcIntervalNumber(solarLastIntervalTime);
+
+            // Note - factor is calculated up to the latest available actuals
+            // beyond the most recent time of day, the last calculatd factor is used
+            float factor = 1.0f;
+
+            int sumForecast = 0;
+            int sumActual = 0;
+
+            for (int i = 0; i <= currentLastIntervalIndex; i++)
+            {
+                var solar = solarForecast.Intervals[solarStartIndex + i].PVPowerTotal;
+                sumForecast += solar;
+
+                // Dont include current intervals that are affected by negative price
+                // The inverter reduces solar output to just cover load when the price is negative
+                // Including these causes excessive solar forecast scaling
+                if (currentDayReadings.Intervals[i].SolarLimitedByPrice)
+                    sumActual += solar;
+                else
+                    sumActual += currentDayReadings.Intervals[i].PVPowerTotal;
+            }
+
+            if (sumForecast > 0)
+                factor = (float)((double)sumActual / (double)sumForecast);
+            else
+                return factor;
+
+            for (int j = 0; j < solarForecast.Intervals.Length; j++)
+            {
+                var interval = solarForecast.Intervals[j];
+                float val = interval.PV1Power;
+                interval.PV1Power = (ushort)(val * factor);
+                val = interval.PV2Power;
+                interval.PV2Power = (ushort)(val * factor);
+                val = interval.PV3Power;
+                interval.PV3Power = (ushort)(val * factor);
+                val = interval.PV4Power;
+                interval.PV4Power = (ushort)(val * factor);
+            }
+            
+            return factor;
+        }
+    }
+}

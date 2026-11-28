@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="InverterControlPanel.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:chart="clr-namespace:Syncfusion.Maui.Charts;assembly=Syncfusion.Maui.Charts"
+    xmlns:model="clr-namespace:InverterControlPanel.PageModels">
+
+    <ScrollView x:DataType="model:SettingsPageModel">
+        <VerticalStackLayout Padding="30,0" Spacing="25">
+
+            <Label
+                SemanticProperties.HeadingLevel="Level1"
+                Style="{StaticResource Headline}"
+                Text="Inverter Settings" />
+
+            <Label
+                FontAttributes="Bold"
+                FontSize="12"
+                Text="Deye Login EMail:" />
+
+            <Entry
+                x:Name="EMail"
+                ClearButtonVisibility="WhileEditing"
+                MaxLength="50"
+                Placeholder="Enter your email here"
+                PlaceholderColor="Gray"
+                Text="{Binding DeyeAuthorisationSettings.email}"
+                TextChanged="OnAuthorisationChanged"
+                TextColor="Black" />
+
+            <Label
+                FontAttributes="Bold"
+                FontSize="12"
+                Text="Deye Password:" />
+            <Entry
+                x:Name="Password"
+                ClearButtonVisibility="WhileEditing"
+                IsPassword="True"
+                MaxLength="50"
+                Placeholder="Enter password text here"
+                PlaceholderColor="Gray"
+                Text="{Binding Password}"
+                TextChanged="OnPasswordChanged"
+                TextColor="Black" />
+
+            <Label
+                FontAttributes="Bold"
+                FontSize="12"
+                Text="Deye appId:" />
+            <Entry
+                x:Name="appId"
+                ClearButtonVisibility="WhileEditing"
+                MaxLength="50"
+                Placeholder="Enter your appId here"
+                PlaceholderColor="Gray"
+                Text="{Binding DeyeAuthorisationSettings.appId}"
+                TextChanged="OnAuthorisationChanged"
+                TextColor="Black" />
+
+            <Label
+                FontAttributes="Bold"
+                FontSize="12"
+                Text="Deye appSecret:" />
+            <Entry
+                x:Name="appSecret"
+                ClearButtonVisibility="WhileEditing"
+                MaxLength="50"
+                Placeholder="Enter your appSecret here"
+                PlaceholderColor="Gray"
+                Text="{Binding DeyeAuthorisationSettings.appSecret}"
+                TextChanged="OnAuthorisationChanged"
+                TextColor="Black" />
+
+            <Label
+                FontAttributes="Bold"
+                FontSize="12"
+                Text="Inverter Modbus IP Address:" />
+            <Entry
+                x:Name="ModbusIPAddress"
+                ClearButtonVisibility="WhileEditing"
+                MaxLength="50"
+                Placeholder="Enter your Modbus IP address here"
+                PlaceholderColor="Gray"
+                Text="{Binding DeyeServerSettings.modbusAddress}"
+                TextChanged="OnServiceChanged"
+                TextColor="Black" />
+
+            <Label
+                FontAttributes="Bold"
+                FontSize="12"
+                Text="Inverter Modbus Port:" />
+            <Entry
+                x:Name="ModbusPort"
+                ClearButtonVisibility="WhileEditing"
+                MaxLength="50"
+                Placeholder="Enter your Modbus port here"
+                PlaceholderColor="Gray"
+                Text="{Binding DeyeServerSettings.modbusPort}"
+                TextChanged="OnServiceChanged"
+                TextColor="Black" />
+            <!--
+            <Entry x:Name="Modbus Port"
+               Placeholder="Enter your Modbus port here"
+               PlaceholderColor="Gray"
+               TextColor="Black"
+               MaxLength="50"
+               ClearButtonVisibility="WhileEditing"
+               Text="{Binding DeyeServerSettings.modbusPort}"
+               TextChanged="OnServiceChanged"
+               />            -->
+            <Grid
+                Padding="30,50"
+                ColumnDefinitions="*, 80, 60"
+                ColumnSpacing="10"
+                RowDefinitions="50">
+
+                <Button
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Clicked="OnCancelButtonClicked"
+                    HorizontalOptions="End"
+                    IsEnabled="{Binding HasChanged, Mode=OneWay}"
+                    Text="Cancel">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CommonStates">
+
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="0.8" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOver" />
+
+                                <VisualState x:Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Green" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </VisualState.Setters>
+                                </VisualState>
+
+                                <!--  State when IsEnabled="False"  -->
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Gray" />
+                                        <Setter Property="TextColor" Value="LightGray" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                </Button>
+
+                <Button
+                    Grid.Row="0"
+                    Grid.Column="2"
+                    Clicked="OnSaveButtonClicked"
+                    HorizontalOptions="Center"
+                    IsEnabled="{Binding HasChanged, Mode=OneWay}"
+                    Text="Save">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CommonStates">
+
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="0.8" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOver" />
+
+                                <VisualState x:Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Green" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </VisualState.Setters>
+                                </VisualState>
+
+                                <!--  State when IsEnabled="False"  -->
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Gray" />
+                                        <Setter Property="TextColor" Value="LightGray" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                </Button>
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

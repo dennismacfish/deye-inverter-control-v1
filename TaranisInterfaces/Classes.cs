@@ -1,0 +1,65 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Collections.ObjectModel;
+
+
+namespace TaranisInterfaces
+{
+    public record class ChartData
+    {
+        public ObservableCollection<ChartDataModel> ChartTimePoints { get; set; }
+
+        public ChartData()
+        {
+            ChartTimePoints = new ObservableCollection<ChartDataModel>();
+        }
+    }
+
+    public record class ChartDataModel
+    {
+        public DateTime TimeOfDay { get; set; }
+        public float SOC { get; set; }
+        public float MinBattCharge { get; set; }
+        public float BatteryPower { get; set; }
+        public float SolarToCharge { get; set; }
+        public float SolarToLoad{ get; set; }
+        public float SolarToGrid { get; set; }
+        public float BatteryToGrid { get; set; }
+        public float BatteryToLoad { get; set; }
+        public float SolarUnused { get; set; }
+        public float GridToLoad { get; set; }
+        public float GridToCharge { get; set; }
+        public float Load { get; set; }
+
+        public ChartDataModel()
+        { }
+    }
+
+    public record class InverterControl
+    {
+        public bool AutoSell { get; set; }
+    }
+
+    public class ObservableComboBoxEnumValues<TEnum>: ObservableCollection<ComboBoxEnumValue<TEnum>>where TEnum : struct, Enum
+    {
+        public ObservableComboBoxEnumValues()
+        {
+            foreach (var value in Enum.GetValues<TEnum>())
+                Add(new ComboBoxEnumValue<TEnum>(value));
+        }
+    }
+
+    public class ComboBoxEnumValue<T> where T : struct, Enum
+    {
+        public int Id { get { return Convert.ToInt32(Value); } }
+        public T Value { get; set; }
+        public string Name { get { return Value.ToString(); } }
+
+        public ComboBoxEnumValue(T value)
+        {
+            Value = value;
+        }
+
+    }
+}
