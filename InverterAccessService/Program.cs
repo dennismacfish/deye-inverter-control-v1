@@ -71,6 +71,7 @@ namespace InverterAccessService
                 host = builder.Build();
 
                 host.Logger.LogInformation("Taranis Application - Starting");
+                InverterAccessService.Utilities.VersionInfo.LogProgramVersion(host.Logger);
 
                 host.UseRouting();
                 host.MapControllers();

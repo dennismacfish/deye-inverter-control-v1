@@ -30,6 +30,9 @@
 		<!-- Display name -->
 		<ApplicationTitle>InverterControlPanel</ApplicationTitle>
 
+		<Version>0.0.1</Version>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.invertercontrolpanel</ApplicationId>
 

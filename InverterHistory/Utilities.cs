@@ -103,9 +103,9 @@ namespace InverterHistory
         public static DateTime AlignDateTime(DateTime dateTime, IntervalType intervalType)
         {
             DateTime date = dateTime.Date;
-            int secondsInDay = (int)dateTime.TimeOfDay.TotalSeconds;
+            int secondsIntoDay = (int)dateTime.TimeOfDay.TotalSeconds;
             int intervalInSeconds = intervalType.ToSeconds();          
-            TimeSpan timeOfDay = TimeSpan.FromSeconds((secondsInDay / intervalInSeconds) * intervalInSeconds);
+            TimeSpan timeOfDay = TimeSpan.FromSeconds((secondsIntoDay / intervalInSeconds) * intervalInSeconds);
             return date.Add(timeOfDay);
         }
     }

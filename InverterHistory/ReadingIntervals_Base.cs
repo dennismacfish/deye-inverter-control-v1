@@ -177,23 +177,24 @@ namespace InverterHistory
             // obtain the index of the new start interval
             int startInterval = pseudoIntervalTime.GetInterval(readings.StartTime.DateTime);
 
-            // Current interval has not changed
-            if (startInterval == 0)
-                return;
-
             DateTime startIntervalTime = readings.StartTime.GetIntervalStartTime(startInterval);
-            TInterval[] readingsArray = new TInterval[readings.IntervalCount];
-            int j = startInterval;
-            for (int i = 0; i < readings.IntervalCount; i++)
-            {
-                readingsArray[i] = readings.Intervals[j++];
-                readingsArray[i].index = i;
-                if (j >= readings.Intervals.Length)
-                    j = 0;
-            }
 
-            readings.StartTime = new IntervalDateTime(newStartTime.Date + startIntervalTime.TimeOfDay, readings.IntervalType);
-            readings.Intervals = readingsArray;
+            // Current interval has changed - shift / rorate required
+            if (startInterval > 0)
+            {
+                
+                TInterval[] readingsArray = new TInterval[readings.IntervalCount];
+                int j = startInterval;
+                for (int i = 0; i < readings.IntervalCount; i++)
+                {
+                    readingsArray[i] = readings.Intervals[j++];
+                    readingsArray[i].index = i;
+                    if (j >= readings.Intervals.Length)
+                        j = 0;
+                }
+                readings.Intervals = readingsArray;
+            }
+            readings.StartTime = new IntervalDateTime(newStartTime.Date + startIntervalTime.TimeOfDay, readings.IntervalType);            
         }
     }  
 }

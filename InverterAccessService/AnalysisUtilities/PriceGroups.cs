@@ -4,6 +4,10 @@ using System.Text;
 
 namespace InverterAccessService.AnalysisUtilities
 {
+    /// <summary>
+    /// Class <c>PricePoint</c> represents the price, energy available and energy 
+    /// sold at a 5 minute interval represented by index (into the array of intervals for the day).
+    /// </summary>
     internal record PricePoint
     {
         public int Index { get; init; }
@@ -13,6 +17,11 @@ namespace InverterAccessService.AnalysisUtilities
 
         public float NormalizedPrice { get { return (float)Math.Round(Price, 1); } }
 
+        /// <summary>
+        /// Initializes a price point with its interval index and price.
+        /// </summary>
+        /// <param name="index">The interval index at which the price applies.</param>
+        /// <param name="price">The estimated sell price associated with the interval.</param>
         public PricePoint(int index, float price)
         {
             Index = index;
@@ -22,9 +31,12 @@ namespace InverterAccessService.AnalysisUtilities
         }
     }
 
+    /// <summary>
+    /// Class <c>IndexRange</c> represents a contiguous list of 5 minute intervels that have
+    /// effectively the same estimated sell price. (within a tolerance)
+    /// </summary>
     internal record IndexRange
-    {
-        
+    {      
         public int StartIndex 
         { 
             get { return PricePoints[0].Index; } 
@@ -35,59 +47,78 @@ namespace InverterAccessService.AnalysisUtilities
             get { return PricePoints[PricePoints.Count-1].Index; }
         }
         
-        public float TotalEnergyAvailable_kWh
-        {
-            get 
-            {
-                float total = 0.0f;
-                foreach (PricePoint point in PricePoints)
-                    total += point.EnergyAvailable_kWh;
-                return total;
-            }
-        }
-
-        public float TotalEnergySold_kWh
-        {
-            get
-            {
-                float total = 0.0f;
-                foreach (PricePoint point in PricePoints)
-                    total += point.EnergySold_kWh;
-                return total;
-            }
-        }
         internal List<PricePoint> PricePoints;
 
+        /// <summary>
+        /// Initializes an index range and registers each contained price point in the supplied dictionary.
+        /// The dictionary can then be used to locate this IndexRange using any of the contained price point index values.
+        /// </summary>
+        /// <param name="pricePoints">The price points contained in this range.</param>
+        /// <param name="dictionary">The dictionary used to associate each point index with this range.</param>
         public IndexRange(List<PricePoint> pricePoints, Dictionary<int, IndexRange> dictionary)
         {
             PricePoints = pricePoints;
             foreach (PricePoint point in PricePoints)
                 dictionary.Add(point.Index, this);
-        }       
+        } 
+
+        /// <summary>
+        /// Gets the total available and sold energy for points at or after the specified index.
+        /// This can be used to adjust the export power level such that all points in the IndexRange are used to export.
+        /// This allows the same amount of energy to be exported over the full duration of the IndexRange.
+        /// </summary>
+        /// <param name="index">The inclusive lower interval index.</param>
+        /// <returns>A tuple containing total available energy and total sold energy.</returns>
+        public (float, float) GetAvailableAndSold(int index)
+        {
+            float totalAvail = 0.0f;
+            float totalSold = 0.0f;
+
+            foreach (PricePoint point in PricePoints)
+                if (point.Index >= index)
+                {
+                    totalAvail += point.EnergyAvailable_kWh;
+                    totalSold += point.EnergySold_kWh;
+                }
+            
+            return (totalAvail, totalSold);
+        }
     }
 
+    /// <summary>
+    /// Class <c>PriceIndexRange</c> represents all IndexRange objects that have
+    /// effectively the same estimated sell price. (within a tolerance)
+    /// </summary>
     internal record PriceIndexRange
     {
         private float? _price = null;
         public float Price { get { return _price ?? 0.0f; } }
         internal List<IndexRange> IndexRanges { get; init; }
 
+        /// <summary>
+        /// Initializes a price index range with a price and its associated list of index ranges.
+        /// </summary>
+        /// <param name="price">The normalized price represented by this range.</param>
+        /// <param name="indexRanges">All index ranges at this price.</param>
         internal PriceIndexRange(float price, List<IndexRange> indexRanges)
         {
             _price = price;
             IndexRanges = indexRanges;
         }
-
-        internal void AddIndexRange(float price, IndexRange indexRange)
-        {
-            if (_price is null)
-                _price = price;
-            IndexRanges.Add(indexRange);
-        }
     }
 
+    /// <summary>
+    /// Class <c>PriceGroups</c> provides functions that sort and group PtricePoints
+    /// in preparation for selling at the price points in price priority order.
+    /// </summary>
     internal class PriceGroups
     {
+        /// <summary>
+        /// Builds normalized price ranges and sequential index ranges from candidate price points.
+        /// </summary>
+        /// <param name="candidatePoints">The price points to group and range.</param>
+        /// <param name="dictionary">The dictionary that maps point indexes to their index ranges.</param>
+        /// <returns>A list of price index ranges containing the supplied candidate points.</returns>
         internal static List<PriceIndexRange> BuildPriceIndexRanges(
             List<PricePoint> candidatePoints, Dictionary<int, IndexRange> dictionary)
         {
@@ -162,9 +193,14 @@ namespace InverterAccessService.AnalysisUtilities
             return pricePointGroups;
         }
 
-
-
-        // List is sorted descending by NormalizedPrice then Ascending by index within NormalizedPrice
+        /// <summary>
+        /// Gets sell-price points sorted by normalized price in descending order; then interval index in ascending order.
+        /// </summary>
+        /// <param name="minSellPrice">The minimum sell price to include.</param>
+        /// <param name="intervals">The energy intervals containing sell prices.</param>
+        /// <returns>The qualifying price points in the required sort order.
+        /// List is sorted descending by NormalizedPrice then Ascending by index within NormalizedPrice
+        /// </returns>
         internal static List<PricePoint> GetSortedSellPricePoints(float minSellPrice, EnergyInterval[] intervals)
         {
             List<PricePoint> pricePoints = new List<PricePoint>();

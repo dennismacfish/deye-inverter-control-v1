@@ -126,6 +126,13 @@ namespace InverterAccessService.Services
                 // Load current day Solar and Load estimates from history
                 if (loadedDateEstimates == null || loadedDateEstimates.Value.Date != calcTime.Date)
                 {
+                    if (loadedDateEstimates is not null)
+                    {
+                        InverterAccessService.Utilities.VersionInfo.LogProgramVersion(logger);
+                        logger.LogInformation("Date Change Detected - From :{dateFrom} To {dateTo}", loadedDateEstimates.Value.Date, calcTime.Date);
+                    }
+                    logger.LogInformation("Loading Full Day Estimates: {date}", calcTime.Date);
+                    
                     loadedDateEstimates = calcTime;
                     (SolarForecast, LoadEstimate) =
                         await ForecastSolarAndLoad.CalcForecastSolarAndLoadAsync(
