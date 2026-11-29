@@ -59,7 +59,9 @@ namespace InverterAccessService.Services
             {
                 // Just sit here allowing async requests to be processed
                 await Task.Delay(1000, stoppingToken);
-                await _tcpLock.WaitAsync();
+                bool haveLock = await _tcpLock.WaitAsync(1000, stoppingToken);
+                if (!haveLock && !stoppingToken.IsCancellationRequested)
+                    logger.LogInformation("InverterViaTCP.StartProcessingAsync - Failed to acquire Lock");
                 try
                 {
                     if (restartRequired)
@@ -74,7 +76,8 @@ namespace InverterAccessService.Services
                 }
                 finally
                 {
-                    _tcpLock.Release();
+                    if (haveLock)
+                        _tcpLock.Release();
                 }
             }
         }
@@ -84,12 +87,16 @@ namespace InverterAccessService.Services
         )
         {
             // Safely lock the connection for communication
-            await _tcpLock.WaitAsync();
-            RegisterRangeForGroupId[]? registerRanges = new RegisterRangeForGroupId[
-                attributeGroups.Length
-            ];
+            bool haveLock = false;
+            RegisterRangeForGroupId[]? registerRanges = null;
             try
             {
+                await _tcpLock.WaitAsync(_stoppingToken);
+                haveLock = true;
+                registerRanges = new RegisterRangeForGroupId[
+                    attributeGroups.Length
+                ];
+
                 if (await EstablishInverterConnectionAsync())
                     for (int i = 0; i < attributeGroups.Length; i++)
                     {
@@ -109,29 +116,37 @@ namespace InverterAccessService.Services
                         }
                     }
             }
+            catch (OperationCanceledException)
+            {
+
+            }
             catch (Exception ex)
             {
+                logger.LogError("InverterViaTCP.ReadModbusAsync - Threw Exception: {ex}", ex);
                 restartRequired = true;
                 registerRanges = null;
             }
             finally
             {
                 CloseConnection();
-                _tcpLock.Release();
+                if (haveLock)
+                    _tcpLock.Release();
             }
             return registerRanges;
         }
 
-        public async Task WriteRegisterRangeValues(RegisterRangeForGroupId[] registerRanges)
+        public async Task WriteRegisterRangeValuesAsync(RegisterRangeForGroupId[] registerRanges)
         {
             ushort nextIndex = 0;
 
             List<RegisterAttributesAndValues>? nextRange;
-
-            // Safely lock the connection for communication
-            await _tcpLock.WaitAsync();
+            bool haveLock = false;
+            
             try
             {
+                // Safely lock the connection for communication
+                await _tcpLock.WaitAsync(_stoppingToken);
+                haveLock = true;
                 if (await EstablishInverterConnectionAsync())
                     foreach (var registerRange in registerRanges)
                     {
@@ -158,10 +173,19 @@ namespace InverterAccessService.Services
                         }
                     }
             }
+            catch(OperationCanceledException)
+            {
+            }
+            catch(Exception ex)
+            {
+                logger.LogError("InverterViaTCP.WriteRegisterRangeValuesAsync - Threw Exception: {ex}", ex);
+                restartRequired = true;
+            }
             finally
             {
                 CloseConnection();
-                _tcpLock.Release();
+                if (haveLock)
+                    _tcpLock.Release();
             }
         }
 
@@ -171,10 +195,13 @@ namespace InverterAccessService.Services
             ushort[] values
         )
         {
-            // Safely lock the connection for communication
-            await _tcpLock.WaitAsync();
+            bool haveLock = false;
+            
             try
             {
+                // Safely lock the connection for communication
+                await _tcpLock.WaitAsync(_stoppingToken);
+                haveLock = true;
                 if (await EstablishInverterConnectionAsync())
                 {
                     master?.WriteMultipleRegisters(
@@ -188,10 +215,19 @@ namespace InverterAccessService.Services
                     );
                 }
             }
+            catch(OperationCanceledException)
+            {
+            }
+            catch(Exception ex)
+            {
+                logger.LogError("InverterViaTCP.WriteModbusRangeValuesAsync - Threw Exception: {ex}", ex);
+                restartRequired = true;
+            }
             finally
             {
                 CloseConnection();
-                _tcpLock.Release();
+                if (haveLock)
+                    _tcpLock.Release();
             }
         }
 

@@ -105,7 +105,7 @@ namespace InverterAccessService.Services
 
                     // Note - Sell only at this point - Buy is a TBI feature
                     if (_settingsInverterControl.UseAutoEnergySell)
-                        await ManageInverterEnergySellAsync();
+                        await ManageInverterEnergySellAsync(stoppingToken);
 
                     await CheckSolarSellManualChangeAsync();
 
@@ -117,7 +117,7 @@ namespace InverterAccessService.Services
 
         private int prevSalesPeriod = -1;
 
-        private async Task ManageInverterEnergySellAsync()
+        private async Task ManageInverterEnergySellAsync(CancellationToken stoppingToken)
         {
             int dayMinute = (((int)DateTime.Now.TimeOfDay.TotalMinutes) / 5) * 5;
             TimeSpan todNow = TimeSpan.FromMinutes(dayMinute); ;

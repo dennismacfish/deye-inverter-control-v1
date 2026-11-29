@@ -182,7 +182,7 @@ namespace InverterHistory
             // Current interval has changed - shift / rorate required
             if (startInterval > 0)
             {
-                
+
                 TInterval[] readingsArray = new TInterval[readings.IntervalCount];
                 int j = startInterval;
                 for (int i = 0; i < readings.IntervalCount; i++)

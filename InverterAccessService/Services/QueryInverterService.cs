@@ -196,7 +196,7 @@ namespace InverterAccessService.Services
             }
 
             RegisterRangeForGroupId[] registerRanges = settings.StoreModbusValues();
-            await inverterViaTCP.WriteRegisterRangeValues(registerRanges);
+            await inverterViaTCP.WriteRegisterRangeValuesAsync(registerRanges);
   
             return;
         }

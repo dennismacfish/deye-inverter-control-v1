@@ -24,15 +24,19 @@ namespace InverterAccessService.AnalysisUtilities
         internal int sunriseIndex;
 
         private Dictionary<int, IndexRange> currentDictionary = new Dictionary<int, IndexRange>();
+        private Dictionary<int, IndexRange>? previousDictionary;
+        private bool wasRotated;
 
         private ILogger logger;
 
-        public AnalysisIntervals(
+        internal AnalysisIntervals(
             Settings.SettingsAnalysis settingsAnalysis,
             Settings.SettingsInverter settingsBattery,
             ReadingIntervals_SolarForecast readingIntervals_SolarForecast,
             ReadingIntervals_LoadEstimate readingIntervals_LoadEstimate,
             ReadingIntervals_Price readingIntervalsPrice,
+            Dictionary<int, IndexRange>? previousDictionary,
+            bool startIntervalChanged,
             ILogger logger
         )
         {
@@ -40,6 +44,8 @@ namespace InverterAccessService.AnalysisUtilities
             SettingsAnalysis = settingsAnalysis;
             SettingsInverter = settingsBattery;
             StartTime = readingIntervals_LoadEstimate.StartTime.DateTime;
+            this.previousDictionary = previousDictionary;
+            this.wasRotated = startIntervalChanged;
 
             // Calculate Sunrise and Sunset times
             // Expected selling from battery occurs just before Sunrise (morning peak rates)
@@ -240,13 +246,67 @@ namespace InverterAccessService.AnalysisUtilities
         {
             foreach (IndexRange indexRange in range.IndexRanges)
             {
-                foreach(PricePoint pricePoint in indexRange.PricePoints)
+                if (previousDictionary is not null && indexRange.PricePoints.Count > 1)
+                    EvaluatePreviousIndexContributions(indexRange);
+
+                foreach (PricePoint pricePoint in indexRange.PricePoints)
                 {
                     double? maxChargeDropAllowed = FindMaxChargeDropAllowed(saleIntervals, pricePoint.Index+1);
                     if (maxChargeDropAllowed is null || maxChargeDropAllowed < 0.0)
                         maxChargeDropAllowed = 0.0;
                     SellOnePriceInterval(saleIntervals, (double)maxChargeDropAllowed, pricePoint);
                 }
+            }
+        }
+
+        private void EvaluatePreviousIndexContributions(IndexRange indexRange)
+        {
+            IndexRange? previousRange = null;
+            int indexIncrease = 0;
+            int index = -1;
+            if (previousDictionary is not null && indexRange.PricePoints.Count > 1)
+            {
+                index = indexRange.PricePoints[0].Index;
+                // after rotation index numbers were reduced by 1. The entry in the previous dictionary will be 1 higher
+                if (wasRotated)
+                    indexIncrease = 1;
+
+                previousDictionary.TryGetValue(index + indexIncrease, out previousRange);
+            }
+
+            // Check that the intervals in previous match those in current
+            if (previousRange is null 
+            || previousRange.PricePoints.Count != indexRange.PricePoints.Count)
+                return;
+
+            int intervalCount = indexRange.PricePoints.Count;
+            int lastIndexSold = -1;
+            for(int i = 0; i < intervalCount; i++)
+            {
+                if (previousRange.PricePoints[i].Index != (indexRange.PricePoints[i].Index + indexIncrease))
+                    return;
+                if (previousRange.PricePoints[i].ContributionToRange.HasValue)
+                    lastIndexSold = i;
+            }
+
+            // If it was previously fully sold, copy the previous contribution profile
+            if (lastIndexSold + 1 == intervalCount)
+            {
+                for (int i = 0; i < intervalCount; i++)
+                    indexRange.PricePoints[i].ContributionToRange = previousRange.PricePoints[i].ContributionToRange;
+                return;
+            }
+
+            // reduce the proportions of those sold previously
+            for(int i = 0; i <= lastIndexSold; i++)
+            {
+                indexRange.PricePoints[i].ContributionToRange = (float)(lastIndexSold + 1) / (float)intervalCount;
+            }
+            // distribute the remains across those that were previously unsold
+            for(int i = lastIndexSold + 1; i < intervalCount; i++)
+            {
+                int intervalsUnsold = intervalCount - i;
+                indexRange.PricePoints[i].ContributionToRange = 1.0f / (float)intervalsUnsold;
             }
         }
 
@@ -315,6 +375,11 @@ namespace InverterAccessService.AnalysisUtilities
 
             double energyChange_kWh = batterySell_kWh;
             pricePoint.EnergyAvailable_kWh = (float)batterySell_kWh;
+
+            if (pricePoint.ContributionToRange.HasValue)
+                energyChange_kWh *= pricePoint.ContributionToRange.Value;
+            else
+                pricePoint.ContributionToRange = 1.0f;
 
             if (energyChange_kWh > maxChargeDropAllowed_kWh)
             {

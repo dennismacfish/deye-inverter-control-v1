@@ -106,6 +106,7 @@ namespace InverterAccessService.Services
 
         public async Task StartProcessingAsync(CancellationToken stoppingToken)
         {
+            DateTime? prevCalcTime = null;
             while (!stoppingToken.IsCancellationRequested)
             {
                 await _queryInverterService.EnergyAndPower_Ready.Task;
@@ -126,6 +127,7 @@ namespace InverterAccessService.Services
                 // Load current day Solar and Load estimates from history
                 if (loadedDateEstimates == null || loadedDateEstimates.Value.Date != calcTime.Date)
                 {
+                    previousDictionary = null;
                     if (loadedDateEstimates is not null)
                     {
                         InverterAccessService.Utilities.VersionInfo.LogProgramVersion(logger);
@@ -154,6 +156,7 @@ namespace InverterAccessService.Services
                 else
                     logger.LogTrace("InverterStrategyService.StartProcessingAsync SolarForecastFactor cannot be calculated");
 
+                
                 // Adjust the Solar, Load and Price estimates such that
                 // the current time interval is the first entry in the arrays
                 ReadingIntervals_Base<ReadingInterval_SolarForecast>.ResetStartTime(
@@ -190,6 +193,8 @@ namespace InverterAccessService.Services
                     solarForecast,
                     LoadEstimate,
                     CurrentPriceRecords,
+                    previousDictionary,
+                    (prevCalcTime ?? calcTime) != calcTime,
                     logger
                 );
 

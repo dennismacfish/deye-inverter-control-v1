@@ -14,6 +14,7 @@ namespace InverterAccessService.AnalysisUtilities
         public float Price { get; init; }
         public float EnergyAvailable_kWh { get; set; }
         public float EnergySold_kWh { get; set; }
+        public float? ContributionToRange { get; set; }
 
         public float NormalizedPrice { get { return (float)Math.Round(Price, 1); } }
 
@@ -28,6 +29,7 @@ namespace InverterAccessService.AnalysisUtilities
             Price = price;
             EnergyAvailable_kWh = 0.0f;
             EnergySold_kWh = 0.0f;
+            ContributionToRange = null;
         }
     }
 
