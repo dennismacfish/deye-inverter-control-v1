@@ -50,6 +50,7 @@ namespace InverterAccessService.Services
             {
                 await ProcessRequestAsync(request);
             }
+            await Task.Delay(500); 
         }
 
         public async Task<ReadingIntervals_Inverter?> GetFiveMinuteReadingsAsync(CancellationToken stoppingToken)
@@ -61,7 +62,6 @@ namespace InverterAccessService.Services
         {
             AmberAccessUtilities.CurrentPriceRecord? price = amberPriceService.GetCurrentPriceRecord();
             measureLoader.LoadCurrentReading(request, price);
-            await Task.Delay(500); // Simulate asynchronous work
         }
 
 

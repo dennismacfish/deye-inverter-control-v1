@@ -5,7 +5,6 @@ using AmberAccessUtilities;
 using AmberElectricityAPI;
 using InverterHistory;
 using JsonArchiveManagement;
-using QueueManager;
 using Serilog;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 

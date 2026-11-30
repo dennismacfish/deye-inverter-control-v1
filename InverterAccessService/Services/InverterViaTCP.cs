@@ -59,7 +59,7 @@ namespace InverterAccessService.Services
             {
                 // Just sit here allowing async requests to be processed
                 await Task.Delay(1000, stoppingToken);
-                bool haveLock = await _tcpLock.WaitAsync(1000, stoppingToken);
+                bool haveLock = await _tcpLock.WaitAsync(20000, stoppingToken);
                 if (!haveLock && !stoppingToken.IsCancellationRequested)
                     logger.LogInformation("InverterViaTCP.StartProcessingAsync - Failed to acquire Lock");
                 try
@@ -86,13 +86,17 @@ namespace InverterAccessService.Services
             AttributeGroupId[] attributeGroups
         )
         {
-            // Safely lock the connection for communication
             bool haveLock = false;
             RegisterRangeForGroupId[]? registerRanges = null;
             try
             {
-                await _tcpLock.WaitAsync(_stoppingToken);
-                haveLock = true;
+                // Safely lock the connection for communication
+                haveLock = await _tcpLock.WaitAsync(20000, _stoppingToken);
+                if (!haveLock)
+                {
+                    logger.LogTrace("InverterViaTCP.ReadModbusAsync - Failed to acquire tcp lock");
+                    return null;
+                }
                 registerRanges = new RegisterRangeForGroupId[
                     attributeGroups.Length
                 ];
@@ -145,8 +149,12 @@ namespace InverterAccessService.Services
             try
             {
                 // Safely lock the connection for communication
-                await _tcpLock.WaitAsync(_stoppingToken);
-                haveLock = true;
+                haveLock = await _tcpLock.WaitAsync(20000, _stoppingToken);
+                if (!haveLock)
+                {
+                    logger.LogTrace("InverterViaTCP.WriteRegisterRangeValuesAsync - Failed to acquire tcp lock");
+                    return;
+                }
                 if (await EstablishInverterConnectionAsync())
                     foreach (var registerRange in registerRanges)
                     {
@@ -200,8 +208,12 @@ namespace InverterAccessService.Services
             try
             {
                 // Safely lock the connection for communication
-                await _tcpLock.WaitAsync(_stoppingToken);
-                haveLock = true;
+                haveLock = await _tcpLock.WaitAsync(20000, _stoppingToken);
+                if (!haveLock)
+                {
+                    logger.LogTrace("InverterViaTCP.WriteModbusRegistersAsync - Failed to acquire tcp lock");
+                    return;
+                }
                 if (await EstablishInverterConnectionAsync())
                 {
                     master?.WriteMultipleRegisters(

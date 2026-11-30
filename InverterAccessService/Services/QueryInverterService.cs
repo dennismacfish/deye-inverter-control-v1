@@ -4,9 +4,9 @@ using EnergyUtilities;
 using InverterHistory;
 using InverterModel;
 using ModbusUtilities;
-using QueueManager;
 using Settings;
 using TaranisInterfaces;
+using InverterAccessService.Utilities;
 
 
 namespace InverterAccessService.Services
@@ -122,7 +122,7 @@ namespace InverterAccessService.Services
                         if (diff <= TimeSpan.Zero)
                         {
                             inverter.ReadingTime = nextIntervalTime;
-                            await InverterReadingQueue.EnqueueRequestAsync(inverter);
+                            await InverterReadingQueue.EnqueueRequestAsync(inverter, logger);
                             inverter = new Inverter();
                             nextIntervalTime = GetIntervalTime(0);
                         }

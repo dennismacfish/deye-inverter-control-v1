@@ -1,4 +1,4 @@
-﻿namespace QueueManager
+﻿namespace InverterAccessService.Utilities
 {
     using System.Threading.Channels;
 
@@ -13,8 +13,10 @@
         public Channel<T> RequestChannel { get { return _requestChannel; } }
 
         // 1. Producer: Adds an incoming request to the queue asynchronously
-        public async ValueTask EnqueueRequestAsync(T requestData)
+        public async ValueTask EnqueueRequestAsync(T requestData, ILogger logger)
         {
+            int i = _requestChannel.Reader.Count;
+            logger.LogTrace("AsyncRequestQueue.EnqueueRequestAsync - Count: {i}", i);
             await _requestChannel.Writer.WriteAsync(requestData);
         }
 
