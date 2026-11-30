@@ -155,7 +155,6 @@ namespace InverterAccessService.AnalysisUtilities
             
             return EvaluateForExport(earlyImplementationLists, lateImplementationLists);
         }
-
         
         public static (DateTime sunrise, DateTime sunset) GetNormaliedSunriseSunset(DateTime dateTime, SettingsCoordinates coordinates)
         {

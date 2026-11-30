@@ -94,7 +94,9 @@ namespace InverterAccessService.Services
             {
                 _currentTouSettings = await GetCurrentInverterControlAsync();
                 _settingsInverterControl = _settingsService.SettingsInverterControl;
-                if (_currentTouSettings != null)
+
+
+                if (_currentTouSettings != null && _currentTouSettings.UseAutoBuyAndSell)
                 {
                     if (starting)
                     {
@@ -111,6 +113,9 @@ namespace InverterAccessService.Services
 
                     await CheckForLowFeedinPriceAsync();
                 }
+                else
+                    logger.LogInformation("InverterControlService - Auto But / Sell is Disabled");
+
                 await Task.Delay(20000, stoppingToken);
             }
         }

@@ -316,6 +316,21 @@ namespace InverterAccessService.Services
                 interval.PV3Power = (ushort)(val * factor);
                 val = interval.PV4Power;
                 interval.PV4Power = (ushort)(val * factor);
+
+                float limit = _settingsService.SettingsInverter.MaxSolarOutput;
+                // Ensure adjusted does not exceed max capable
+                if (interval.PVPowerTotal > limit)
+                {
+                    float reFactor = limit / interval.PVPowerTotal;
+                    val = interval.PV1Power;
+                    interval.PV1Power = (ushort)(val * reFactor);
+                    val = interval.PV2Power;
+                    interval.PV2Power = (ushort)(val * reFactor);
+                    val = interval.PV3Power;
+                    interval.PV3Power = (ushort)(val * reFactor);
+                    val = interval.PV4Power;
+                    interval.PV4Power = (ushort)(val * reFactor);
+                }
             }
             
             return factor;

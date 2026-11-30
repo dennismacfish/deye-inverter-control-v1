@@ -42,6 +42,8 @@ namespace Settings
         // Min allowed Feed-In price for battery export in cents
         public float MinSellPrice { get; internal set; }
 
+        public float MaxSolarOutput { get; internal set; }
+
         public SettingsInverter() : base(nameof(SettingsInverter) + ".json")
         {
             Capacity = 30.0f;
@@ -53,6 +55,7 @@ namespace Settings
             GridStartCapacity = 5.0f;
             GridStopCapacity = 8.0f;
             MinSellPrice = 1.0f;
+            MaxSolarOutput = 13000;
 
             MaxBatteryChargePower = 9000f;
             MaxBatteryDischargePower = 11000f;

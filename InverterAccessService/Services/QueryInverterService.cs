@@ -38,6 +38,8 @@ namespace InverterAccessService.Services
             }
 
         }
+
+        public bool UseAutoBuyAndSell { get; private set; } = true;
         public readonly TaskCompletionSource<bool> EnergyAndPower_Ready = new();
 
         public static AsyncRequestQueue<Inverter> InverterReadingQueue = new AsyncRequestQueue<Inverter>();
@@ -162,6 +164,7 @@ namespace InverterAccessService.Services
                 return null;
             }
             SettingsTimeOfUse touSettings = SettingsTimeOfUse.CreateFromModbus<SettingsTimeOfUse>(registerRanges);
+            touSettings.UseAutoBuyAndSell = UseAutoBuyAndSell;
 
             if (logger.IsEnabled(LogLevel.Trace))
             {
@@ -194,6 +197,8 @@ namespace InverterAccessService.Services
                 logger.LogTrace("QueryInverterService.SetCurrentInverterTOUAsync Saving InverterControl: {settings}", settings.FormatForLogKeyDetails());
                 LogTouTimePeriods(settings.TimePeriods);
             }
+
+            UseAutoBuyAndSell = settings.UseAutoBuyAndSell;
 
             RegisterRangeForGroupId[] registerRanges = settings.StoreModbusValues();
             await inverterViaTCP.WriteRegisterRangeValuesAsync(registerRanges);
