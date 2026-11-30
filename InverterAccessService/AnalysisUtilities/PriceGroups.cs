@@ -12,8 +12,6 @@ namespace InverterAccessService.AnalysisUtilities
     {
         public int Index { get; init; }
         public float Price { get; init; }
-        public float EnergyAvailable_kWh { get; set; }
-        public float EnergySold_kWh { get; set; }
         public float? ContributionToRange { get; set; }
 
         public float NormalizedPrice { get { return (float)Math.Round(Price, 1); } }
@@ -27,8 +25,6 @@ namespace InverterAccessService.AnalysisUtilities
         {
             Index = index;
             Price = price;
-            EnergyAvailable_kWh = 0.0f;
-            EnergySold_kWh = 0.0f;
             ContributionToRange = null;
         }
     }
@@ -63,28 +59,6 @@ namespace InverterAccessService.AnalysisUtilities
             foreach (PricePoint point in PricePoints)
                 dictionary.Add(point.Index, this);
         } 
-
-        /// <summary>
-        /// Gets the total available and sold energy for points at or after the specified index.
-        /// This can be used to adjust the export power level such that all points in the IndexRange are used to export.
-        /// This allows the same amount of energy to be exported over the full duration of the IndexRange.
-        /// </summary>
-        /// <param name="index">The inclusive lower interval index.</param>
-        /// <returns>A tuple containing total available energy and total sold energy.</returns>
-        public (float, float) GetAvailableAndSold(int index)
-        {
-            float totalAvail = 0.0f;
-            float totalSold = 0.0f;
-
-            foreach (PricePoint point in PricePoints)
-                if (point.Index >= index)
-                {
-                    totalAvail += point.EnergyAvailable_kWh;
-                    totalSold += point.EnergySold_kWh;
-                }
-            
-            return (totalAvail, totalSold);
-        }
     }
 
     /// <summary>

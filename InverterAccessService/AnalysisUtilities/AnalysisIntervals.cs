@@ -374,7 +374,6 @@ namespace InverterAccessService.AnalysisUtilities
             saleIntervals[pricePoint.Index].BatteryToGrid_W += batterySellPower + solarSellPower;
 
             double energyChange_kWh = batterySell_kWh;
-            pricePoint.EnergyAvailable_kWh = (float)batterySell_kWh;
 
             if (pricePoint.ContributionToRange.HasValue)
                 energyChange_kWh *= pricePoint.ContributionToRange.Value;
@@ -391,7 +390,6 @@ namespace InverterAccessService.AnalysisUtilities
                     batterySell_kWh = 0.0;
                 }
             }
-            pricePoint.EnergySold_kWh = (float)batterySell_kWh;
 
             AdjustStartEndCharge(
                 saleIntervals,
