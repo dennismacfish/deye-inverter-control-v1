@@ -229,7 +229,6 @@ namespace InverterAccessService.Services
 
         private async Task<(bool, ReadingIntervals_SolarForecast)> CalculateSolarForecastFactorAsync(CancellationToken stoppingToken)
         {
-            
             ReadingIntervals_Inverter? currentReadings = await _collectInverterHistoryService.GetFiveMinuteReadingsAsync(stoppingToken);
             if (currentReadings is null)
             {
@@ -252,6 +251,11 @@ namespace InverterAccessService.Services
         // Return value is the last factor applied to forecast based on current solar
         private float ModerateSolarForecast(ReadingIntervals_SolarForecast solarForecast, ReadingIntervals_Inverter currentDayReadings)
         {
+            DateTime now = DateTime.Now;
+            DateTime sunrise;
+            DateTime sunset;
+            (sunrise, sunset) = AnalysisIntervals.GetNormaliedSunriseSunset(now, _settingsService.SettingsAnalysis.Coordinates);
+
             int sumIntervals = _settingsService.SettingsInverterControl.SolarModerationIntervals;
             int thresholdPower = _settingsService.SettingsInverterControl.SolarModerationThresholdPower;
 
@@ -275,6 +279,17 @@ namespace InverterAccessService.Services
             {
                 var solar = solarForecast.Intervals[solarStartIndex + i].PVPowerTotal;
                 sumForecast += solar;
+
+                // No solar factors apply at night
+                // and solar factor calculated from current day is not applied to solar forecast for tomorrow
+                DateTime startTime = solarForecast.Intervals[solarStartIndex + i].StartTime;
+                if (startTime.TimeOfDay > sunset.TimeOfDay
+                || startTime.TimeOfDay < sunrise.TimeOfDay
+                || startTime.Date > now.Date)
+                {
+                    sumActual += solar;
+                    continue;
+                }
 
                 // Dont include current intervals that are affected by negative price
                 // The inverter reduces solar output to just cover load when the price is negative

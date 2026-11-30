@@ -51,7 +51,7 @@ namespace InverterAccessService.AnalysisUtilities
             // Expected selling from battery occurs just before Sunrise (morning peak rates)
             // and just after sunset (evening peak rates)
             
-            (Sunrise, Sunset) = GetSunriseSunset(StartTime, SettingsAnalysis.Coordinates);
+            (Sunrise, Sunset) = GetNormaliedSunriseSunset(StartTime, SettingsAnalysis.Coordinates);
 
             Intervals = new EnergyInterval[settingsAnalysis.IntervalCount];
 
@@ -157,7 +157,7 @@ namespace InverterAccessService.AnalysisUtilities
         }
 
         
-        public static (DateTime sunrise, DateTime sunset) GetSunriseSunset(DateTime dateTime, SettingsCoordinates coordinates)
+        public static (DateTime sunrise, DateTime sunset) GetNormaliedSunriseSunset(DateTime dateTime, SettingsCoordinates coordinates)
         {
             DateTime sunrise;
             DateTime sunset;
@@ -173,6 +173,11 @@ namespace InverterAccessService.AnalysisUtilities
                 sunset = sunset.AddDays(-1);
 
             return (sunrise, sunset);
+        }
+
+        public static (DateTime sunrise, DateTime sunset) GetSunriseSunset(SettingsCoordinates coordinates)
+        {
+            return Coordinates.SunriseSunsetDateTimes(coordinates, DateTime.Now);
         }
 
         private string FormatForLogKeyInformation(PriceIndexRange indexRange, EnergyInterval[] intervals)
