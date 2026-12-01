@@ -114,14 +114,14 @@ namespace InverterAccessService.Services
                     if (_settingsInverterControl.UseAutoEnergySell)
                         await ManageInverterEnergySellAsync(stoppingToken);
 
-                    await CheckSolarSellManualChangeAsync();
-
-                    await CheckForLowFeedinPriceAsync();
+                    await CheckSolarSellManualChangeAsync();              
                 }
                 else if (prevAutoBuySell ?? true )
                     logger.LogInformation("InverterControlService - Auto But / Sell is Disabled");
 
                 prevAutoBuySell = (_currentTouSettings is not null) ? _currentTouSettings.UseAutoBuyAndSell : null;
+
+                await CheckForLowFeedinPriceAsync();
 
                 await Task.Delay(20000, stoppingToken);
             }
