@@ -56,8 +56,19 @@ namespace InverterControlPanel.PageModels
         public partial float? ActualBuyPrice { get; set; } = null;
         
         [ObservableProperty]
-        public partial float? ActualSellPrice { get; set; } = null;
+        public partial float? ActualSellPrice { get; set; }
         
+        partial void OnActualSellPriceChanged(float? value)
+        {
+            if ((value ?? 0.0f) < 0.0f)
+                SellPriceNegative = true;
+            else
+                SellPriceNegative = false;
+        }
+
+        [ObservableProperty]
+        public partial bool SellPriceNegative { get; set; } = false;
+
         public string StatusMessage
         {
             get => _statusMessage;
@@ -155,7 +166,7 @@ namespace InverterControlPanel.PageModels
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
                     ActualBuyPrice = prices.ActualBuyPrice;
-                    ActualSellPrice = prices.ActualSellPrice;
+                    ActualSellPrice = -prices.ActualSellPrice;
                 });
             };
         }

@@ -488,7 +488,21 @@
                         <Label
                             Grid.Row="1"
                             Grid.Column="1"
-                            Text="{Binding ActualSellPrice, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+                            Text="{Binding ActualSellPrice, StringFormat='{0:F2}', TargetNullValue='N/A'}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label"
+                                     Binding="{Binding SellPriceNegative}"
+                                     Value="True">
+                                    <Setter Property="TextColor" Value="Red" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Label"
+                                     Binding="{Binding SellPriceNegative}"
+                                     Value="False">
+                                    <Setter Property="TextColor" Value="Black" />
+                                </DataTrigger>
+                            </Label.Triggers>
+
+                        </Label> 
                         <Label Grid.Row="2" Text="Buy" />
                         <Label
                             Grid.Row="2"
