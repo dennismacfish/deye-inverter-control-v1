@@ -54,7 +54,7 @@
                 <CheckBox
                     Grid.Row="1"
                     Grid.Column="1"
-                    IsChecked="{Binding SettingsInverterControl.UseAutoEnergySell, Mode=TwoWay}"
+                    IsChecked="{Binding TOUSettings.UseAutoBuyAndSell, Mode=TwoWay}"
                     SemanticProperties.Description="Use automatic generation of Buy / Sell Plan" />
 
 

@@ -66,7 +66,7 @@ namespace Settings
         [JsonInclude]
         public ushort touSellingControl = 0;
 
-        [JsonIgnore]
+        [JsonInclude]
         public bool UseAutoBuyAndSell
         {
             get { return useAutoBuyAndSell; }

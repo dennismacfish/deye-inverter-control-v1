@@ -37,6 +37,8 @@ namespace InverterAccessService.Services
         private ILogger<InverterControlService> logger;
         private ILoggerFactory loggerFactory;
 
+        private bool? prevAutoBuySell = null;
+
         public InverterControlService(
             InverterStrategyService strategyService,
             QueryInverterService queryInverterService,
@@ -98,6 +100,9 @@ namespace InverterAccessService.Services
 
                 if (_currentTouSettings != null && _currentTouSettings.UseAutoBuyAndSell)
                 {
+                    if (prevAutoBuySell ?? false)
+                        logger.LogInformation("InverterControlService - Auto But / Sell is Enabled");
+
                     if (starting)
                     {
                         //_solarSellAutoOn = _solarSellOn;
@@ -113,8 +118,10 @@ namespace InverterAccessService.Services
 
                     await CheckForLowFeedinPriceAsync();
                 }
-                else
+                else if (prevAutoBuySell ?? true )
                     logger.LogInformation("InverterControlService - Auto But / Sell is Disabled");
+
+                prevAutoBuySell = (_currentTouSettings is not null) ? _currentTouSettings.UseAutoBuyAndSell : null;
 
                 await Task.Delay(20000, stoppingToken);
             }
