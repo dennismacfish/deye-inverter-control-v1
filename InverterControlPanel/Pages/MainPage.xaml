@@ -484,11 +484,11 @@
                         ColumnDefinitions="50, 50"
                         ColumnSpacing="10"
                         RowDefinitions="50, 20, 20">
-                        <Label Grid.Row="1" Text="Feed-In" />
+                        <Label Grid.Row="1" Text="Feed-In:" HorizontalTextAlignment="End" />
                         <Label
                             Grid.Row="1"
                             Grid.Column="1"
-                            Text="{Binding ActualSellPrice, StringFormat='{0:F2}', TargetNullValue='N/A'}">
+                            Text="{Binding ActualSellPrice, StringFormat='{0:F2}¢', TargetNullValue='N/A'}">
                             <Label.Triggers>
                                 <DataTrigger TargetType="Label"
                                      Binding="{Binding SellPriceNegative}"
@@ -502,12 +502,12 @@
                                 </DataTrigger>
                             </Label.Triggers>
 
-                        </Label> 
-                        <Label Grid.Row="2" Text="Buy" />
+                        </Label>
+                        <Label Grid.Row="2" Text="Buy:" HorizontalTextAlignment="End"/>
                         <Label
                             Grid.Row="2"
                             Grid.Column="1"
-                            Text="{Binding ActualBuyPrice, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+                            Text="{Binding ActualBuyPrice, StringFormat='{0:F2}¢', TargetNullValue='N/A'}" />
                     </Grid>
 
 

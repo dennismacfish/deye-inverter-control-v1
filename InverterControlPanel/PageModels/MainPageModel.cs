@@ -58,7 +58,7 @@ namespace InverterControlPanel.PageModels
         [ObservableProperty]
         public partial float? ActualSellPrice { get; set; }
         
-        partial void OnActualSellPriceChanged(float? value)
+        partial void OnActualSellPriceChanging(float? value)
         {
             if ((value ?? 0.0f) < 0.0f)
                 SellPriceNegative = true;
