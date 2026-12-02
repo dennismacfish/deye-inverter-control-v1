@@ -11,7 +11,7 @@ namespace InverterAccessService.AnalysisUtilities
     internal record PricePoint
     {
         public int Index { get; init; }
-        public float Price { get; init; }
+        private float Price { get; init; }
         public float? ContributionToRange { get; set; }
 
         public float NormalizedPrice { get { return (float)Math.Round(Price, 1); } }
@@ -84,7 +84,7 @@ namespace InverterAccessService.AnalysisUtilities
     }
 
     /// <summary>
-    /// Class <c>PriceGroups</c> provides functions that sort and group PtricePoints
+    /// Class <c>PriceGroups</c> provides functions that sort and group PricePoints
     /// in preparation for selling at the price points in price priority order.
     /// </summary>
     internal class PriceGroups
@@ -111,36 +111,33 @@ namespace InverterAccessService.AnalysisUtilities
                 list.Sort((x, y) => x.Index.CompareTo(y.Index));
                 List<IndexRange> sequential = new List<IndexRange>();
 
-                int lastIndex = -1;
                 float normalizedPrice = 0.0f;
 
                 List<PricePoint> pointsInRange = new List<PricePoint>();
 
                 foreach (PricePoint point in list)
                 {
-                    if (lastIndex == -1)
+                    // first point initialize
+                    if (pointsInRange.Count == 0)
                     {
-                        lastIndex = point.Index;
                         normalizedPrice = point.NormalizedPrice;
-                        pointsInRange.Add(point);
                     }
                     else
                     {
-                        if (point.Index == lastIndex + 1)
-                        {
-                            lastIndex = point.Index;
-                            pointsInRange.Add(point);
-                        }
-                        else
+                        // record the highest price in this PriceIndexRange
+                        if (point.NormalizedPrice > normalizedPrice)
+                            normalizedPrice = point.NormalizedPrice;
+                        
+                        // detect non-contiguous point, create a new range and start a new list
+                        if (point.Index != pointsInRange.Last().Index + 1)
                         {
                             sequential.Add(new IndexRange(pointsInRange, dictionary));
-                            lastIndex = point.Index;
                             pointsInRange = new List<PricePoint>();
-                            pointsInRange.Add(point);
                         }
                     }
+                    pointsInRange.Add(point);
                 }
-                if (lastIndex > -1)
+                if (pointsInRange.Count > 0)
                     sequential.Add(new IndexRange(pointsInRange, dictionary));
                 priceIndexRanges.Add(new PriceIndexRange(normalizedPrice, sequential));
             }

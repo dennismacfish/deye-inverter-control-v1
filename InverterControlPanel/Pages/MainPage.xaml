@@ -481,7 +481,7 @@
                     <Grid
                         Grid.Row="2"
                         Grid.Column="2"
-                        ColumnDefinitions="50, 50"
+                        ColumnDefinitions="70, 80"
                         ColumnSpacing="10"
                         RowDefinitions="50, 20, 20">
                         <Label Grid.Row="1" Text="Feed-In:" HorizontalTextAlignment="End" />

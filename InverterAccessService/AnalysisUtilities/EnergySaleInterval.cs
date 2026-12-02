@@ -9,6 +9,14 @@ namespace InverterAccessService.AnalysisUtilities
     {
         private EnergyInterval BaseInterval { get; init; }
 
+        public DateTime StartTime
+        {
+            get
+            {
+                return BaseInterval.Container.StartTime + TimeSpan.FromMinutes(BaseInterval.Index * 5)  ;
+            }
+        }
+
         public AnalysisIntervals Container { get { return BaseInterval.Container;  } }
 
         //********************* Pricing -----------------------

@@ -51,7 +51,7 @@ namespace Settings
             MaxGridImport = 12000.0f;
             MaxGridExport = 9000.0f;
             MaxDischargeRate = 10000.0f;
-            MinSellCapacity = 12.0f;
+            MinSellCapacity = 10.0f;
             GridStartCapacity = 5.0f;
             GridStopCapacity = 8.0f;
             MinSellPrice = 1.0f;

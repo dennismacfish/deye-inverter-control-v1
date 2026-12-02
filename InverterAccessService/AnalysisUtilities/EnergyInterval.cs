@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.VisualBasic;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -9,6 +10,14 @@ namespace InverterAccessService.AnalysisUtilities
     internal class EnergyInterval 
     {
         public AnalysisIntervals Container { get; private set; }
+
+        public DateTime StartTime
+        {
+            get
+            {
+                return Container.StartTime + TimeSpan.FromMinutes(Index * 5);
+            }
+        }
 
         public int Index { get; set; }
 

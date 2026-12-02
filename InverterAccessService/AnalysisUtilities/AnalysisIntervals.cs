@@ -303,15 +303,13 @@ namespace InverterAccessService.AnalysisUtilities
 
             // reduce the proportions of those sold previously
             for(int i = 0; i <= lastIndexSold; i++)
-            {
                 indexRange.PricePoints[i].ContributionToRange = (float)(lastIndexSold + 1) / (float)intervalCount;
-            }
+
+            int unsoldIntervals = intervalCount - (lastIndexSold + 1);
             // distribute the remains across those that were previously unsold
-            for(int i = lastIndexSold + 1; i < intervalCount; i++)
-            {
-                int intervalsUnsold = intervalCount - i;
-                indexRange.PricePoints[i].ContributionToRange = 1.0f / (float)intervalsUnsold;
-            }
+            int j = 0;
+            for (int i = lastIndexSold + 1; i < intervalCount; i++)
+                indexRange.PricePoints[i].ContributionToRange =  1.0f / (float)(unsoldIntervals-j);
         }
 
         private void SellOnePriceInterval(EnergySaleInterval[] saleIntervals, double maxChargeDropAllowed_kWh, PricePoint pricePoint)
@@ -379,11 +377,6 @@ namespace InverterAccessService.AnalysisUtilities
 
             double energyChange_kWh = batterySell_kWh;
 
-            if (pricePoint.ContributionToRange.HasValue)
-                energyChange_kWh *= pricePoint.ContributionToRange.Value;
-            else
-                pricePoint.ContributionToRange = 1.0f;
-
             if (energyChange_kWh > maxChargeDropAllowed_kWh)
             {
                 var batteryDelta_kWh = energyChange_kWh - (double)maxChargeDropAllowed_kWh;
@@ -393,7 +386,21 @@ namespace InverterAccessService.AnalysisUtilities
                 {           
                     batterySell_kWh = 0.0;
                 }
+                energyChange_kWh = batterySell_kWh;
             }
+
+            if (pricePoint.ContributionToRange.HasValue)
+            {
+                energyChange_kWh *= pricePoint.ContributionToRange.Value;
+                double batteryDrop_kWh = batterySell_kWh - energyChange_kWh;
+                double batteryDrop_W = IntervalPowerFromEnergy(batteryDrop_kWh);
+                saleIntervals[pricePoint.Index].BatteryToGrid_W -= batteryDrop_W;
+
+                logger.LogTrace("SellOnePriceInterval.SellOnePriceInterval index: {index} Time: {time} batterySell_kWh: {batterySell_kWh} adjustedSell: {adjustedSell}"
+                    , pricePoint.Index, saleIntervals[pricePoint.Index].StartTime, batterySell_kWh, energyChange_kWh);
+            }
+            else
+                pricePoint.ContributionToRange = 1.0f;
 
             AdjustStartEndCharge(
                 saleIntervals,
