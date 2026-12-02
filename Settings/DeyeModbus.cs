@@ -142,21 +142,7 @@ namespace Settings
 
             // new ModbusRegister(243, ModbusRegisterType.U_Word, "Energy Mgmt Mode", "EMM_B", 1.0, EnergyUnit.B),  
 
-            //
-            // 0 - Solar photovoltaic does not sell electricity
-            // 1 - Solar power sales 
-            //
-            // Not sure how this is differentiated from sale from battery or sale from both solar and battery
-            //
-
-            // new ModbusRegister(247, ModbusRegisterType.U_Word, "Solar Selling", "PV_Sell_B", 1.0, EnergyUnit.B),     
-
             
-
-            
-
-            
-
             //
             // The following 6 registers contain the battery voltage for each of the 6 time periods.
             // These are probably used in conjunction with the SOC% registers below to determine when to charge or sell to the grid.
@@ -169,24 +155,6 @@ namespace Settings
             // new ModbusRegister(265, ModbusRegisterType.U_Word, "Time 4 - BatV", "T4_BatV", 0.01, EnergyUnit.V /* , canWrite: true */),
             // new ModbusRegister(266, ModbusRegisterType.U_Word, "Time 5 - BatV", "T5_BatV", 0.01, EnergyUnit.V /* , canWrite: true */),
             // new ModbusRegister(267, ModbusRegisterType.U_Word, "Time 6 - BatV", "T6_BatV", 0.01, EnergyUnit.V /* , canWrite: true */),
-
-            
-
-            // new ModbusRegister(268, ModbusRegisterType.U_Word, "Time 1 - SOC%", "T1_SOC%", 1.0, EnergyUnit.Per, canWrite: true),
-            // new ModbusRegister(269, ModbusRegisterType.U_Word, "Time 2 - SOC%", "T2_SOC%", 1.0, EnergyUnit.Per, canWrite: true),
-            // new ModbusRegister(270, ModbusRegisterType.U_Word, "Time 3 - SOC%", "T3_SOC%", 1.0, EnergyUnit.Per, canWrite: true),
-            // new ModbusRegister(271, ModbusRegisterType.U_Word, "Time 4 - SOC%", "T4_SOC%", 1.0, EnergyUnit.Per, canWrite: true),
-            // new ModbusRegister(272, ModbusRegisterType.U_Word, "Time 5 - SOC%", "T5_SOC%", 1.0, EnergyUnit.Per, canWrite: true),
-            // new ModbusRegister(273, ModbusRegisterType.U_Word, "Time 6 - SOC%", "T6_SOC%", 1.0, EnergyUnit.Per, canWrite: true),
-
-            
-
-            // new ModbusRegister(274, ModbusRegisterType.U_Word, "Time 1 - Charge/Sell", "T1_B", 1.0, EnergyUnit.B, canWrite: true),
-            // new ModbusRegister(275, ModbusRegisterType.U_Word, "Time 2 - Charge/Sell", "T2_B", 1.0, EnergyUnit.B, canWrite: true),
-            // new ModbusRegister(276, ModbusRegisterType.U_Word, "Time 3 - Charge/Sell", "T3_B", 1.0, EnergyUnit.B, canWrite: true),
-            // new ModbusRegister(277, ModbusRegisterType.U_Word, "Time 4 - Charge/Sell", "T4_B", 1.0, EnergyUnit.B, canWrite: true),
-            // new ModbusRegister(278, ModbusRegisterType.U_Word, "Time 5 - Charge/Sell", "T5_B", 1.0, EnergyUnit.B, canWrite: true),
-            // new ModbusRegister(279, ModbusRegisterType.U_Word, "Time 6 - Charge/Sell", "T6_B", 1.0, EnergyUnit.B, canWrite: true),
 
             new ModbusRegisterAttributes(316, ModbusRegisterType.U_Word, InverterAttributeType.BatSOC),             //OK
             new ModbusRegisterAttributes(317, ModbusRegisterType.U_Word, InverterAttributeType.BatV, 0.01),     //OK
