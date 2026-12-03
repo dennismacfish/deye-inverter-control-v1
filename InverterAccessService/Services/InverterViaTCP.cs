@@ -270,7 +270,8 @@ namespace InverterAccessService.Services
             if (changedAddress != null)
             {
                 // Write the changed range
-                ushort length = (ushort)(newValues.Length - changedAddress.Value);
+                ushort endAddress = (ushort)(startAddress + curValues.Length - 1);
+                ushort length = (ushort)(endAddress - changedAddress.Value + 1);
                 ushort[] changedValues = new ushort[length];
                 Array.Copy(newValues, changedAddress.Value - startAddress, changedValues, 0, length);
                 master!.WriteMultipleRegisters(1, changedAddress.Value, changedValues);
