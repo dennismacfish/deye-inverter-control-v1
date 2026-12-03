@@ -1,48 +1,214 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json.Serialization;
+using System.Runtime.CompilerServices;
+using System.ComponentModel;
 
 namespace Settings
 {
-    public record class SettingsInverter : SettingsBase
+    public record class SettingsInverter_Raw
     {
+        [JsonInclude] 
+        public float capacity;
+        [JsonInclude]
+        public float maxChargeRate;
+        [JsonInclude]
+        public float maxGridImport;
+        [JsonInclude]
+        public float maxGridExport;
+        [JsonInclude]       
+        public float maxDischargeRate;
+        [JsonInclude]
+        public float minSellCapacity;
+        [JsonInclude]
+        public float gridStartCapacity;
+        [JsonInclude]
+        public float gridStopCapacity;
+        [JsonInclude]
+        public float maxBatteryChargePower;
+        [JsonInclude]
+        public float maxBatteryDischargePower;
+        [JsonInclude]
+        public float maxSolarOutput;
+        [JsonInclude]
+        public List<SellPriceWindow_Raw> sellPriceWindowList = new List<SellPriceWindow_Raw>();
+
+        public SettingsInverter_Raw(){ }
+
+        public SettingsInverter_Raw(SettingsInverter settings) 
+        {
+            capacity = settings.Capacity;
+            maxChargeRate = settings.MaxChargeRate;
+            maxGridImport = settings.MaxGridImport;
+            maxGridExport = settings.MaxGridExport;
+            maxDischargeRate = settings.MaxDischargeRate;
+            minSellCapacity = settings.MinSellCapacity;
+            gridStartCapacity = settings.GridStartCapacity;
+            gridStopCapacity = settings.GridStopCapacity;
+            maxBatteryChargePower = settings.MaxBatteryChargePower;
+            maxBatteryDischargePower = settings.MaxBatteryDischargePower;
+            maxSolarOutput = settings.MaxSolarOutput;
+
+            foreach(var priceWindow in settings.SellPriceWindowList)
+            {
+                var rec = new SellPriceWindow_Raw(priceWindow);
+                sellPriceWindowList.Add(rec);
+            }
+        }
+    }
+
+    public record class SettingsInverter : SettingsBase, ISellPriceWindowList, INotifyPropertyChanged
+    {
+        public event PropertyChangedEventHandler? PropertyChanged;
+
         // The maximum capacity of the battery - represents 100% SOC
         // Units are kilowatt hours (kWh)
-        public float Capacity { get; internal set; }
+        private float capacity;
+        public float Capacity 
+        {
+            get { return capacity; }
+            internal set
+            {
+                SetField(ref capacity, value);
+            }
+        }
 
         // The maximum charge rate in watts
-        public float MaxChargeRate { get; internal set; }
+        private float maxChargeRate;
+        public float MaxChargeRate
+        {
+            get { return maxChargeRate; }
+            internal set
+            {
+                SetField(ref maxChargeRate, value);
+            }
+        }
 
         // The maximumpower that can be taken from the grid in watts 
-        public float MaxGridImport { get; internal set; }
+        private float maxGridImport;
+        public float MaxGridImport
+        {
+            get { return maxGridImport; }
+            internal set
+            {
+                SetField(ref maxGridImport, value);
+            }
+        }
 
         // The maximum power that can be exported to the grid in watts
-        public float MaxGridExport { get; internal set; }
+        private float maxGridExport;
+        public float MaxGridExport
+        {
+            get { return maxGridExport; }
+            internal set
+            {
+                SetField(ref maxGridExport, value);
+            }
+        }
 
         // The maximum discharge rate in watts
-        public float MaxDischargeRate { get; internal set; }
+        private float maxDischargeRate;
+        public float MaxDischargeRate
+        {
+            get { return maxDischargeRate; }
+            internal set
+            {
+                SetField(ref maxDischargeRate, value);
+            }
+        }
 
         // The lower battery capacity limit for grid export (Sell)
         // Units are kilowatt hours (kWh)
-        public float MinSellCapacity { get; internal set; }
+        private float minSellCapacity;
+        public float MinSellCapacity
+        {
+            get { return minSellCapacity; }
+            internal set
+            {
+                SetField(ref minSellCapacity, value);
+            }
+        }
 
         // The battery capacity at which power is imported from the grid (Buy)
         // to prevent further battery discharge
         // Units are kilowatt hours (kWh)
-        public float GridStartCapacity { get; internal set; }
+        private float gridStartCapacity;
+        public float GridStartCapacity
+        {
+            get { return gridStartCapacity; }
+            internal set
+            {
+                SetField(ref gridStartCapacity, value);
+            }
+        }
 
         // The battery capacity at which power import from the grid stops
         // Units are kilowatt hours (kWh)
-        public float GridStopCapacity { get; internal set; }
+        private float gridStopCapacity;
+        public float GridStopCapacity
+        {
+            get { return gridStopCapacity; }
+            internal set
+            {
+                SetField(ref gridStopCapacity, value);
+            }
+        }
 
-        public float MaxBatteryChargePower { get; internal set; }
+        private float maxBatteryChargePower;
+        public float MaxBatteryChargePower
+        {
+            get { return maxBatteryChargePower; }
+            internal set
+            {
+                SetField(ref maxBatteryChargePower, value);
+            }
+        }
 
-        public float MaxBatteryDischargePower { get; internal set; }
+        private float maxBatteryDischargePower;
+        public float MaxBatteryDischargePower
+        {
+            get { return maxBatteryDischargePower; }
+            internal set
+            {
+                SetField(ref maxBatteryDischargePower, value);
+            }
+        }
 
-        // Min allowed Feed-In price for battery export in cents
-        public float MinSellPrice { get; internal set; }
+        // Min allowed Feed-In price for battery export in cents 
+        public float MinSellPrice
+        {
+            get 
+            {
+                DateTime now = DateTime.Now;
+                foreach(var sellPriceWindow in SellPriceWindowList)
+                {
+                    // entries are ordered by start time, so the first entry with a start time less than now is the current window
+                    if (now.TimeOfDay >= sellPriceWindow.StartTime )
+                        return sellPriceWindow.MinSellPrice;
+                }
+                return 0.0f;
+            }
+        }
 
-        public float MaxSolarOutput { get; internal set; }
+        private float maxSolarOutput;
+        public float MaxSolarOutput
+        {
+            get { return maxSolarOutput; }
+            internal set
+            {
+                SetField(ref maxSolarOutput, value);
+            }
+        }
+
+        public List<SellPriceWindow> SellPriceWindowList { get; set; }
+
+        public bool HasChanged { get; set; }
+
+        public void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            HasChanged = true;
+        }
 
         public SettingsInverter() : base(nameof(SettingsInverter) + ".json")
         {
@@ -54,13 +220,50 @@ namespace Settings
             MinSellCapacity = 10.0f;
             GridStartCapacity = 5.0f;
             GridStopCapacity = 8.0f;
-            MinSellPrice = 1.0f;
             MaxSolarOutput = 13000;
 
             MaxBatteryChargePower = 9000f;
             MaxBatteryDischargePower = 11000f;
+            SellPriceWindowList = new List<SellPriceWindow>();
+            SellPriceWindowList.Add(new SellPriceWindow(TimeSpan.FromHours(0), 0.0f, this));
+        }
+
+        public SettingsInverter(SettingsInverter_Raw raw) : base(nameof(SettingsInverter) + ".json")
+        {
+            Capacity = raw.capacity;
+            MaxChargeRate = raw.maxChargeRate;
+            MaxGridImport = raw.maxGridImport;
+            MaxGridExport = raw.maxGridExport;
+            MaxDischargeRate = raw.maxDischargeRate;
+            MinSellCapacity = raw.minSellCapacity;
+            GridStartCapacity = raw.gridStartCapacity;
+            GridStopCapacity = raw.gridStopCapacity;
+            MaxSolarOutput = raw.maxSolarOutput;
+            MaxBatteryChargePower = raw.maxBatteryChargePower;
+            MaxBatteryDischargePower = raw.maxBatteryDischargePower;
+            SellPriceWindowList = new List<SellPriceWindow>();
+
+            foreach(var sellPriceWindowRaw in raw.sellPriceWindowList)
+            {
+                SellPriceWindowList.Add(new SellPriceWindow(sellPriceWindowRaw, this));
+            }
+        }
+
+        // Helper method to raise the event safely
+        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            if (propertyName != nameof(HasChanged))
+                HasChanged = true;
+        }
+
+        // Helper method to reduce boilerplate code in setters
+        protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+        {
+            if (EqualityComparer<T>.Default.Equals(field, value)) return false;
+            field = value;
+            OnPropertyChanged(propertyName);
+            return true;
         }
     }
-
-    
 }

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Text;
 using TaranisInterfaces;
 
-namespace InverterAccessService.AnalysisUtilities
+namespace InverterAccessService.BuySellStrategies
 {
     public static class ForecastSolarAndLoad
     {

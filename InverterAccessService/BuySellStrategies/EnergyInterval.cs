@@ -3,13 +3,13 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace InverterAccessService.AnalysisUtilities
+namespace InverterAccessService.BuySellStrategies
 {
     // EnergyInterval contains the base power and energy information derived from the 
     // energy forecast. It contains the energy flows that would result from zero export to grid
-    internal class EnergyInterval 
+    public class EnergyInterval 
     {
-        public AnalysisIntervals Container { get; private set; }
+        public BuySellStrategy_Base Container { get; private set; }
 
         public DateTime StartTime
         {
@@ -92,7 +92,7 @@ namespace InverterAccessService.AnalysisUtilities
         // Calculated minimum safe battery charge level for this interval
         public double MinBatteryCharge_kWh { get; set; }
 
-        internal EnergyInterval(AnalysisIntervals container, double solarAvailable, double load, double energyLoss, double buyPrice, double sellPrice, int index)
+        internal EnergyInterval(BuySellStrategy_Base container, double solarAvailable, double load, double energyLoss, double buyPrice, double sellPrice, int index)
         {
             //StartTime = startTime;
             this.Container = container;
@@ -116,6 +116,7 @@ namespace InverterAccessService.AnalysisUtilities
             if (SolarAvailable_W >= TotalLoad_W)
             {
                 SolarToLoad_W = TotalLoad_W;
+                
                 if (SolarAvailable_W > 0.0)
                 {
                     if (SolarAvailable_W > Container.SettingsInverter.MaxChargeRate)
@@ -135,6 +136,7 @@ namespace InverterAccessService.AnalysisUtilities
                         SolarToCharge_W = Container.IntervalPowerFromEnergy(energyAvailableForBattery_kWh);
                     }
                 }
+                
             }
             else
             {

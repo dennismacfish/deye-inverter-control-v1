@@ -4,7 +4,7 @@ using System.Text;
 using DeyeEnergyUtilities;
 using InverterHistory;
 
-namespace InverterAccessService.AnalysisUtilities
+namespace InverterAccessService.BuySellStrategies
 {
     public static class ReadingsMaximalAndAverage
     {

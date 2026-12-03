@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-	<Version>0.0.4</Version>
+	<Version>0.0.5</Version>
 	<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <UserSecretsId>dotnet-InverterAccessService-39e88404-91ed-4b69-af3b-e697a3c3fbda</UserSecretsId>
     <!-- Force reflection-based serialization/deserialization to stay ON -->
@@ -45,10 +45,6 @@
     <ProjectReference Include="..\QueueManager\QueueManager.csproj" />
     <ProjectReference Include="..\Settings\Settings.csproj" />
     <ProjectReference Include="..\TaranisInterfaces\TaranisInterfaces.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="AnalysisUtilities\" />
   </ItemGroup>
 
   <ItemGroup>

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Text;
 
-namespace InverterAccessService.AnalysisUtilities
+namespace InverterAccessService.BuySellStrategies
 {
     public record class EnergySaleInterval 
     {
@@ -17,7 +17,7 @@ namespace InverterAccessService.AnalysisUtilities
             }
         }
 
-        public AnalysisIntervals Container { get { return BaseInterval.Container;  } }
+        public BuySellStrategy_Base Container { get { return BaseInterval.Container;  } }
 
         //********************* Pricing -----------------------
 

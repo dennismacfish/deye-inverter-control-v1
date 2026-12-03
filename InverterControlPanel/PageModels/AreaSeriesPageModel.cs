@@ -6,14 +6,14 @@ using TaranisInterfaces;
 
 namespace InverterControlPanel.PageModels
 { 
-    public partial class AreaSeriesViewModel : ObservableObject
+    public partial class AreaSeriesPageModel : ObservableObject
     {
         private readonly ISignalRService _signalRService;
         public ObservableCollection<ChartDataModel> AreaData1 { get; set; }
 
         public bool EnableAnimation { get; set; } = true;
 
-        public AreaSeriesViewModel(ISignalRService signalRService)
+        public AreaSeriesPageModel(ISignalRService signalRService)
         {
             _signalRService = signalRService;
             DateTime now = DateTime.Now;

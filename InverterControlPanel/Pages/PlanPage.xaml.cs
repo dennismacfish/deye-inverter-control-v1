@@ -7,10 +7,10 @@ namespace InverterControlPanel.Pages
 
     public partial class PlanPage : ContentPage
     {
-        PageModels.AreaSeriesViewModel pageModel;
+        PageModels.AreaSeriesPageModel pageModel;
         private bool isLoaded = false;
 
-        public PlanPage(PageModels.AreaSeriesViewModel areaSeriecPageModel)
+        public PlanPage(PageModels.AreaSeriesPageModel areaSeriecPageModel)
         {
             pageModel = areaSeriecPageModel;
             BindingContext = areaSeriecPageModel;

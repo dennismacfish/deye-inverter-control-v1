@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using InverterAccessService.AnalysisUtilities;
+using InverterAccessService.BuySellStrategies;
 using InverterModel;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Serilog.Core;
@@ -101,7 +101,7 @@ namespace InverterAccessService.Services
                 if (_currentTouSettings != null && _currentTouSettings.UseAutoBuyAndSell)
                 {
                     if (prevAutoBuySell ?? false)
-                        logger.LogInformation("InverterControlService - Auto But / Sell is Enabled");
+                        logger.LogInformation("InverterControlService - Auto Buy / Sell is Enabled");
 
                     if (starting)
                     {
@@ -117,7 +117,7 @@ namespace InverterAccessService.Services
                     await CheckSolarSellManualChangeAsync();              
                 }
                 else if (prevAutoBuySell ?? true )
-                    logger.LogInformation("InverterControlService - Auto But / Sell is Disabled");
+                    logger.LogInformation("InverterControlService - Auto Buy / Sell is Disabled");
 
                 prevAutoBuySell = (_currentTouSettings is not null) ? _currentTouSettings.UseAutoBuyAndSell : null;
 
@@ -167,7 +167,8 @@ namespace InverterAccessService.Services
                 logger.LogTrace("InverterControlService.ManageInverterEnergySell - Selling: {power}", currentInterval.BatteryToGrid_W);
                 // Handle the case where battery is discharging to grid
                 touSettings.TimePeriods[timePeriodIndex].Sell = true;
-                touSettings.TimePeriods[timePeriodIndex].Power = (ushort)Math.Round(currentInterval.BatteryToGrid_W + currentInterval.BatteryToLoad_W + currentInterval.PowerLoss_W );
+                // Only use 500 watt steps to avoid excessive Modbus writes
+                touSettings.TimePeriods[timePeriodIndex].Power = (ushort)Math.Round(((currentInterval.BatteryToGrid_W + currentInterval.BatteryToLoad_W + currentInterval.PowerLoss_W) / 500) * 500 );
                 if (timePeriodIndex < 5)
                     touSettings.TimePeriods[timePeriodIndex + 1].StartTime = todNow.Add(new TimeSpan(0, 5, 0));
                 else

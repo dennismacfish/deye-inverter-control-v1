@@ -2,13 +2,13 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace InverterAccessService.AnalysisUtilities
+namespace InverterAccessService.BuySellStrategies
 {
     /// <summary>
     /// Class <c>PricePoint</c> represents the price, energy available and energy 
     /// sold at a 5 minute interval represented by index (into the array of intervals for the day).
     /// </summary>
-    internal record PricePoint
+    public record PricePoint
     {
         public int Index { get; init; }
         private float Price { get; init; }
@@ -33,7 +33,7 @@ namespace InverterAccessService.AnalysisUtilities
     /// Class <c>IndexRange</c> represents a contiguous list of 5 minute intervels that have
     /// effectively the same estimated sell price. (within a tolerance)
     /// </summary>
-    internal record IndexRange
+    public record IndexRange
     {      
         public int StartIndex 
         { 
@@ -53,11 +53,12 @@ namespace InverterAccessService.AnalysisUtilities
         /// </summary>
         /// <param name="pricePoints">The price points contained in this range.</param>
         /// <param name="dictionary">The dictionary used to associate each point index with this range.</param>
-        public IndexRange(List<PricePoint> pricePoints, Dictionary<int, IndexRange> dictionary)
+        public IndexRange(List<PricePoint> pricePoints, Dictionary<int, IndexRange>? dictionary = null)
         {
             PricePoints = pricePoints;
-            foreach (PricePoint point in PricePoints)
-                dictionary.Add(point.Index, this);
+            if (dictionary is not null)
+                foreach (PricePoint point in PricePoints)
+                    dictionary.Add(point.Index, this);
         } 
     }
 
@@ -65,7 +66,7 @@ namespace InverterAccessService.AnalysisUtilities
     /// Class <c>PriceIndexRange</c> represents all IndexRange objects that have
     /// effectively the same estimated sell price. (within a tolerance)
     /// </summary>
-    internal record PriceIndexRange
+    public record PriceIndexRange
     {
         private float? _price = null;
         public float Price { get { return _price ?? 0.0f; } }
@@ -96,12 +97,12 @@ namespace InverterAccessService.AnalysisUtilities
         /// <param name="dictionary">The dictionary that maps point indexes to their index ranges.</param>
         /// <returns>A list of price index ranges containing the supplied candidate points.</returns>
         internal static List<PriceIndexRange> BuildPriceIndexRanges(
-            List<PricePoint> candidatePoints, Dictionary<int, IndexRange> dictionary)
+            List<PricePoint> candidatePoints, Dictionary<int, IndexRange>? dictionary = null)
         {
             List<PriceIndexRange> priceIndexRanges = new List<PriceIndexRange>();
 
             // Create sub-lists of points with the same price within a tolerance
-            List<List<PricePoint>> pricePointGroups = FindPricePointGroups(candidatePoints, 1.0);
+            List<List<PricePoint>> pricePointGroups = FindPricePointGroups(candidatePoints, 1.5);
 
             // each of the following sub-lists have logically the same price (by tolerance)
             foreach (List<PricePoint> list in pricePointGroups)

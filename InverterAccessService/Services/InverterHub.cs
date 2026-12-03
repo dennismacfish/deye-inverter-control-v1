@@ -56,6 +56,14 @@ namespace InverterAccessService.Services
             return true;
         }
 
+        public async Task<SettingsInverter_Raw?> GetSettingsInverterAsync()
+        {
+            SettingsInverter? si = SettingsService.SettingsInverterCopy;
+            if (si is null)
+                return null;
+            return new SettingsInverter_Raw(si); ;
+        }
+
         // Clients call this method to broadcast messages
         public async Task BroadcastMessage(string user, string message)
         {

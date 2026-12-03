@@ -105,6 +105,16 @@ namespace InverterControlPanel.SignalR
             return null;
         }
 
+        public async Task<SettingsInverter_Raw?> GetSettingsInverterAsync()
+        {
+            if (_hubConnection.State == HubConnectionState.Connected)
+            {
+                // Invokes the server-side hub method named "SendMessage"
+                return await _hubConnection.InvokeAsync<SettingsInverter_Raw?>("GetSettingsInverterAsync");
+            }
+            return null;
+        }
+
         public async Task<SettingsInverterControl_Raw?> GetSettingsInverterControlAsync()
         {
             if (_hubConnection.State == HubConnectionState.Connected)

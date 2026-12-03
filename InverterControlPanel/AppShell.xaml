@@ -18,6 +18,10 @@
             <ShellContent ContentTemplate="{DataTemplate local:Pages.PlanPage}" />
         </Tab>
 
+        <Tab Title="Inverter Settings" Icon="settings_icon.png">
+            <ShellContent ContentTemplate="{DataTemplate local:Pages.InverterSettingsPage}" />
+        </Tab>
+
 
         <Tab Title="Settings" Icon="settings_icon.png">
             <ShellContent ContentTemplate="{DataTemplate local:Pages.SettingsPage}" />

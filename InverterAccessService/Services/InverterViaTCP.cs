@@ -1,8 +1,9 @@
-﻿using System.Buffers.Binary;
-using System.Net.Sockets;
-using EnergyUtilities;
+﻿using EnergyUtilities;
 using ModbusUtilities;
 using NModbus;
+using System.Buffers.Binary;
+using System.Net.Sockets;
+using System.Text.RegularExpressions;
 using TaranisInterfaces;
 
 namespace InverterAccessService.Services
@@ -166,7 +167,7 @@ namespace InverterAccessService.Services
                                 ushort[] data = new ushort[nextRange.Count];
                                 for (int j = 0; j < nextRange.Count; j++)
                                     data[j] = nextRange[j].CurrentValue;
-                                master?.WriteMultipleRegisters(1, nextRange[0].Address, data);
+                                WriteRegisters(nextRange[0].Address, data);
                             }
                             catch (OperationCanceledException)
                             {
@@ -197,6 +198,7 @@ namespace InverterAccessService.Services
             }
         }
 
+
         public async Task WriteModbusRegistersAsync(
             InverterAttributeType attributeType,
             int addressOffset,
@@ -216,15 +218,8 @@ namespace InverterAccessService.Services
                 }
                 if (await EstablishInverterConnectionAsync())
                 {
-                    master?.WriteMultipleRegisters(
-                        1,
-                        (ushort)(
-                            Settings
-                                .DeyeModbus.GetModbusRegisterFromAttributeType(attributeType)
-                                .Address() + addressOffset
-                        ),
-                        values
-                    );
+                    ModbusRegisterAttributes registerAttributes = Settings.DeyeModbus.GetModbusRegisterFromAttributeType(attributeType);
+                    WriteRegisters((ushort)(registerAttributes.Address() + addressOffset), values);
                 }
             }
             catch(OperationCanceledException)
@@ -240,6 +235,45 @@ namespace InverterAccessService.Services
                 CloseConnection();
                 if (haveLock)
                     _tcpLock.Release();
+            }
+        }
+
+        private void WriteRegisters(ushort startAddress, ushort[] values)
+        {
+            var registers = ReadHoldingRegisters(master!, 1, startAddress, (ushort)values.Length, _stoppingToken);
+            if (_stoppingToken.IsCancellationRequested)
+                return; 
+            WriteOnlyChangedRegisters(startAddress, registers, values);
+        }
+
+        private void WriteOnlyChangedRegisters(ushort startAddress, ushort[] curValues, ushort[] newValues)
+        {
+            ushort? changedAddress = null;
+
+            for(int i = 0; i < curValues.Length; i++)
+            {
+                if (curValues[i] != newValues[i])
+                {
+                    if (changedAddress == null)
+                        changedAddress = (ushort)(startAddress + i);
+                }
+                else if (changedAddress != null)
+                {
+                    // Write the changed range
+                    ushort length = (ushort)((startAddress + i) - changedAddress.Value);
+                    ushort[] changedValues = new ushort[length];
+                    Array.Copy(newValues, changedAddress.Value - startAddress, changedValues, 0, length);
+                    master!.WriteMultipleRegisters(1, changedAddress.Value, changedValues);
+                    changedAddress = null;
+                }
+            }
+            if (changedAddress != null)
+            {
+                // Write the changed range
+                ushort length = (ushort)(newValues.Length - changedAddress.Value);
+                ushort[] changedValues = new ushort[length];
+                Array.Copy(newValues, changedAddress.Value - startAddress, changedValues, 0, length);
+                master!.WriteMultipleRegisters(1, changedAddress.Value, changedValues);
             }
         }
 
@@ -351,7 +385,7 @@ namespace InverterAccessService.Services
             return buffer;
         }
 
-        public static ushort[] ReadHoldingRegistersAsync(
+        public static ushort[] ReadHoldingRegisters(
             IModbusMaster master,
             byte unitId,
             ushort startAddress,
@@ -364,26 +398,9 @@ namespace InverterAccessService.Services
             return registers;
         }
 
-        public static async Task WriteSingleRegisterAsync(
-            IModbusMaster master,
-            byte unitId,
-            ushort address,
-            ushort value
-        )
-        {
-            master.WriteSingleRegister(unitId, address, value);
-        }
+        
 
-        public static void WriteSingleRegister(
-            IModbusMaster master,
-            byte unitId,
-            ushort address,
-            ushort value
-        )
-        {
-            master.WriteSingleRegister(unitId, address, value);
-        }
-
+        /*
         public async Task<(
             ushort[] Registers,
             ushort TransactionId
@@ -466,6 +483,7 @@ namespace InverterAccessService.Services
 
             return (registers, transactionId);
         }
+        */
 
         public RegisterRangeForGroupId? RetrieveRequestedValues(
             ModbusRegisterAttributes[] deyeRegisters,
@@ -488,7 +506,7 @@ namespace InverterAccessService.Services
             {
                 try
                 {
-                    var registers = ReadHoldingRegistersAsync(
+                    var registers = ReadHoldingRegisters(
                         master,
                         1,
                         nextRange[0].Address,

@@ -32,7 +32,8 @@ namespace InverterControlPanel
             builder.Services.AddTransient<MainPage>();
             builder.Services.AddTransient<MainPageModel>();
             builder.Services.AddTransient<PlanPage>();
-            builder.Services.AddTransient<AreaSeriesViewModel>();
+            builder.Services.AddTransient<AreaSeriesPageModel>();
+            builder.Services.AddTransient<InverterSettingsPageModel>();
             //builder.Services.AddTransient<SettingsPage>();
             builder.Services.AddTransient<SettingsPageModel>();
             //builder.Services.AddTransient<TimeOfUsePage>();

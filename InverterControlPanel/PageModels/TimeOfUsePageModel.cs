@@ -4,8 +4,6 @@ using InverterControlPanel.SignalR;
 using Settings;
 using TaranisInterfaces;
 
-
-
 namespace InverterControlPanel.PageModels;
 
 public partial class TimeOfUsePageModel : ObservableObject

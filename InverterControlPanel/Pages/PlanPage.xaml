@@ -6,7 +6,7 @@
     xmlns:chart="clr-namespace:Syncfusion.Maui.Charts;assembly=Syncfusion.Maui.Charts"
     xmlns:model="clr-namespace:InverterControlPanel.PageModels">
 
-    <ScrollView x:DataType="model:AreaSeriesViewModel">
+    <ScrollView x:DataType="model:AreaSeriesPageModel">
         <VerticalStackLayout Padding="30,0" Spacing="25">
 
             <!--

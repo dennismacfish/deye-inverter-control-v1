@@ -5,7 +5,7 @@ using System.Text;
 using Settings;
 using Innovative.SolarCalculator;
 
-namespace InverterAccessService.AnalysisUtilities
+namespace InverterAccessService.BuySellStrategies
 {
     public class Coordinates
     {
