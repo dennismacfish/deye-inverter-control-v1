@@ -115,6 +115,11 @@ namespace InverterControlPanel.SignalR
             return null;
         }
 
+        public async Task<bool> SaveSettingsInverterAsync(SettingsInverter_Raw settingsInverter)
+        {
+            return await _hubConnection.InvokeAsync<bool>("SaveSettingsInverterAsync", settingsInverter);
+        }
+
         public async Task<SettingsInverterControl_Raw?> GetSettingsInverterControlAsync()
         {
             if (_hubConnection.State == HubConnectionState.Connected)

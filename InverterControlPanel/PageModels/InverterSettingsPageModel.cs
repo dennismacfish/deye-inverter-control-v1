@@ -31,4 +31,12 @@ public partial class InverterSettingsPageModel : ObservableObject
         SettingsInverter.HasChanged = false;
         
     }
+
+    public async Task SaveSettingsInverterAsync()
+    {
+        var raw = new SettingsInverter_Raw(SettingsInverter);
+        await signalRService.SaveSettingsInverterAsync(raw);
+
+        SettingsInverter.HasChanged = false;
+    }
 }

@@ -17,6 +17,7 @@ namespace InverterControlPanel.SignalR
         Task SendMessageAsync(string user, string message);
         Task<SettingsTimeOfUse_Raw?> GetSettingsTimeOfUseAsync();
         Task<SettingsInverter_Raw?> GetSettingsInverterAsync();
+        Task<bool> SaveSettingsInverterAsync(SettingsInverter_Raw settingsInverterRaw);
         Task<SettingsInverterControl_Raw?> GetSettingsInverterControlAsync();
         Task<bool> SaveSettingsTimeOfUseAsync(SettingsTimeOfUse_Raw touSettings);
         Task<bool> SaveSettingsInverterControlAsync(SettingsInverterControl_Raw SettingsInverterControl);

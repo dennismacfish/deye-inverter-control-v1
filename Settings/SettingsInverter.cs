@@ -79,7 +79,7 @@ namespace Settings
         public float MaxChargeRate
         {
             get { return maxChargeRate; }
-            internal set
+            set
             {
                 SetField(ref maxChargeRate, value);
             }
@@ -90,7 +90,7 @@ namespace Settings
         public float MaxGridImport
         {
             get { return maxGridImport; }
-            internal set
+            set
             {
                 SetField(ref maxGridImport, value);
             }
@@ -101,7 +101,7 @@ namespace Settings
         public float MaxGridExport
         {
             get { return maxGridExport; }
-            internal set
+            set
             {
                 SetField(ref maxGridExport, value);
             }
@@ -112,7 +112,7 @@ namespace Settings
         public float MaxDischargeRate
         {
             get { return maxDischargeRate; }
-            internal set
+            set
             {
                 SetField(ref maxDischargeRate, value);
             }
@@ -124,7 +124,7 @@ namespace Settings
         public float MinSellCapacity
         {
             get { return minSellCapacity; }
-            internal set
+            set
             {
                 SetField(ref minSellCapacity, value);
             }
@@ -137,7 +137,7 @@ namespace Settings
         public float GridStartCapacity
         {
             get { return gridStartCapacity; }
-            internal set
+            set
             {
                 SetField(ref gridStartCapacity, value);
             }
@@ -149,7 +149,7 @@ namespace Settings
         public float GridStopCapacity
         {
             get { return gridStopCapacity; }
-            internal set
+            set
             {
                 SetField(ref gridStopCapacity, value);
             }
@@ -169,7 +169,7 @@ namespace Settings
         public float MaxBatteryDischargePower
         {
             get { return maxBatteryDischargePower; }
-            internal set
+            set
             {
                 SetField(ref maxBatteryDischargePower, value);
             }
@@ -195,7 +195,7 @@ namespace Settings
         public float MaxSolarOutput
         {
             get { return maxSolarOutput; }
-            internal set
+            set
             {
                 SetField(ref maxSolarOutput, value);
             }
@@ -203,7 +203,19 @@ namespace Settings
 
         public List<SellPriceWindow> SellPriceWindowList { get; set; }
 
-        public bool HasChanged { get; set; }
+        private bool hasChanged = false;
+        public bool HasChanged
+        {
+            get { return hasChanged; }
+            set
+            {
+                if (hasChanged != value)
+                {
+                    hasChanged = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
 
         public void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {

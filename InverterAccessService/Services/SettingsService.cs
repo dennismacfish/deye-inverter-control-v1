@@ -75,7 +75,11 @@ namespace InverterAccessService.Services
             }
         }
 
-        public SettingsInverter SettingsInverter {  get { return _settingsInverter; } }
+        public SettingsInverter SettingsInverter 
+        {  
+            get { return _settingsInverter; } 
+            set { _settingsInverter = value; }
+        }
 
         public SettingsInverter SettingsInverterCopy
         {

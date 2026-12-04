@@ -6,10 +6,118 @@
     xmlns:model="clr-namespace:InverterControlPanel.PageModels"
     xmlns:picker="clr-namespace:Syncfusion.Maui.Picker;assembly=Syncfusion.Maui.Picker">
 
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+    <ScrollView x:DataType="model:InverterSettingsPageModel">
+        <VerticalStackLayout>
+            <Label 
+                Text="Inverter Settings"
+                VerticalOptions="Center" 
+                HorizontalOptions="Center" />
+
+            <Grid
+                ColumnDefinitions="135, 135"
+                ColumnSpacing="10"
+                RowDefinitions="40, 40" >
+
+                <Label 
+                    Text="Min Sell Capacity:" 
+                    Grid.Row="0"
+                    Grid.Column="0" />
+
+                <Entry
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    ClearButtonVisibility="WhileEditing"
+                    MaxLength="3"
+                    Placeholder="Min Sell Capacity"
+                    PlaceholderColor="Gray"
+                    Text="{Binding SettingsInverter.MinSellCapacity, Mode=TwoWay}"
+                    TextColor="Black" />
+
+            </Grid>
+            <Grid
+                ColumnDefinitions="135, 135, 135"
+                ColumnSpacing="10"
+                RowDefinitions="40" >
+                
+                <Button
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Clicked="OnCancelButtonClicked"
+                    HorizontalOptions="End"
+                    IsEnabled="{Binding SettingsInverter.HasChanged, Mode=OneWay}"
+                    Text="Cancel">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CommonStates">
+
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="0.8" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOver" />
+
+                                <VisualState x:Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Green" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </VisualState.Setters>
+                                </VisualState>
+
+                                <!--  State when IsEnabled="False"  -->
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Gray" />
+                                        <Setter Property="TextColor" Value="LightGray" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                </Button>
+
+                <Button
+                    Grid.Row="0"
+                    Grid.Column="2"
+                    Clicked="OnSaveButtonClicked"
+                    HorizontalOptions="Center"
+                    IsEnabled="{Binding SettingsInverter.HasChanged, Mode=OneWay}"
+                    Text="Save">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CommonStates">
+
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="0.8" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOver" />
+
+                                <VisualState x:Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Green" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </VisualState.Setters>
+                                </VisualState>
+
+                                <!--  State when IsEnabled="False"  -->
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Gray" />
+                                        <Setter Property="TextColor" Value="LightGray" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                </Button>
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+    
 </ContentPage>

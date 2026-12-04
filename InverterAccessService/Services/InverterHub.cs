@@ -64,6 +64,13 @@ namespace InverterAccessService.Services
             return new SettingsInverter_Raw(si); ;
         }
 
+        public async Task<bool> SaveSettingsInverterAsync(SettingsInverter_Raw settingsInverterRaw)
+        {
+            SettingsService.SettingsInverter = new SettingsInverter(settingsInverterRaw);
+            SettingsService.SettingsInverter.SaveSettings();
+            return true;
+        }
+
         // Clients call this method to broadcast messages
         public async Task BroadcastMessage(string user, string message)
         {
