@@ -307,6 +307,12 @@ namespace InverterAccessService.Services
             for (int j = 0; j < solarForecast.Intervals.Length; j++)
             {
                 var interval = solarForecast.Intervals[j];
+
+                // The intervals earlier than now will be used to calculate the first part of tomorrow
+                // No factor is applied to tomorrow forecasts
+                if (interval.StartTime.TimeOfDay <= (now.TimeOfDay - TimeSpan.FromMinutes(5)))
+                    continue;
+
                 float val = interval.PV1Power;
                 interval.PV1Power = (ushort)(val * factor);
                 val = interval.PV2Power;
