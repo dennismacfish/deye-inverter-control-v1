@@ -156,7 +156,7 @@ namespace InverterAccessService.Services
                 period.Sell = false;
 
             // I do not understand why it rarely sells from interval 0
-            // as a work around I sell interval 1 early if interval 0 is not selling
+            // as a work around I sell interval 1` early if interval 0 is not selling
             // energy levels will self correct once the change in SOC is detected
             EnergySaleInterval currentInterval = _strategyService.CurrentSaleIntervals[0];
             //if ((currentInterval.TotalSellPower) < 500.0)
@@ -168,7 +168,9 @@ namespace InverterAccessService.Services
                 // Handle the case where battery is discharging to grid
                 touSettings.TimePeriods[timePeriodIndex].Sell = true;
                 // Only use 500 watt steps to avoid excessive Modbus writes
-                touSettings.TimePeriods[timePeriodIndex].Power = (ushort)Math.Round(((currentInterval.BatteryToGrid_W + currentInterval.BatteryToLoad_W + currentInterval.PowerLoss_W) / 500) * 500 );
+                int power = (int)(currentInterval.BatteryToGrid_W + currentInterval.BatteryToLoad_W + currentInterval.PowerLoss_W);
+                touSettings.TimePeriods[timePeriodIndex].Power = (ushort)((power / 500) * 500);
+                    
                 if (timePeriodIndex < 5)
                     touSettings.TimePeriods[timePeriodIndex + 1].StartTime = todNow.Add(new TimeSpan(0, 5, 0));
                 else
