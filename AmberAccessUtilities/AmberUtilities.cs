@@ -36,15 +36,15 @@
 
     public record class CurrentPriceRecord
     {
-        public DateTime EndTime { get; set; }
-        public DateTime StartTime { get { return EndTime.AddMinutes(-AmberUtilities.AmberResolution); } }
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get { return StartTime.AddMinutes(AmberUtilities.AmberResolution); } }
 
         public float? ActualBuyPrice { get; set; } = null;
         public float? ActualSellPrice { get; set; } = null;
 
-        public CurrentPriceRecord(DateTime endTime)
+        public CurrentPriceRecord(DateTime startTime)
         {
-            EndTime = endTime;
+            StartTime = startTime;
         }
 
         public CurrentPriceRecord()
@@ -158,7 +158,7 @@
                 {
                     IntervalRecord record = records[i];
                     if (record.NemTime > DateTime.Now && record.NemTime.AddMinutes(-5) <= DateTime.Now)
-                        logger.LogTrace("AmberUtilities.LoadAmberPricesAsync - DateChange: {record}", record);
+                        logger.LogInformation("AmberUtilities.LoadAmberPricesAsync - DateChange: {record}", record);
                     
                     int index = (((int)(record.NemTime - dateTimeIn.Date).TotalMinutes) - record.Duration) / AmberResolution;
 

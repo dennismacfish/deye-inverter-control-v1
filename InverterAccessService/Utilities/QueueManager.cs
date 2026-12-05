@@ -15,8 +15,11 @@
         // 1. Producer: Adds an incoming request to the queue asynchronously
         public async ValueTask EnqueueRequestAsync(T requestData, ILogger logger)
         {
-            int i = _requestChannel.Reader.Count;
-            logger.LogTrace("AsyncRequestQueue.EnqueueRequestAsync - Count: {i}", i);
+            if (logger.IsEnabled(LogLevel.Trace))
+            {
+                int i = _requestChannel.Reader.Count;
+                logger.LogTrace("AsyncRequestQueue.EnqueueRequestAsync - Count: {i}", i);
+            }
             await _requestChannel.Writer.WriteAsync(requestData);
         }
 

@@ -169,7 +169,7 @@ namespace InverterAccessService.Services
             if (logger.IsEnabled(LogLevel.Trace))
             {
                 logger.LogTrace("QueryInverterService.GetCurrentInverterTOUAsync: {settings}", touSettings);
-                LogTouTimePeriods(touSettings.TimePeriods);
+                // LogTouTimePeriods(touSettings.TimePeriods);
             }
 
             return touSettings;

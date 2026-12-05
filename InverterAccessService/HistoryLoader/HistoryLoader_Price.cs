@@ -26,10 +26,11 @@ namespace InverterAccessService.HistoryLoader
         {
             ReadingIntervals_Price? dayReadings = ReadingIntervals_Price.GetDayPricesFromZip(date.Date);
 
-            if (dayReadings is not null)
-                logger.LogTrace("HistoryLoader_Price.LoadOneDayFromZip Loaded Date: {date}", dayReadings.StartTime.DateTime);
-            else
-                logger.LogTrace("HistoryLoader_Price.LoadOneDayFromZip Not Found for Date: {date}", date);
+            if (logger.IsEnabled(LogLevel.Trace))
+                if (dayReadings is not null)
+                    logger.LogTrace("HistoryLoader_Price.LoadOneDayFromZip Loaded Date: {date}", dayReadings.StartTime.DateTime);
+                else
+                    logger.LogTrace("HistoryLoader_Price.LoadOneDayFromZip Not Found for Date: {date}", date);
 
             return dayReadings;
         }
@@ -37,28 +38,12 @@ namespace InverterAccessService.HistoryLoader
         protected override ReadingIntervals_Price? LoadOneDayFromSource(DateTime date, bool autoSave = true)
         {
             ReadingIntervals_Price? rec = Task.Run(() => amberUtilities.LoadDayPricesAsync(date.Date)).GetAwaiter().GetResult();
-            if (rec is not null)
-                logger.LogTrace("HistoryLoader_Price.LoadOneDayFromSource Loaded Date: {date}", rec.StartTime.DateTime);
-            else
-                logger.LogTrace("HistoryLoader_Price.LoadOneDayFromSource Not Found for Date: {date}", date);
+            if (logger.IsEnabled(LogLevel.Trace))
+                if (rec is not null)
+                    logger.LogTrace("HistoryLoader_Price.LoadOneDayFromSource Loaded Date: {date}", rec.StartTime.DateTime);
+                else
+                    logger.LogTrace("HistoryLoader_Price.LoadOneDayFromSource Not Found for Date: {date}", date);
             return rec;
-        }
-
-        public async Task<ReadingIntervals_Price?> GetCurrentEnergyPriceRecordAsync(CancellationToken cancellationToken)
-        {
-            /*
-            await EnergyPriceRecords_Ready.Task;
-            if (cancellationToken.IsCancellationRequested)
-                return null;
-            if (CurrentPriceRecords is null)
-                return null;
-            for (int i = 0; i < CurrentPriceRecords.Length; i++)
-                if (CurrentPriceRecords[i] is null)
-                    return null;
-                else if (CurrentPriceRecords[i].IsCurrentPrice)
-                    return CurrentPriceRecords[i];
-            */
-            return null;
         }
     }
 }

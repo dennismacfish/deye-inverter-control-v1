@@ -53,7 +53,7 @@ namespace InverterAccessService.Services
             logger.LogInformation("InverterViaTCP - Stopping");
         }
 
-        public async Task StartProcessingAsync(CancellationToken stoppingToken)
+        private async Task StartProcessingAsync(CancellationToken stoppingToken)
         {
             _stoppingToken = stoppingToken;
             while (!stoppingToken.IsCancellationRequested)
@@ -95,7 +95,8 @@ namespace InverterAccessService.Services
                 haveLock = await _tcpLock.WaitAsync(20000, _stoppingToken);
                 if (!haveLock)
                 {
-                    logger.LogTrace("InverterViaTCP.ReadModbusAsync - Failed to acquire tcp lock");
+                    if (logger.IsEnabled(LogLevel.Trace))
+                        logger.LogTrace("InverterViaTCP.ReadModbusAsync - Failed to acquire tcp lock");
                     return null;
                 }
                 registerRanges = new RegisterRangeForGroupId[
@@ -153,7 +154,8 @@ namespace InverterAccessService.Services
                 haveLock = await _tcpLock.WaitAsync(20000, _stoppingToken);
                 if (!haveLock)
                 {
-                    logger.LogTrace("InverterViaTCP.WriteRegisterRangeValuesAsync - Failed to acquire tcp lock");
+                    if (logger.IsEnabled(LogLevel.Trace))
+                        logger.LogTrace("InverterViaTCP.WriteRegisterRangeValuesAsync - Failed to acquire tcp lock");
                     return;
                 }
                 if (await EstablishInverterConnectionAsync())
@@ -213,7 +215,8 @@ namespace InverterAccessService.Services
                 haveLock = await _tcpLock.WaitAsync(20000, _stoppingToken);
                 if (!haveLock)
                 {
-                    logger.LogTrace("InverterViaTCP.WriteModbusRegistersAsync - Failed to acquire tcp lock");
+                    if (logger.IsEnabled(LogLevel.Trace))
+                        logger.LogTrace("InverterViaTCP.WriteModbusRegistersAsync - Failed to acquire tcp lock");
                     return;
                 }
                 if (await EstablishInverterConnectionAsync())
@@ -290,7 +293,8 @@ namespace InverterAccessService.Services
                         inverterModbusPort,
                         _stoppingToken
                     );
-                    logger.LogTrace("InverterViaTCP.EstablishInverterConnectionAsync Connected. Entering async read loop. Press Ctrl+C to exit.");
+                    if (logger.IsEnabled(LogLevel.Trace))
+                        logger.LogTrace("InverterViaTCP.EstablishInverterConnectionAsync Connected. Entering async read loop. Press Ctrl+C to exit.");
                 }
                 catch (Exception ex)
                 {
@@ -341,13 +345,14 @@ namespace InverterAccessService.Services
             }
         }
 
-        public async Task<(IModbusMaster, TcpClient)> OpenTCPConnection(
+        private async Task<(IModbusMaster, TcpClient)> OpenTCPConnection(
             string ip,
             int port,
             CancellationToken ct
         )
         {
-            logger.LogTrace("InverterViaTCP.OpenTCPConnection Connecting to {ip}:{port}...", ip, port);
+            if (logger.IsEnabled(LogLevel.Trace))
+                logger.LogTrace("InverterViaTCP.OpenTCPConnection Connecting to {ip}:{port}...", ip, port);
             
             TcpClient? tcp = new TcpClient();
             var connectTask = tcp.ConnectAsync(ip, port);
@@ -366,27 +371,7 @@ namespace InverterAccessService.Services
             return (master, tcp);
         }
 
-        public static async Task<byte[]> ReadExactAsync(
-            NetworkStream stream,
-            int count,
-            CancellationToken ct
-        )
-        {
-            var buffer = new byte[count];
-            var offset = 0;
-            while (offset < count)
-            {
-                var read = await stream
-                    .ReadAsync(buffer, offset, count - offset, ct)
-                    .ConfigureAwait(false);
-                if (read == 0)
-                    throw new InvalidOperationException("Remote socket closed");
-                offset += read;
-            }
-            return buffer;
-        }
-
-        public static ushort[] ReadHoldingRegisters(
+        private static ushort[] ReadHoldingRegisters(
             IModbusMaster master,
             byte unitId,
             ushort startAddress,
@@ -399,94 +384,7 @@ namespace InverterAccessService.Services
             return registers;
         }
 
-        
-
-        /*
-        public async Task<(
-            ushort[] Registers,
-            ushort TransactionId
-        )> WriteHoldingRegistersAsync(
-            NetworkStream stream,
-            ushort transactionId,
-            byte unitId,
-            ushort startAddress,
-            ushort numRegisters,
-            CancellationToken ct
-        )
-        {
-            // Build MBAP + PDU
-            // MBAP: Transaction ID (2) | Protocol ID (2 = 0) | Length (2) | Unit ID (1)
-            // PDU: Function (1=3) | Start Addr (2) | Quantity (2)
-            transactionId++;
-            if (transactionId == 0)
-                transactionId = 1;
-
-            var request = new byte[12];
-            // Transaction ID
-            BinaryPrimitives.WriteUInt16BigEndian(request.AsSpan(0, 2), transactionId);
-            // Protocol ID = 0
-            BinaryPrimitives.WriteUInt16BigEndian(request.AsSpan(2, 2), 0);
-            // Length = UnitID(1) + PDU(1+2+2) = 6
-            BinaryPrimitives.WriteUInt16BigEndian(request.AsSpan(4, 2), 6);
-            // Unit ID
-            request[6] = unitId;
-            // Function code 3
-            request[7] = 3;
-            // Start address
-            BinaryPrimitives.WriteUInt16BigEndian(request.AsSpan(8, 2), startAddress);
-            // Quantity
-            BinaryPrimitives.WriteUInt16BigEndian(request.AsSpan(10, 2), numRegisters);
-
-            // Send
-            //await stream.WriteAsync(request, 0, request.Length, ct).ConfigureAwait(false);
-            try
-            {
-                stream.Write(request, 0, request.Length);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "InverterViaTCP.WriteHoldingRegistersAsync");
-            }
-
-            // Read MBAP header (7 bytes)
-            var header = await ReadExactAsync(stream, 7, ct).ConfigureAwait(false);
-
-            var respTransactionId = BinaryPrimitives.ReadUInt16BigEndian(header.AsSpan(0, 2));
-            var protocolId = BinaryPrimitives.ReadUInt16BigEndian(header.AsSpan(2, 2));
-            var length = BinaryPrimitives.ReadUInt16BigEndian(header.AsSpan(4, 2));
-            var respUnitId = header[6];
-
-            if (protocolId != 0)
-                throw new InvalidOperationException("Invalid protocol id in response.");
-
-            // length includes unit id + pdu. We've already read unit id as part of header.
-            var pduLength = length - 1;
-            var pdu = await ReadExactAsync(stream, pduLength, ct).ConfigureAwait(false);
-
-            var functionCode = pdu[0];
-            if (functionCode == (3 + 0x80))
-            {
-                var exceptionCode = pdu[1];
-                throw new InvalidOperationException($"Modbus exception code: {exceptionCode}");
-            }
-            if (functionCode != 3)
-                throw new InvalidOperationException($"Unexpected function code: {functionCode}");
-
-            var byteCount = pdu[1];
-            if (byteCount != numRegisters * 2)
-                throw new InvalidOperationException($"Unexpected byte count: {byteCount}");
-
-            var registers = new ushort[numRegisters];
-            for (int i = 0; i < numRegisters; i++)
-            {
-                registers[i] = BinaryPrimitives.ReadUInt16BigEndian(pdu.AsSpan(2 + i * 2, 2));
-            }
-
-            return (registers, transactionId);
-        }
-        */
-
-        public RegisterRangeForGroupId? RetrieveRequestedValues(
+        private RegisterRangeForGroupId? RetrieveRequestedValues(
             ModbusRegisterAttributes[] deyeRegisters,
             IModbusMaster master,
             AttributeGroupId groupId,
@@ -539,7 +437,7 @@ namespace InverterAccessService.Services
             return registerRange;
         }
 
-        public RegisterRangeForGroupId? LoadRequestedValues(
+        private RegisterRangeForGroupId? LoadRequestedValues(
             IModbusMaster master,
             ModbusRegisterAttributes[] modbusRegisters,
             AttributeGroupId groupId,

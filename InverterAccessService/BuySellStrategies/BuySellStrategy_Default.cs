@@ -44,8 +44,9 @@ namespace InverterAccessService.BuySellStrategies
 
         private EnergySaleInterval[] CalculateIntervalsWithBatterySell()
         {
-            logger.LogTrace("AnalysisIntervals.CalculateIntervalsWithBatterySell Sunrise: {date}"
-                , Sunrise);
+            if (logger.IsEnabled(LogLevel.Trace))
+                logger.LogTrace("AnalysisIntervals.CalculateIntervalsWithBatterySell Sunrise: {date}"
+                    , Sunrise);
 
             CalcMinIntervalBatCharge(Intervals, SettingsInverter.MinSellCapacity, SettingsInverter.Capacity, sunriseIndex);
 
@@ -275,7 +276,8 @@ namespace InverterAccessService.BuySellStrategies
                 double batteryDrop_W = IntervalPowerFromEnergy(batteryDrop_kWh);
                 saleIntervals[pricePoint.Index].BatteryToGrid_W -= batteryDrop_W;
 
-                logger.LogTrace("SellOnePriceInterval.SellOnePriceInterval index: {index} Time: {time} batterySell_kWh: {batterySell_kWh} adjustedSell: {adjustedSell}"
+                if (logger.IsEnabled(LogLevel.Trace))
+                    logger.LogTrace("SellOnePriceInterval.SellOnePriceInterval index: {index} Time: {time} batterySell_kWh: {batterySell_kWh} adjustedSell: {adjustedSell}"
                     , pricePoint.Index, saleIntervals[pricePoint.Index].StartTime, batterySell_kWh, energyChange_kWh);
             }
             else

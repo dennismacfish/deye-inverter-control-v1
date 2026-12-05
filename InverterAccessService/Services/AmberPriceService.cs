@@ -119,7 +119,9 @@ namespace InverterAccessService.Services
 
         private async Task ProcessRequestAsync(CancellationToken cancellationToken)
         {
-            logger.LogTrace("AmberPriceService.ProcessRequestAsync - Accessing Amber");
+            //if (logger.IsEnabled(LogLevel.Trace))
+            //  logger.LogTrace("AmberPriceService.ProcessRequestAsync - Accessing Amber");
+
             DateTime dateTime = DateTime.Now;
             DateTime date = dateTime.Date;
             ReadingIntervals_Price? records = null;
@@ -134,29 +136,39 @@ namespace InverterAccessService.Services
             
             if (records is not null)
             {
-                MergePriceRecords(date, records.Intervals);
+                int index = AmberUtilities.GetIntervalForTime(dateTime.TimeOfDay);
+                MergePriceRecords(date, records.Intervals, index);
                 var record = new AmberDayPrices(date, MergedRecords.Intervals);
+                if (logger.IsEnabled(LogLevel.Trace))
+                    logger.LogTrace("AmberPriceService.ProcessRequestAsync - Day Prices Buy: {buy} Sell: {sell}"
+                        , record.PriceRecords[index].ActualBuyPrice, record.PriceRecords[index].ActualSellPrice);
+
                 await InverterHub.NotificationController.SendDayPrices(record);
-                currentPriceRecord = GetPriceRecord(dateTime);
+                currentPriceRecord = GetPriceRecord(index);
                 if (currentPriceRecord is not null)
+                {
                     await InverterHub.NotificationController.SendCurrentPrices(currentPriceRecord);
+                    if (logger.IsEnabled(LogLevel.Trace))
+                        logger.LogTrace("AmberPriceService.ProcessRequestAsync - Current Price Buy: {buy} Sell: {sell}"
+                            , currentPriceRecord.ActualBuyPrice, currentPriceRecord.ActualSellPrice);
+                }
+                
                 SaveCurrentDayPriceRecords(date);
             }
         }
 
-        private CurrentPriceRecord? GetPriceRecord(DateTime dateTime)
+        private CurrentPriceRecord? GetPriceRecord(int index)
         {
-            int index = AmberUtilities.GetIntervalForTime(dateTime.TimeOfDay);
             ReadingInterval_Price? curPrice = MergedRecords.Intervals[index];
             if (curPrice is null) return null;
-            DateTime endTime = dateTime.Date.AddMinutes(index * 5);
-            CurrentPriceRecord rec = new CurrentPriceRecord(endTime);
+            
+            CurrentPriceRecord rec = new CurrentPriceRecord(curPrice.StartTime);
             rec.ActualSellPrice = curPrice.ActualSellPrice;
             rec.ActualBuyPrice = curPrice.ActualBuyPrice;
             return rec;
         }
 
-        private void MergePriceRecords(DateTime date, ReadingInterval_Price[] newRecords)
+        private void MergePriceRecords(DateTime date, ReadingInterval_Price[] newRecords, int index)
         {
             if (mergedRecords is null || mergedRecords.StartTime.DateTime.Date != date.Date)
             {
@@ -173,7 +185,16 @@ namespace InverterAccessService.Services
             {
                 if (newRecords[i].ActualBuyPriceRaw.HasValue)
                 {
-                    if (MergedRecords.Intervals[i].ActualBuyPriceRaw is null)
+                    if (logger.IsEnabled(LogLevel.Trace))
+                        if (MergedRecords.Intervals[i].ActualBuyPriceRaw is not null
+                        && (newRecords[i].ActualBuyPriceRaw != MergedRecords.Intervals[i].ActualBuyPriceRaw
+                        || newRecords[i].ActualSellPriceRaw != MergedRecords.Intervals[i].ActualSellPriceRaw))
+                            logger.LogTrace("AmberPriceService.MergePriceRecords - StartTime: {time} Merged Buy: {buy1} Sell: {sell1} New Buy: {buy2} Sell: {sell2}"
+                            , MergedRecords.Intervals[i].StartTime.TimeOfDay
+                            , MergedRecords.Intervals[i].ActualBuyPrice, MergedRecords.Intervals[i].ActualSellPrice
+                            , newRecords[i].ActualBuyPrice, newRecords[i].ActualSellPrice);
+
+                    //if (MergedRecords.Intervals[i].ActualBuyPriceRaw is null)
                     {
                         // add actual prices when they appear - they should not change as they are "actual"
                         MergedRecords.Intervals[i].ActualBuyPriceRaw = newRecords[i].ActualBuyPriceRaw;

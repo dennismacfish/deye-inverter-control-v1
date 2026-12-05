@@ -67,7 +67,8 @@ namespace InverterAccessService.HistoryLoader
                     AddPricesToEnergy(dayPrices, dayReadings.Intervals);
             }
 
-            logger.LogTrace("HistoryLoader_Energy.LoadOneDayFromZip Loaded Date: {date}", dayReadings.StartTime.DateTime);
+            if (logger.IsEnabled(LogLevel.Trace))
+                logger.LogTrace("HistoryLoader_Energy.LoadOneDayFromZip Loaded Date: {date}", dayReadings.StartTime.DateTime);
             return dayReadings;
         }
 
@@ -124,7 +125,8 @@ namespace InverterAccessService.HistoryLoader
 
             AddPricesToEnergy(dayPrices.Intervals, dayReadings.Intervals);
 
-            logger.LogTrace("HistoryLoader_Energy.LoadOneDayFromSource Loaded Date: {date}", dayReadings.StartTime.DateTime);
+            if (logger.IsEnabled(LogLevel.Trace))
+                logger.LogTrace("HistoryLoader_Energy.LoadOneDayFromSource Loaded Date: {date}", dayReadings.StartTime.DateTime);
             return dayReadings;
         }
 

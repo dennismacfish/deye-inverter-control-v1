@@ -114,7 +114,8 @@ namespace InverterAccessService.Services
 
                 // create a shallow copy as we will modify this and do not want to affect other users
                 CurrentPriceRecords = (ReadingIntervals_Price)_amberPriceService.AmberUtilities.CurrentPriceRecords.CreateCopy();
-                logger.LogTrace("InverterStrategyService.StartProcessingAsync CurrentPriceRecords Date: {date} Interval Count {count}"
+                if (logger.IsEnabled(LogLevel.Trace))
+                    logger.LogTrace("InverterStrategyService.StartProcessingAsync CurrentPriceRecords Date: {date} Interval Count {count}"
                         , CurrentPriceRecords.StartTime.DateTime, CurrentPriceRecords.Intervals.Length);
 
                 // Align current time to current billing time interval
@@ -149,11 +150,12 @@ namespace InverterAccessService.Services
                 bool usedSolarForecastFactor;
                 (usedSolarForecastFactor, solarForecast) = await CalculateSolarForecastFactorAsync(stoppingToken);
 
-                if (usedSolarForecastFactor)
-                    logger.LogTrace("InverterStrategyService.StartProcessingAsync Factored solarForecast Date: {date} Interval Count {count}"
-                        , solarForecast.StartTime.DateTime, solarForecast.Intervals.Length);
-                else
-                    logger.LogTrace("InverterStrategyService.StartProcessingAsync SolarForecastFactor cannot be calculated");
+                if (logger.IsEnabled(LogLevel.Trace))
+                    if (usedSolarForecastFactor)
+                        logger.LogTrace("InverterStrategyService.StartProcessingAsync Factored solarForecast Date: {date} Interval Count {count}"
+                            , solarForecast.StartTime.DateTime, solarForecast.Intervals.Length);
+                    else
+                        logger.LogTrace("InverterStrategyService.StartProcessingAsync SolarForecastFactor cannot be calculated");
 
                 
                 // Adjust the Solar, Load and Price estimates such that
@@ -167,10 +169,13 @@ namespace InverterAccessService.Services
                     calcTime
                 );
 
-                logger.LogTrace("InverterStrategyService.StartProcessingAsync Time Adjusted solarForecast Date: {date} Interval Count {count}"
+                if (logger.IsEnabled(LogLevel.Trace))
+                {
+                    logger.LogTrace("InverterStrategyService.StartProcessingAsync Time Adjusted solarForecast Date: {date} Interval Count {count}"
                         , solarForecast.StartTime.DateTime, solarForecast.Intervals.Length);
-                logger.LogTrace("InverterStrategyService.StartProcessingAsync Time Adjusted loadEstimate Date: {date} Interval Count {count}"
+                    logger.LogTrace("InverterStrategyService.StartProcessingAsync Time Adjusted loadEstimate Date: {date} Interval Count {count}"
                         , LoadEstimate.StartTime.DateTime, LoadEstimate.Intervals.Length);
+                }
 
                 // Note For Prices - ResetStartTime overwrites the Intervals array in the shallow copy
                 // - not affecting the original Intervals
@@ -178,7 +183,9 @@ namespace InverterAccessService.Services
                     CurrentPriceRecords,
                     calcTime
                 );
-                logger.LogTrace("InverterStrategyService.StartProcessingAsync Time Adjusted CurrentPriceRecords Date: {date} Interval Count {count}"
+
+                if (logger.IsEnabled(LogLevel.Trace))
+                    logger.LogTrace("InverterStrategyService.StartProcessingAsync Time Adjusted CurrentPriceRecords Date: {date} Interval Count {count}"
                         , CurrentPriceRecords.StartTime.DateTime, CurrentPriceRecords.Intervals.Length);
 
                 SettingsInverter settingsInverter = _settingsService.SettingsInverterCopy;
@@ -211,7 +218,7 @@ namespace InverterAccessService.Services
                 CurrentSaleIntervals = saleIntervals;
                 if (saleIntervals[0].BatteryToGrid_W > 500.0)
                     logger.LogInformation("InverterStrategyService.StartProcessingAsync - Selling: {power}", saleIntervals[0].BatteryToGrid_W);
-                else
+                else if (logger.IsEnabled(LogLevel.Trace))
                     logger.LogTrace("InverterStrategyService.StartProcessingAsync - Not Selling");
 
                 // Despatch results to connected clients

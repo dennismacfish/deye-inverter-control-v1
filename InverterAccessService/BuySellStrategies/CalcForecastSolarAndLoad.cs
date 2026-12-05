@@ -14,13 +14,17 @@ namespace InverterAccessService.BuySellStrategies
         {
             HistoryLoader_Energy eLoader = new HistoryLoader_Energy(historyDays, amberApiKey, logger);
             ReadingIntervals_Inverter[] inDays = eLoader.LoadRecentDays();
-            logger.LogTrace("ForecastSolarAndLoad.CalcForecastSolarAndLoadAsync First inDays Date: {date} Interval Count: {count}", inDays[0].StartTime.DateTime, inDays[0].Intervals.Length);
+            if (logger.IsEnabled(LogLevel.Trace))
+                logger.LogTrace("ForecastSolarAndLoad.CalcForecastSolarAndLoadAsync First inDays Date: {date} Interval Count: {count}", inDays[0].StartTime.DateTime, inDays[0].Intervals.Length);
             ReadingIntervals_Inverter[] outDays = ConsolidateInverterDays(inDays, intervalType, logger);
-            logger.LogTrace("ForecastSolarAndLoad.CalcForecastSolarAndLoadAsync First outDays Date: {date} Interval Count: {count}", outDays[0].StartTime.DateTime, outDays[0].Intervals.Length);
+            if (logger.IsEnabled(LogLevel.Trace))
+                logger.LogTrace("ForecastSolarAndLoad.CalcForecastSolarAndLoadAsync First outDays Date: {date} Interval Count: {count}", outDays[0].StartTime.DateTime, outDays[0].Intervals.Length);
             ReadingIntervals_SolarForecast solarForecast = ReadingsMaximalAndAverage.FindMaximalPVReadings(outDays);
-            logger.LogTrace("ForecastSolarAndLoad.CalcForecastSolarAndLoadAsync solarForecast Date: {date} Interval Count: {count}", solarForecast.StartTime.DateTime, solarForecast.Intervals.Length);
+            if (logger.IsEnabled(LogLevel.Trace))
+                logger.LogTrace("ForecastSolarAndLoad.CalcForecastSolarAndLoadAsync solarForecast Date: {date} Interval Count: {count}", solarForecast.StartTime.DateTime, solarForecast.Intervals.Length);
             ReadingIntervals_LoadEstimate loadEstimate = ReadingsMaximalAndAverage.FindAverageLoadReadings(outDays);
-            logger.LogTrace("ForecastSolarAndLoad.CalcForecastSolarAndLoadAsync loadEstimate Date: {date} Interval Count: {count}", loadEstimate.StartTime.DateTime, loadEstimate.Intervals.Length);
+            if (logger.IsEnabled(LogLevel.Trace))
+                logger.LogTrace("ForecastSolarAndLoad.CalcForecastSolarAndLoadAsync loadEstimate Date: {date} Interval Count: {count}", loadEstimate.StartTime.DateTime, loadEstimate.Intervals.Length);
             return (solarForecast, loadEstimate);
         }
 
@@ -32,7 +36,8 @@ namespace InverterAccessService.BuySellStrategies
             {
                 outDays[i] = consolidator.ConsolidateReadings(historyDays[i], intervalType);
             }
-            logger.LogTrace("ForecastSolarAndLoad.ConsolidateInverterDays First outDays Date: {date} Interval Count: {count}", outDays[0].StartTime.DateTime, outDays[0].Intervals.Length);
+            if (logger.IsEnabled(LogLevel.Trace))
+                logger.LogTrace("ForecastSolarAndLoad.ConsolidateInverterDays First outDays Date: {date} Interval Count: {count}", outDays[0].StartTime.DateTime, outDays[0].Intervals.Length);
             return outDays;
         }
     }

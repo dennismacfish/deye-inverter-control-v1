@@ -164,7 +164,9 @@ namespace InverterAccessService.Services
 
             if ((currentInterval.BatteryToGrid_W) >= 500.0)
             {
-                logger.LogTrace("InverterControlService.ManageInverterEnergySell - Selling: {power}", currentInterval.BatteryToGrid_W);
+                if (logger.IsEnabled(LogLevel.Trace))
+                    logger.LogTrace("InverterControlService.ManageInverterEnergySell - Selling: {power}", currentInterval.BatteryToGrid_W);
+
                 // Handle the case where battery is discharging to grid
                 touSettings.TimePeriods[timePeriodIndex].Sell = true;
                 // Only use 500 watt steps to avoid excessive Modbus writes

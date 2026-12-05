@@ -92,8 +92,9 @@ namespace InverterAccessService.BuySellStrategies
                     sunriseIndex -= Intervals.Length;
             }
 
-            logger.LogTrace("AnalysisIntervals.CalculateIntervalsWithBatterySell Sunrise Index: {sunriseIndex}"
-                , sunriseIndex);
+            if (logger.IsEnabled(LogLevel.Trace))
+                logger.LogTrace("AnalysisIntervals.CalculateIntervalsWithBatterySell Sunrise Index: {sunriseIndex}"
+                    , sunriseIndex);
         }
 
 
@@ -160,13 +161,6 @@ namespace InverterAccessService.BuySellStrategies
                 {
                     maxChargeDropAllowed = chargeDropAllowed;
                 }
-                /*
-                if (startIndex == 1 || startIndex == 2)
-                {
-                    logger.LogTrace(">>> FindMaxChargeDropAllowed startIndex: {startIndex} index: {index} BatteryEndCharge: {BatteryEndCharge} MinBatteryCharge: {MinBatteryCharge} chargeDropAllowed: {chargeDropAllowed}"
-                        , startIndex, index, saleIntervals[index].BatteryEndCharge_kWh, Intervals[index].MinBatteryCharge_kWh, chargeDropAllowed);
-                }
-                */
                 index++;
             }
             return maxChargeDropAllowed;
@@ -181,7 +175,8 @@ namespace InverterAccessService.BuySellStrategies
             int sunriseIndex
         )
         {
-            logger.LogTrace("AnalysisIntervals.CalcMinIntervalBatCharge intervals Length: {length} sunriseIndex: {sunriseIndex}"
+            if (logger.IsEnabled(LogLevel.Trace))
+                logger.LogTrace("AnalysisIntervals.CalcMinIntervalBatCharge intervals Length: {length} sunriseIndex: {sunriseIndex}"
                     , intervals.Length, sunriseIndex);
 
             // Min energy level is normally near sunrise
