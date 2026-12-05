@@ -261,8 +261,22 @@ namespace Settings
             }
         }
 
+        public void AddSellPriceWindow(SellPriceWindow newPriceWindow)
+        {
+            SellPriceWindowList.Add(newPriceWindow);
+            SellPriceWindowList.Sort((x, y) => x.StartTime.CompareTo(y.StartTime));
+            OnPropertyChangedByMethod(nameof(SellPriceWindowList));
+        }
+
         // Helper method to raise the event safely
         protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            if (propertyName != nameof(HasChanged))
+                HasChanged = true;
+        }
+
+        protected void OnPropertyChangedByMethod(string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
             if (propertyName != nameof(HasChanged))
