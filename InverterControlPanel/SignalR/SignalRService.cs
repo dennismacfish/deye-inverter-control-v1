@@ -30,8 +30,8 @@ namespace InverterControlPanel.SignalR
 
             // Replace with your actual server URL. 
             // Note: Use actual IP address (e.g., "http://10.0.2.2:5000" for Android Emulator) instead of localhost.
-            string hubUrl = "http://localhost:5100/inverterHub";
-            //string hubUrl = "http://192.168.10.166:5100/inverterHub";
+            //string hubUrl = "http://localhost:5100/inverterHub";
+            string hubUrl = "http://192.168.10.166:5100/inverterHub";
 
             _hubConnection = new HubConnectionBuilder()
                 .WithUrl(hubUrl)

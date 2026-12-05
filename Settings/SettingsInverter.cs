@@ -181,13 +181,16 @@ namespace Settings
             get 
             {
                 DateTime now = DateTime.Now;
-                foreach(var sellPriceWindow in SellPriceWindowList)
+                if (SellPriceWindowList.Count == 1)
+                    return SellPriceWindowList[0].MinSellPrice;
+
+                foreach (var sellPriceWindow in SellPriceWindowList)
                 {
                     // entries are ordered by start time, so the first entry with a start time less than now is the current window
-                    if (now.TimeOfDay >= sellPriceWindow.StartTime )
+                    if (now.TimeOfDay >= sellPriceWindow.StartTime && now.TimeOfDay < sellPriceWindow.EndTime)
                         return sellPriceWindow.MinSellPrice;
                 }
-                return 0.0f;
+                return 1.0f;
             }
         }
 
@@ -237,7 +240,8 @@ namespace Settings
             MaxBatteryChargePower = 9000f;
             MaxBatteryDischargePower = 11000f;
             SellPriceWindowList = new List<SellPriceWindow>();
-            SellPriceWindowList.Add(new SellPriceWindow(TimeSpan.FromHours(0), 0.0f, this));
+            // Default min sell price is 1.0 cents
+            SellPriceWindowList.Add(new SellPriceWindow(TimeSpan.FromHours(0), 1.0f, this));
         }
 
         public SettingsInverter(SettingsInverter_Raw raw) : base(nameof(SettingsInverter) + ".json")
