@@ -20,8 +20,6 @@ namespace Settings
         [JsonInclude]
         public ushort maxSellPower = 0;
         [JsonInclude]
-        public bool touActive = false;
-        [JsonInclude]
         public ushort touSellingControl = 0;
         [JsonInclude]
         public TimePeriod_Raw[] TimePeriods { get; set; } = new TimePeriod_Raw[SettingsTimeOfUse.DeyeTOU_Size];
@@ -37,7 +35,7 @@ namespace Settings
             systemWorkMode = main.systemWorkMode;
             solarSellEnabled = main.solarSellEnabled;
             maxSellPower = main.maxSellPower;
-            touActive = main.touActive;
+            
             touSellingControl = main.touSellingControl;
 
             for (int i = 0; i < TimePeriods.Length; i++)
@@ -59,8 +57,135 @@ namespace Settings
         public ushort solarSellEnabled = 0;
         [JsonInclude]
         public ushort maxSellPower = 0;
-        [JsonInclude]
-        public bool touActive = false;
+        
+        public bool TOUActive
+        {
+            get
+            {
+                return (touSellingControl | 0x1) != 0;
+            }
+            set
+            {
+                if (value)
+                    touSellingControl |= 0x1;
+                else
+                    touSellingControl &= 0xFFFE;
+                OnPropertyChanged();
+            }
+        }
+        
+        public bool TOUMondayActive
+        {
+            get
+            {
+                return (touSellingControl | 0x2) != 0;
+            }
+            set
+            {
+                if (value)
+                    touSellingControl |= 0x2;
+                else
+                    touSellingControl &= 0xFFFD;
+                OnPropertyChanged();
+            }
+        }
+        
+        public bool TOUTuesdayActive
+        {
+            get
+            {
+                return (touSellingControl | 0x4) != 0;
+            }
+            set
+            {
+                if (value)
+                    touSellingControl |= 0x4;
+                else
+                    touSellingControl &= 0xFFFB;
+                OnPropertyChanged();
+            }
+        }
+        
+        public bool TOUWednesdayActive
+        {
+            get
+            {
+                return (touSellingControl | 0x8) != 0;
+            }
+            set
+            {
+                if (value)
+                    touSellingControl |= 0x8;
+                else
+                    touSellingControl &= 0xFFF7;
+                OnPropertyChanged();
+            }
+        }
+        
+        public bool TOUThursdayActive
+        {
+            get
+            {
+                return (touSellingControl | 0x10) != 0;
+            }
+            set
+            {
+                if (value)
+                    touSellingControl |= 0x10;
+                else
+                    touSellingControl &= 0xFFEF;
+                OnPropertyChanged();
+            }
+        }
+        
+        public bool TOUFridayActive
+        {
+            get
+            {
+                return (touSellingControl | 0x20) != 0;
+            }
+            set
+            {
+                if (value)
+                    touSellingControl |= 0x20;
+                else
+                    touSellingControl &= 0xFFDF;
+                OnPropertyChanged();
+            }
+        }
+        
+        public bool TOUSaturdayActive
+        {
+            get
+            {
+                return (touSellingControl | 0x40) != 0;
+            }
+            set
+            {
+                if (value)
+                    touSellingControl |= 0x40;
+                else
+                    touSellingControl &= 0xFFBF;
+                OnPropertyChanged();
+            }
+        }
+        
+        public bool TOUSundayActive
+        {
+            get
+            {
+                return (touSellingControl | 0x80) != 0;
+            }
+            set
+            {
+                if (value)
+                    touSellingControl |= 0x80;
+                else
+                    touSellingControl &= 0xFF7F;
+                OnPropertyChanged();
+            }
+        }
+
         [JsonInclude]
         public ushort touSellingControl = 0;
 
@@ -159,7 +284,7 @@ namespace Settings
             systemWorkMode = raw.systemWorkMode;
             solarSellEnabled = raw.solarSellEnabled;
             maxSellPower = raw.maxSellPower;
-            touActive = raw.touActive;
+            
             touSellingControl = raw.touSellingControl;
 
             for (int i = 0; i < TimePeriods.Length; i++)
@@ -347,15 +472,6 @@ namespace Settings
             if (index >= DeyeTOU_Size)
                 throw new Exception("Requested TOU for index " + index + " out of range");
             return TimePeriods[index];
-        }
-
-        public bool TOUActive
-        {
-            get { return touActive; }
-            set
-            {
-                SetField(ref touActive, value);
-            }
         }
 
         // Helper method to raise the event safely
