@@ -167,7 +167,7 @@ namespace TaranisInterfaces
 
     public enum DeyeSystemWorkMode
     {
-        SolarFirst,
+        SellingFirst,
         ZeroExportToLoad,
         ZeroExportToCT
     }

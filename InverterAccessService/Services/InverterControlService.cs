@@ -110,7 +110,7 @@ namespace InverterAccessService.Services
 
                     // Note - Sell only at this point - Buy is a TBI feature
                     if (_settingsInverterControl.UseAutoEnergySell)
-                        await ManageInverterEnergySellAsync(stoppingToken);
+                        await ManageInverterEnergySellNewAsync(stoppingToken);
 
                     await CheckSolarSellManualChangeAsync();              
                 }
@@ -168,7 +168,10 @@ namespace InverterAccessService.Services
                 // Handle the case where battery is discharging to grid
                 touSettings.TimePeriods[timePeriodIndex].Sell = true;
                 // Only use 500 watt steps to avoid excessive Modbus writes
-                int power = (int)(currentInterval.BatteryToGrid_W + currentInterval.BatteryToLoad_W + currentInterval.PowerLoss_W);
+                //int power = (int)(currentInterval.BatteryToGrid_W + currentInterval.BatteryToLoad_W + currentInterval.PowerLoss_W);
+                // Note use actual power to ensure the battery emits enough to meet actual load rather than predicted load
+                double loadPower_kW =_queryInverterService.PowerReading.LoadUPSPower ?? 0.0;
+                int power = (int)(currentInterval.BatteryToGrid_W + loadPower_kW * 1000.0 + currentInterval.PowerLoss_W);
                 touSettings.TimePeriods[timePeriodIndex].Power = (ushort)((power / 500) * 500);
                     
                 if (timePeriodIndex < 5)
@@ -188,6 +191,51 @@ namespace InverterAccessService.Services
             _currentTouSettings = touSettings;
         }
 
+        private async Task ManageInverterEnergySellNewAsync(CancellationToken stoppingToken)
+        {
+            if (_strategyService.CurrentSaleIntervals.Length == 0)
+                return;
+
+            SettingsTimeOfUse_Modbus touSettings = _currentTouSettings!.CreateCopy();
+
+            EnergySaleInterval currentInterval = _strategyService.CurrentSaleIntervals[0];
+
+            bool useTOU = currentInterval.BatteryToGrid_W > 0.0;
+            // TOU must be active if selling from battery
+            touSettings.TOUActive = useTOU;
+
+            // This control method requires Selling First Mode
+            touSettings.SystemWorkMode = TaranisInterfaces.DeyeSystemWorkMode.SellingFirst;
+
+            ushort sellPower = NormalizeSellingPower(currentInterval.BatteryToGrid_W + currentInterval.SolarToGrid_W, 2000); ;
+            touSettings.maxSellPower = sellPower;
+
+            // Reset TOU table to default times and no selling from TOU
+            {
+                TimeSpan[] defaultPeriods = SettingsTimeOfUse.DetaultTimePeriods;
+
+                for (int i = 0; i < SettingsTimeOfUse.DeyeTOU_Size; i++)
+                    touSettings.TimePeriods[i].StartTime = defaultPeriods[i]; ;
+            }
+
+            foreach (var period in touSettings.TimePeriods)
+                period.Sell = false;
+ 
+            logger.LogInformation("InverterControlService.ManageInverterEnergySellAsync Selling - Power {power}W"
+                , sellPower);
+ 
+            await _queryInverterService.SetCurrentInverterTOUAsync(touSettings);
+            _currentTouSettings = touSettings;
+        }
+
+        private ushort NormalizeSellingPower(double power, ushort step)
+        {
+            int temp = (int)(power + (step / 2.0));
+            temp /= step;
+            ushort normalizedPower = (ushort)(temp * step);
+            // Only use steps to avoid excessive Modbus writes
+            return normalizedPower;
+        }        
 
         private async Task CheckForLowFeedinPriceAsync()
         {
