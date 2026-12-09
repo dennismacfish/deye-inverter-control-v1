@@ -7,6 +7,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Modbus\**" />
+    <EmbeddedResource Remove="Modbus\**" />
+    <None Remove="Modbus\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AmberElectricityAPI-main\AmberElectricityAPI.csproj" />
   </ItemGroup>
 

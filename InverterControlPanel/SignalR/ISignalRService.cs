@@ -2,9 +2,8 @@
 using System.Collections.Generic;
 using System.Text;
 using Microsoft.AspNetCore.SignalR.Client;
-using AmberAccessUtilities;
-using InverterModel;
 using TaranisInterfaces;
+using TaranisInterfaces.InverterReadings;
 using Settings;
 
 namespace InverterControlPanel.SignalR
@@ -25,7 +24,7 @@ namespace InverterControlPanel.SignalR
 
         event Action<InverterReading> OnReadingReceived;
         event Action<InverterPowerReading> OnPowerReadingReceived;
-        event Action<InverterEnergyReading> OnEnergyReadingReceived;
+        event Action<InverterEnergyReading> OnEnergyReadingReceived;     
         event Action<CurrentPriceRecord> OnCurrentPriceRecordReceived;
         event Action<ChartData> OnChartDataReceived;
     }

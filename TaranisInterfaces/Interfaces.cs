@@ -4,19 +4,7 @@
 
 namespace TaranisInterfaces
 {
-    public interface IInverterType
-    {
-        public string InverterModel { get; }
-        public string Manufacturer { get; }
-        public ushort MaxPVPower { get; }
-        public float MaxGridPower { get; }
-        public int StringCount { get; }
-        public int PowerCount { get; }
-        public int EnergyCount { get; }
-        public PowerMeasureType[] PowerMeasures { get; }
-        public int GetEnergyIndex(EnergyMeasureType energyMeasureType);
-        public int GetPowerIndex(PowerMeasureType powerMeasureType);
-    }
+    
 
     /*
     public interface IInverterReadingCore

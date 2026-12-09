@@ -1,7 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using InverterControlPanel.SignalR;
-using InverterModel;
 using TaranisInterfaces;
 
 namespace InverterControlPanel.PageModels

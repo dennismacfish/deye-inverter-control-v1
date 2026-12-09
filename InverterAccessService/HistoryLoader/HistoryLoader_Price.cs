@@ -3,11 +3,10 @@ using System.Collections.Generic;
 using System.Text;
 using AmberElectricityAPI;
 using DeyeAPI;
-using DeyeEnergyUtilities;
 using JsonArchiveManagement;
 using TaranisInterfaces;
-using InverterHistory;
 using AmberAccessUtilities;
+using InverterAccessService.InverterHistory;
 
 namespace InverterAccessService.HistoryLoader
 {

@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.SignalR.Client;
-using InverterModel;
+
 
 Console.WriteLine("Starting SignalR Client...");
 

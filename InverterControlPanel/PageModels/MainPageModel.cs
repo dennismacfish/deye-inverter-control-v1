@@ -4,9 +4,8 @@ using System.Collections.ObjectModel;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using InverterControlPanel.SignalR;
-using InverterModel;
-using AmberAccessUtilities;
 using TaranisInterfaces;
+using TaranisInterfaces.InverterReadings;
 
 namespace InverterControlPanel.PageModels
 {

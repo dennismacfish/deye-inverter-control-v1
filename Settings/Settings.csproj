@@ -11,7 +11,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ModbusUtilities\ModbusUtilities.csproj" />
     <ProjectReference Include="..\TaranisInterfaces\TaranisInterfaces.csproj" />
   </ItemGroup>
 

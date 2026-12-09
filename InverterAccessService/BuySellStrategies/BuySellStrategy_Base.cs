@@ -1,10 +1,10 @@
 ﻿using InverterAccessService.BuySellStrategies;
-using InverterHistory;
 using Settings;
 using System;
 using System.Collections.Generic;
 using System.Text;
 using TaranisInterfaces;
+using InverterAccessService.InverterHistory;
 
 namespace InverterAccessService.BuySellStrategies
 {

@@ -2,22 +2,23 @@
 using System.Collections.Generic;
 using System.Text;
 using DeyeAPI;
-using DeyeEnergyUtilities;
 using JsonArchiveManagement;
 using Settings;
 using TaranisInterfaces;
-using InverterHistory;
+using InverterAccessService.InverterHistory;
 
 namespace InverterAccessService.HistoryLoader
 {
     public class HistoryLoader_Energy : HistoryLoaderBase<ReadingIntervals_Inverter>
     {
+        private IInverterType inverterType;
         private JsonAPI api;
         private JsonDevice device;
         private string amberApiKey;
 
-        public HistoryLoader_Energy(int historyDays, string amberApiKey,  ILogger logger) : base(historyDays, IntervalType.Minute, logger)
+        public HistoryLoader_Energy(IInverterType inverterType, int historyDays, string amberApiKey,  ILogger logger) : base(historyDays, IntervalType.Minute, logger)
         {
+            this.inverterType = inverterType;
             this.amberApiKey = amberApiKey;
             DeyeAuthorisationSettings authorisationSettings = DeyeAuthorisationSettings.LoadSettings<DeyeAuthorisationSettings>();
             DeyeServerSettings serverSettings = DeyeServerSettings.LoadSettings<DeyeServerSettings>();
@@ -49,7 +50,7 @@ namespace InverterAccessService.HistoryLoader
             if (archiveEntries is null || archiveEntries.Count == 0)
                 return null;
 
-            ReadingIntervals_Inverter dayReadings = new ReadingIntervals_Inverter(DeyeInverterType.KnownInverters[0], intervalType, date);
+            ReadingIntervals_Inverter dayReadings = new ReadingIntervals_Inverter(inverterType, intervalType, date);
 
             foreach (ArchiveEntry entry in archiveEntries)
             {
@@ -79,7 +80,7 @@ namespace InverterAccessService.HistoryLoader
 
             List<ArchiveEntry> archiveEntries = new List<ArchiveEntry>();
 
-            ReadingIntervals_Inverter dayReadings = new ReadingIntervals_Inverter(DeyeInverterType.KnownInverters[0], intervalType, date);
+            ReadingIntervals_Inverter dayReadings = new ReadingIntervals_Inverter(inverterType, intervalType, date);
             // Note max 5 at a time for full day minute intervals
             InverterMeasurePointType[] measurePoints =
             {

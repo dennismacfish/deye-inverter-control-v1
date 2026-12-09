@@ -6,6 +6,33 @@ using System.Collections.ObjectModel;
 
 namespace TaranisInterfaces
 {
+    
+
+    public record class CurrentPriceRecord
+    {
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get { return StartTime.AddMinutes(Resolution); } }
+
+        public double Resolution { get; set; } 
+
+        public float? ActualBuyPrice { get; set; } = null;
+        public float? ActualSellPrice { get; set; } = null;
+
+        public CurrentPriceRecord()
+        {
+
+        }
+
+        public CurrentPriceRecord(DateTime startTime)
+        {
+            StartTime = startTime;
+        }
+
+        public CurrentPriceRecord(double resolution = 5.0)
+        {
+            Resolution = resolution;
+        }
+    }
     public record class ChartData
     {
         public ObservableCollection<ChartDataModel> ChartTimePoints { get; set; }

@@ -1,11 +1,11 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Extensions.Logging;
+using Settings;
+using System;
 using System.Collections.Generic;
 using System.Text;
-using Microsoft.AspNetCore.SignalR.Client;
 using TaranisInterfaces;
-using AmberAccessUtilities;
-using InverterModel;
-using Settings;
+using TaranisInterfaces.InverterReadings;
 
 namespace InverterControlPanel.SignalR
 {
@@ -20,7 +20,6 @@ namespace InverterControlPanel.SignalR
 
         public event Action<InverterEnergyReading> OnEnergyReadingReceived;
         public event Action<CurrentPriceRecord> OnCurrentPriceRecordReceived;
-        public event Action<AmberDayPrices> OnAmberDayPricesReceived;
         public event Action<ChartData> OnChartDataReceived;
 
         public HubConnectionState ConnectionState => _hubConnection.State;
@@ -30,12 +29,21 @@ namespace InverterControlPanel.SignalR
 
             // Replace with your actual server URL. 
             // Note: Use actual IP address (e.g., "http://10.0.2.2:5000" for Android Emulator) instead of localhost.
-            //string hubUrl = "http://localhost:5100/inverterHub";
-            string hubUrl = "http://192.168.10.166:5100/inverterHub";
+            string hubUrl = "http://localhost:5100/inverterHub";
+            //string hubUrl = "http://192.168.10.166:5100/inverterHub";
 
             _hubConnection = new HubConnectionBuilder()
                 .WithUrl(hubUrl)
                 .WithAutomaticReconnect() // Handles automatic reconnection drops gracefully
+                .ConfigureLogging(logging =>
+                {
+                    // Sends logs to Visual Studio's Debug Output window
+                    logging.AddDebug();
+
+                    // Set Trace level specifically for SignalR categories to avoid noise
+                    logging.AddFilter("Microsoft.AspNetCore.SignalR", LogLevel.Trace);
+                    logging.AddFilter("Microsoft.AspNetCore.Http.Connections", LogLevel.Trace);
+                })
                 .Build();
 
             // Listen for messages pushed from the server's hub

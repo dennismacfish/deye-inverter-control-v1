@@ -87,9 +87,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\AmberAccessUtilities\AmberAccessUtilities.csproj" />
-	  <ProjectReference Include="..\InverterModel\InverterModel.csproj" />
 	  <ProjectReference Include="..\Settings\Settings.csproj" />
+	  <ProjectReference Include="..\TaranisInterfaces\TaranisInterfaces.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

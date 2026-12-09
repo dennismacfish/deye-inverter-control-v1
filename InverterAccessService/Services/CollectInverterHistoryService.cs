@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using InverterHistory;
-using InverterModel;
+
 using InverterAccessService.HistoryLoader;
-using InverterAccessService.Services;
+using InverterAccessService.InverterHistory;
+using InverterReading;
+using TaranisInterfaces.InverterReadings;
 
 namespace InverterAccessService.Services
 {
@@ -46,7 +47,7 @@ namespace InverterAccessService.Services
         public async Task StartProcessingAsync(CancellationToken cancellationToken)
         {
             // ReadAllAsync yields items as they become available in the queue
-            await foreach (Inverter request in QueryInverterService.InverterReadingQueue.RequestChannel.Reader.ReadAllAsync(cancellationToken))
+            await foreach (InverterReading.InverterReading request in QueryInverterService.InverterReadingQueue.RequestChannel.Reader.ReadAllAsync(cancellationToken))
             {
                 await ProcessRequestAsync(request);
             }
@@ -58,9 +59,9 @@ namespace InverterAccessService.Services
             return await measureLoader.GetFiveMinuteReadingsAsync(stoppingToken);
         }
 
-        private async Task ProcessRequestAsync(Inverter request)
+        private async Task ProcessRequestAsync(InverterReading.InverterReading request)
         {
-            AmberAccessUtilities.CurrentPriceRecord? price = amberPriceService.GetCurrentPriceRecord();
+            TaranisInterfaces.CurrentPriceRecord? price = amberPriceService.GetCurrentPriceRecord();
             measureLoader.LoadCurrentReading(request, price);
         }
 

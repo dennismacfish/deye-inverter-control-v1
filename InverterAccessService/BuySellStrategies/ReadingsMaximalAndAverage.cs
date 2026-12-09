@@ -1,8 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using DeyeEnergyUtilities;
-using InverterHistory;
+using InverterAccessService.InverterHistory;
 
 namespace InverterAccessService.BuySellStrategies
 {
@@ -13,7 +12,7 @@ namespace InverterAccessService.BuySellStrategies
             if (readingsList.Length == 0)
                 throw new Exception("Cannot find Maximal values of an empty array");
 
-            ReadingIntervals_SolarForecast readingsOut = new ReadingIntervals_SolarForecast(DeyeInverterType.KnownInverters[0], readingsList[0].IntervalType, readingsList[0].StartTime.DateTime);
+            ReadingIntervals_SolarForecast readingsOut = new ReadingIntervals_SolarForecast(readingsList[0].IntervalType, readingsList[0].StartTime.DateTime, readingsList[0].InverterType.StringCount);
 
             foreach (var readings in readingsList)
             {
@@ -36,7 +35,7 @@ namespace InverterAccessService.BuySellStrategies
             if (readingsList.Length == 0)
                 throw new Exception("Cannot find Average values of an empty array");
 
-            ReadingIntervals_LoadEstimate readingsOut = new ReadingIntervals_LoadEstimate(DeyeInverterType.KnownInverters[0], readingsList[0].IntervalType, readingsList[0].StartTime.DateTime);
+            ReadingIntervals_LoadEstimate readingsOut = new ReadingIntervals_LoadEstimate(readingsList[0].IntervalType, readingsList[0].StartTime.DateTime);
 
             // step through the intervals
             for (int i = 0; i < readingsList[0].IntervalCount; i++)

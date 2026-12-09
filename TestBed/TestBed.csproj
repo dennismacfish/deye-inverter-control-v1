@@ -16,8 +16,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AmberAccessUtilities\AmberAccessUtilities.csproj" />
-    <ProjectReference Include="..\InverterHistory\InverterHistory.csproj" />
     <ProjectReference Include="..\TaranisInterfaces\TaranisInterfaces.csproj" />
   </ItemGroup>
 

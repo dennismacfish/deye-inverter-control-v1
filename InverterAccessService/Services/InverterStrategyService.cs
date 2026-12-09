@@ -1,6 +1,6 @@
 ﻿using InverterAccessService.BuySellStrategies;
 using InverterAccessService.Utilities;
-using InverterHistory;
+using InverterAccessService.InverterHistory;
 using Settings;
 using TaranisInterfaces;
 
@@ -138,6 +138,7 @@ namespace InverterAccessService.Services
                     loadedDateEstimates = calcTime;
                     (SolarForecast, LoadEstimate) =
                         await ForecastSolarAndLoad.CalcForecastSolarAndLoadAsync(
+                            _settingsService.InverterType,
                             calcTime,
                             IntervalType.FiveMinute,
                             10,

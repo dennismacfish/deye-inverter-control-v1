@@ -1,13 +1,10 @@
 ﻿
 
-using EnergyUtilities;
-using InverterHistory;
-using InverterModel;
-using ModbusUtilities;
+using InverterAccessService.Utilities;
 using Settings;
 using TaranisInterfaces;
-using InverterAccessService.Utilities;
-
+using TaranisInterfaces.InverterReadings;
+using InverterAccessService.ModbusUtilities;
 
 namespace InverterAccessService.Services
 {
@@ -42,7 +39,7 @@ namespace InverterAccessService.Services
         public bool UseAutoBuyAndSell { get; private set; } = true;
         public readonly TaskCompletionSource<bool> EnergyAndPower_Ready = new();
 
-        public static AsyncRequestQueue<Inverter> InverterReadingQueue = new AsyncRequestQueue<Inverter>();
+        public static AsyncRequestQueue<InverterReading.InverterReading> InverterReadingQueue = new AsyncRequestQueue<InverterReading.InverterReading>();
 
         private CancellationToken _stoppingToken;
 
@@ -80,7 +77,7 @@ namespace InverterAccessService.Services
         public async Task StartProcessingAsync(CancellationToken stoppingToken)
         {
             _stoppingToken = stoppingToken;
-            Inverter inverter = new Inverter();
+            InverterReading.InverterReading inverterReading = new InverterReading.InverterReading();
 
             //var (notificationController, signalR_Server) = ConfigureSignalRServer();
 
@@ -104,13 +101,13 @@ namespace InverterAccessService.Services
                             continue;
                         }
 
-                        inverter.LoadModbusValues(registerRanges[0]);
-                        powerReading = inverter.GetPowerReading();
+                        inverterReading.LoadModbusValues(registerRanges[0]);
+                        powerReading = inverterReading.GetPowerReading();
                         powerReading.CurrentSolarForecastFactor = CurrentSolarForecastFactor;
                         await InverterHub.NotificationController.SendPowerReadings(powerReading);
 
-                        inverter.LoadModbusValues(registerRanges[1]);
-                        energyReading = inverter.GetEnergyReading();
+                        inverterReading.LoadModbusValues(registerRanges[1]);
+                        energyReading = inverterReading.GetEnergyReading();
                         if (firstTime)
                         {
                             EnergyAndPower_Ready.SetResult(true);
@@ -123,9 +120,9 @@ namespace InverterAccessService.Services
                         TimeSpan diff = nextIntervalTime - DateTime.Now;
                         if (diff <= TimeSpan.Zero)
                         {
-                            inverter.ReadingTime = nextIntervalTime;
-                            await InverterReadingQueue.EnqueueRequestAsync(inverter, logger);
-                            inverter = new Inverter();
+                            inverterReading.ReadingTime = nextIntervalTime;
+                            await InverterReadingQueue.EnqueueRequestAsync(inverterReading, logger);
+                            inverterReading = new InverterReading.InverterReading();
                             nextIntervalTime = GetIntervalTime(0);
                         }
 
@@ -150,12 +147,12 @@ namespace InverterAccessService.Services
             }      
         }
 
-        public async Task<SettingsTimeOfUse?> GetCurrentInverterTOUAsync()
+        public async Task<SettingsTimeOfUse_Modbus?> GetCurrentInverterTOUAsync()
         {
             if (_stoppingToken.IsCancellationRequested)
                 return null;
 
-            AttributeGroupId[] attributeGroupIds = SettingsTimeOfUse.GetAttributeGroups();
+            AttributeGroupId[] attributeGroupIds = SettingsTimeOfUse_Modbus.GetAttributeGroups();
 
             var registerRanges = await inverterViaTCP.ReadModbusAsync(attributeGroupIds);
             if (registerRanges is null)
@@ -163,7 +160,7 @@ namespace InverterAccessService.Services
                 await Task.Delay(500, _stoppingToken);
                 return null;
             }
-            SettingsTimeOfUse touSettings = SettingsTimeOfUse.CreateFromModbus<SettingsTimeOfUse>(registerRanges);
+            SettingsTimeOfUse_Modbus touSettings = SettingsTimeOfUse_Modbus.CreateFromModbus(registerRanges);
             touSettings.UseAutoBuyAndSell = UseAutoBuyAndSell;
 
             if (logger.IsEnabled(LogLevel.Trace))
@@ -187,7 +184,7 @@ namespace InverterAccessService.Services
             }
         }
 
-        public async Task SetCurrentInverterTOUAsync(SettingsTimeOfUse settings)
+        public async Task SetCurrentInverterTOUAsync(SettingsTimeOfUse_Modbus settings)
         {
             if (_stoppingToken.IsCancellationRequested)
                 return;

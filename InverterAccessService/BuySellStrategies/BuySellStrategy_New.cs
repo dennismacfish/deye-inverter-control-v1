@@ -1,7 +1,7 @@
 ﻿
-using InverterHistory;
 using Settings;
 using TaranisInterfaces;
+using InverterAccessService.InverterHistory;
 
 namespace InverterAccessService.BuySellStrategies
 {

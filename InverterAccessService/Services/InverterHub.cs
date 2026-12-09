@@ -1,21 +1,22 @@
 ﻿using AmberAccessUtilities;
-using InverterModel;
+
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Settings;
 using TaranisInterfaces;
+using TaranisInterfaces.InverterReadings;
 
 namespace InverterAccessService.Services
 {
     public interface IReceiveInverterReading
     {
-        Task ReceiveInverterReadings(InverterReading reading);
+        Task ReceiveInverterReadings(TaranisInterfaces.InverterReadings.InverterReading reading);
         Task ReceiveInverterPowerReadings(InverterPowerReading reading);
         Task ReceiveInverterEnergyReadings(InverterEnergyReading reading);
         Task ReceiveInverterBatteryReadings(InverterBatteryReading reading);
-        Task ReceiveAmberDayPrices(AmberDayPrices prices);
+        //Task ReceiveAmberDayPrices(AmberDayPrices prices);
         Task ReceiveCurrentPrices(CurrentPriceRecord prices);
         Task ReceiveMessage(string user, string message);
         Task ReceiceChartData(ChartData chartData);
@@ -51,7 +52,7 @@ namespace InverterAccessService.Services
 
         public async Task<bool> SaveSettingsTimeOfUseAsync(SettingsTimeOfUse_Raw touSettingsRaw)
         {
-            var touSettings = new SettingsTimeOfUse(touSettingsRaw);
+            var touSettings = new SettingsTimeOfUse_Modbus(touSettingsRaw);
             await QueryInverterService.SetCurrentInverterTOUAsync(touSettings);
             return true;
         }
@@ -81,7 +82,7 @@ namespace InverterAccessService.Services
             //await Clients.All.SendAsync("ReceiveMessage", user, message);
         }
 
-        public async Task ReceiveInverterReadings(InverterReading reading)
+        public async Task ReceiveInverterReadings(TaranisInterfaces.InverterReadings.InverterReading reading)
         {
             await Clients.All.ReceiveInverterReadings(reading);
         }
@@ -117,7 +118,7 @@ namespace InverterAccessService.Services
         }
 
         [HttpPost]
-        public async Task<IActionResult> SendReadings([FromBody] InverterReading reading)
+        public async Task<IActionResult> SendReadings([FromBody] TaranisInterfaces.InverterReadings.InverterReading reading)
         {
             // Invoke the client method with full type safety
             await _hubContext.Clients.All.ReceiveInverterReadings(reading);
@@ -156,6 +157,7 @@ namespace InverterAccessService.Services
             return Ok("Readings broadcast successfully.");
         }
 
+        /*
         [HttpPost]
         public async Task<IActionResult> SendDayPrices([FromBody] AmberDayPrices prices)
         {
@@ -164,13 +166,14 @@ namespace InverterAccessService.Services
 
             return Ok("Readings broadcast successfully.");
         }
+        */
 
         [HttpPost]
         public async Task<IActionResult> SendCurrentPrices([FromBody] CurrentPriceRecord prices)
         { 
             CurrentPrices = prices;
             // Invoke the client method with full type safety
-            await _hubContext.Clients.All.ReceiveCurrentPrices(prices);
+            await _hubContext.Clients.All.ReceiveCurrentPrices(prices); 
             logger.LogInformation($"InverterHub.SendCurrentPrices: Buy {prices.ActualBuyPrice}  Sell {prices.ActualSellPrice}");
 
             return Ok("Readings broadcast successfully.");

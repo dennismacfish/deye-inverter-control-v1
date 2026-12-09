@@ -12,7 +12,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\EnergyUtilities\EnergyUtilities.csproj" />
     <ProjectReference Include="..\Settings\Settings.csproj" />
     <ProjectReference Include="..\TaranisInterfaces\TaranisInterfaces.csproj" />
   </ItemGroup>

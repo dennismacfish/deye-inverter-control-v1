@@ -9,15 +9,41 @@ namespace InverterAccessService.Services
     
     public class SettingsService : BackgroundService
     {
+        private ServerSettings _serverSettings;
+        private IInverterType _inverterType;
         private DeyeStaticConfig _staticConfig;
         private DeyeAuthorisationSettings _authorisationSettings;
-        private DeyeServerSettings _serverSettings;
+        private DeyeServerSettings _deyeServerSettings;
 
         private SettingsAnalysis _settingsAnalysis;
         private SettingsBattery _settingsBattery;
         private SettingsInverter _settingsInverter;
         private SettingsInverterControl _settingsInverterControl;
         private SettingsTimeOfUse _settingsTimeOfUse;
+
+        public ServerSettings ServerSettingsCopy
+        {
+            get
+            {
+                return _serverSettings with { };
+            }
+        }
+
+        public ServerSettings ServerSettings
+        {
+            get
+            {
+                return _serverSettings;
+            }
+        }
+
+        public IInverterType InverterType
+        {
+            get
+            {
+                return _inverterType;
+            }
+        }
 
         public DeyeStaticConfig DeyeStaticConfigCopy
         {
@@ -35,11 +61,11 @@ namespace InverterAccessService.Services
             }
         }
 
-        public DeyeServerSettings ServerSettingsCopy
+        public DeyeServerSettings DeyeServerSettingsCopy
         {
             get
             {
-                return _serverSettings with { };
+                return _deyeServerSettings with { };
             }
         }
 
@@ -130,9 +156,15 @@ namespace InverterAccessService.Services
         public SettingsService(ILogger<SettingsService> logger) 
         {
             this.logger = logger;
+
+            DeyeInverterType.LoadDeyeInverterTypes();
+            
             _staticConfig = DeyeStaticConfig.LoadSettings<DeyeStaticConfig>();
             _authorisationSettings = DeyeAuthorisationSettings.LoadSettings<DeyeAuthorisationSettings>();
-            _serverSettings = DeyeServerSettings.LoadSettings<DeyeServerSettings>();
+
+            _deyeServerSettings = DeyeServerSettings.LoadSettings<DeyeServerSettings>();
+            _serverSettings = ServerSettings.LoadSettings<ServerSettings>();
+            _inverterType = InverterTypes.GetInverterType(_serverSettings.InverterManufacturer, _serverSettings.InverterModel);
 
             _settingsAnalysis = SettingsAnalysis.LoadSettings<SettingsAnalysis>();
             _settingsBattery = SettingsBattery.LoadSettings<SettingsBattery>();

@@ -2,9 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using InverterAccessService.BuySellStrategies;
-using InverterModel;
-using Microsoft.AspNetCore.DataProtection.KeyManagement;
-using Serilog.Core;
+
 using Settings;
 
 
@@ -30,7 +28,7 @@ namespace InverterAccessService.Services
         private bool _solarSellAutoOn = true;
         private float _minFeedInTarrif = 0.001f; // Default - Allow feed-in for any price above zero
 
-        private SettingsTimeOfUse? _currentTouSettings;
+        private SettingsTimeOfUse_Modbus? _currentTouSettings;
         private SettingsInverterControl? _settingsInverterControl;
 
         private int _currentPeriodIndex;
@@ -55,7 +53,7 @@ namespace InverterAccessService.Services
             this.logger = logger;
         }
 
-        private AmberAccessUtilities.CurrentPriceRecord? currentPrices;
+        private TaranisInterfaces.CurrentPriceRecord? currentPrices;
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
@@ -141,7 +139,7 @@ namespace InverterAccessService.Services
             if (_strategyService.CurrentSaleIntervals.Length == 0)
                 return;
 
-            SettingsTimeOfUse touSettings = _currentTouSettings!.CreateCopy();
+            SettingsTimeOfUse_Modbus touSettings = _currentTouSettings!.CreateCopy();
 
             touSettings.TOUActive = true;
 
@@ -263,9 +261,9 @@ namespace InverterAccessService.Services
             _solarSellPreviousOn = true;
         }
 
-        private async Task<SettingsTimeOfUse?> GetCurrentInverterControlAsync()
+        private async Task<SettingsTimeOfUse_Modbus?> GetCurrentInverterControlAsync()
         {
-            SettingsTimeOfUse? touSettings =
+            SettingsTimeOfUse_Modbus? touSettings =
                 await _queryInverterService.GetCurrentInverterTOUAsync();
             if (touSettings != null)
             {

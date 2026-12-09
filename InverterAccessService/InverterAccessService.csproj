@@ -12,9 +12,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="InverterModel\**" />
     <Compile Remove="logs\**" />
+    <Content Remove="InverterModel\**" />
     <Content Remove="logs\**" />
+    <EmbeddedResource Remove="InverterModel\**" />
     <EmbeddedResource Remove="logs\**" />
+    <None Remove="InverterModel\**" />
     <None Remove="logs\**" />
   </ItemGroup>
 
@@ -24,6 +28,7 @@
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="10.0.14" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.14" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.14" />
+    <PackageReference Include="NModbus" Version="3.0.83" />
     <PackageReference Include="Serilog" Version="4.4.0" />
     <PackageReference Include="Serilog.AspNetCore" Version="11.0.0" />
     <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
@@ -36,13 +41,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AmberAccessUtilities\AmberAccessUtilities.csproj" />
     <ProjectReference Include="..\AmberElectricityAPI-main\AmberElectricityAPI.csproj" />
-    <ProjectReference Include="..\DeyeEnergyUtilities\DeyeEnergyUtilities.csproj" />
-    <ProjectReference Include="..\InverterHistory\InverterHistory.csproj" />
-    <ProjectReference Include="..\InverterModel\InverterModel.csproj" />
-    <ProjectReference Include="..\ModbusUtilities\ModbusUtilities.csproj" />
-    <ProjectReference Include="..\QueueManager\QueueManager.csproj" />
+    <ProjectReference Include="..\DeyeAPI\DeyeAPI.csproj" />
+    <ProjectReference Include="..\JsonFileManagement\JsonArchiveManagement.csproj" />
     <ProjectReference Include="..\Settings\Settings.csproj" />
     <ProjectReference Include="..\TaranisInterfaces\TaranisInterfaces.csproj" />
   </ItemGroup>
@@ -51,5 +52,9 @@
     <None Update="install-service.bat">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="InverterHistory\" />
   </ItemGroup>
 </Project>

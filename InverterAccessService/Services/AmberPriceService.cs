@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Text;
 using AmberAccessUtilities;
 using AmberElectricityAPI;
-using InverterHistory;
 using JsonArchiveManagement;
-using Serilog;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using InverterAccessService.InverterHistory;
+using TaranisInterfaces;
+
 
 namespace InverterAccessService.Services
 {
@@ -138,12 +138,14 @@ namespace InverterAccessService.Services
             {
                 int index = AmberUtilities.GetIntervalForTime(dateTime.TimeOfDay);
                 MergePriceRecords(date, records.Intervals, index);
+                /*
                 var record = new AmberDayPrices(date, MergedRecords.Intervals);
                 if (logger.IsEnabled(LogLevel.Trace))
                     logger.LogTrace("AmberPriceService.ProcessRequestAsync - Day Prices Buy: {buy} Sell: {sell}"
                         , record.PriceRecords[index].ActualBuyPrice, record.PriceRecords[index].ActualSellPrice);
 
                 await InverterHub.NotificationController.SendDayPrices(record);
+                */
                 currentPriceRecord = GetPriceRecord(index);
                 if (currentPriceRecord is not null)
                 {

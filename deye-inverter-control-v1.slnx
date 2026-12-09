@@ -1,21 +1,12 @@
 <Solution>
-  <Project Path="AmberAccessUtilities/AmberAccessUtilities.csproj" />
   <Project Path="AmberElectricityAPI-main/AmberElectricityAPI.csproj" />
   <Project Path="DeyeAPI/DeyeAPI.csproj" />
-  <Project Path="DeyeEnergyUtilities/DeyeEnergyUtilities.csproj" />
-  <Project Path="EnergyUtilities/EnergyUtilities.csproj" />
   <Project Path="InverterAccessService/InverterAccessService.csproj" />
   <Project Path="InverterControlPanel/InverterControlPanel.csproj" Id="c316e60c-5762-4fcf-97bd-41659f63c6ab">
     <Deploy Solution="Debug|*" />
   </Project>
-  <Project Path="InverterHistory/InverterHistory.csproj" />
-  <Project Path="InverterModel/InverterModel.csproj" />
   <Project Path="JsonFileManagement/JsonArchiveManagement.csproj" />
-  <Project Path="ModbusUtilities/ModbusUtilities.csproj" />
-  <Project Path="QueueManager/QueueManager.csproj" />
   <Project Path="Settings/Settings.csproj" />
   <Project Path="SignalR_Client_Tester/SignalR_Client_Tester.csproj" />
   <Project Path="TaranisInterfaces/TaranisInterfaces.csproj" />
-  <Project Path="TestBed/TestBed.csproj" />
-  <Project Path="TestSignalR_Client/TestSignalR_Client.csproj" />
 </Solution>

@@ -1,14 +1,15 @@
 ﻿using AmberAccessUtilities;
-using DeyeEnergyUtilities;
 using InverterAccessService.Services;
-using InverterHistory;
-using InverterModel;
 using System;
 using System.Collections.Generic;
 using System.Net.NetworkInformation;
 using System.Text;
 using TaranisInterfaces;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using InverterAccessService.InverterHistory;
+using TaranisInterfaces.InverterReadings;
+using Settings;
+using InverterReading;
+
 
 namespace InverterAccessService.HistoryLoader
 {
@@ -35,6 +36,7 @@ namespace InverterAccessService.HistoryLoader
 
     public class LiveMeasuresLoader
     {
+        private IInverterType inverterType;
         private ReadingIntervals_Inverter? fiveMinuteReadings;
         private ReadingCollector? currentCollector;
 
@@ -53,8 +55,9 @@ namespace InverterAccessService.HistoryLoader
 
         public LiveMeasuresLoader(SettingsService settingsService, ILogger logger)
         {
+            this.inverterType = settingsService.InverterType;
             this.logger = logger;
-            HistoryLoader_Energy = new HistoryLoader_Energy(10, settingsService.SettingsAnalysis.AmberApiKey, logger);
+            HistoryLoader_Energy = new HistoryLoader_Energy(inverterType, 10, settingsService.SettingsAnalysis.AmberApiKey, logger);
             solarModerationIntervals = settingsService.SettingsInverterControl.SolarModerationIntervals;
         }
 
@@ -72,17 +75,16 @@ namespace InverterAccessService.HistoryLoader
         // Store 6 x 10 second readings ready for consolidation into the full day 5 minute readings
         public ReadingIntervals_Inverter NewDayReadings()
         {
-            return new ReadingIntervals_Inverter(DeyeInverterType.KnownInverters[0], IntervalType.TenSecond, currentStartTime, 6);
+            return new ReadingIntervals_Inverter(inverterType, IntervalType.TenSecond, currentStartTime, 6);
         }
 
-        public void LoadCurrentReading(Inverter readings, AmberAccessUtilities.CurrentPriceRecord? currentPrices)
+        public void LoadCurrentReading(InverterReading.InverterReading readings, TaranisInterfaces.CurrentPriceRecord? currentPrices)
         {
-            IInverterType type = DeyeInverterType.KnownInverters[0];
             IntervalDateTime inTime = new IntervalDateTime(readings.ReadingTime, IntervalType.FiveMinute);
             if (currentCollector is null || fiveMinuteReadings is null)
             { 
                 currentCollector = new ReadingCollector(readings.ReadingTime);
-                fiveMinuteReadings = new ReadingIntervals_Inverter(DeyeInverterType.KnownInverters[0], IntervalType.FiveMinute, inTime.DateTime, solarModerationIntervals);
+                fiveMinuteReadings = new ReadingIntervals_Inverter(inverterType, IntervalType.FiveMinute, inTime.DateTime, solarModerationIntervals);
             }
 
             int nextIndex = currentCollector.startTime.GetInterval(fiveMinuteReadings.StartTime.DateTime);
@@ -94,7 +96,7 @@ namespace InverterAccessService.HistoryLoader
                 // Discard oldest five minutes to maintain just the last 60 minutes
                 if (nextIndex >= solarModerationIntervals)
                 {
-                    ShiftIntervals(fiveMinuteReadings, type);
+                    ShiftIntervals(fiveMinuteReadings, inverterType);
                     nextIndex = solarModerationIntervals - 1;
                 }
                 // each five minutes gets a new collector
@@ -116,7 +118,7 @@ namespace InverterAccessService.HistoryLoader
             PublishFiveMinuteReadings(nextIndex, currentPrices);
         }
 
-        private void PublishFiveMinuteReadings(int lastIndex, AmberAccessUtilities.CurrentPriceRecord? currentPrices)
+        private void PublishFiveMinuteReadings(int lastIndex, TaranisInterfaces.CurrentPriceRecord? currentPrices)
         {
             ReadingInterval_Inverter currentInterval = fiveMinuteReadings!.Intervals[lastIndex];
 

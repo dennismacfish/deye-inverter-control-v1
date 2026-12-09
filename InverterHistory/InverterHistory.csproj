@@ -15,7 +15,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DeyeAPI\DeyeAPI.csproj" />
-    <ProjectReference Include="..\DeyeEnergyUtilities\DeyeEnergyUtilities.csproj" />
     <ProjectReference Include="..\JsonFileManagement\JsonArchiveManagement.csproj" />
     <ProjectReference Include="..\Settings\Settings.csproj" />
     <ProjectReference Include="..\TaranisInterfaces\TaranisInterfaces.csproj" />
