@@ -5,10 +5,10 @@ using InverterAccessService.InverterHistory;
 
 namespace InverterAccessService.BuySellStrategies
 {
-    public class BuySellStrategy_New : BuySellStrategy_Base, IBuySellStrategy
+    public class BuySellStrategy_Main : BuySellStrategy_Base, IBuySellStrategy
     {
         
-        internal BuySellStrategy_New(
+        internal BuySellStrategy_Main(
             Settings.SettingsAnalysis settingsAnalysis,
             Settings.SettingsInverter settingsInverter,
             ReadingIntervals_SolarForecast readingIntervals_SolarForecast,

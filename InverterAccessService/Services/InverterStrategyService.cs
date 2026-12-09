@@ -194,7 +194,7 @@ namespace InverterAccessService.Services
 
                 // Prepare the structure for estimating battery capacity over the next 24 hours
                 // and for identifying optimal energy buy and sell points
-                IBuySellStrategy buySellStrategy = new BuySellStrategy_New(
+                IBuySellStrategy buySellStrategy = new BuySellStrategy_Main(
                     settingsAnalysis,
                     settingsInverter,
                     solarForecast,
@@ -261,7 +261,7 @@ namespace InverterAccessService.Services
             DateTime now = DateTime.Now;
             DateTime sunrise;
             DateTime sunset;
-            (sunrise, sunset) = BuySellStrategy_Default.GetNormaliedSunriseSunset(now, _settingsService.SettingsAnalysis.Coordinates);
+            (sunrise, sunset) = BuySellStrategy_Base.GetNormaliedSunriseSunset(now, _settingsService.SettingsAnalysis.Coordinates);
 
             int sumIntervals = _settingsService.SettingsInverterControl.SolarModerationIntervals;
             int thresholdPower = _settingsService.SettingsInverterControl.SolarModerationThresholdPower;
