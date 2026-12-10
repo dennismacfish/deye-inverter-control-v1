@@ -14,14 +14,17 @@
                 HorizontalOptions="Center" />
 
             <Grid
-                ColumnDefinitions="135, 135"
+                ColumnDefinitions="135, 90"
                 ColumnSpacing="10"
-                RowDefinitions="40, 40" >
+                RowDefinitions="30, 30"
+                RowSpacing="10">
 
                 <Label 
                     Text="Min Sell Capacity:" 
                     Grid.Row="0"
-                    Grid.Column="0" />
+                    Grid.Column="0"
+                    VerticalTextAlignment="Center"
+                    HorizontalTextAlignment="End"/>
 
                 <Entry
                     Grid.Row="0"
@@ -29,21 +32,41 @@
                     ClearButtonVisibility="WhileEditing"
                     MaxLength="3"
                     Placeholder="Min Sell Capacity"
+                    HeightRequest="30"
                     PlaceholderColor="Gray"
                     Text="{Binding SettingsInverter.MinSellCapacity, Mode=TwoWay}"
                     TextColor="Black" />
+
+                <Label 
+                    Text="Max Export Power:" 
+                    Grid.Row="1"
+                    Grid.Column="0" 
+                    VerticalTextAlignment="Center"
+                    HorizontalTextAlignment="End"/>
+
+                <Entry
+                     Grid.Row="1"
+                     Grid.Column="1"
+                     ClearButtonVisibility="WhileEditing"
+                     MaxLength="5"
+                     Placeholder="Max Export Power"
+                     HeightRequest="30"
+                     PlaceholderColor="Gray"
+                     Text="{Binding SettingsInverter.MaxGridExport, Mode=TwoWay}"
+                     TextColor="Black" />
 
             </Grid>
             <Grid
                 ColumnDefinitions="135, 135, 135"
                 ColumnSpacing="10"
-                RowDefinitions="40" >
+                RowDefinitions="70" >
                 
                 <Button
                     Grid.Row="0"
                     Grid.Column="1"
                     Clicked="OnCancelButtonClicked"
                     HorizontalOptions="End"
+                    HeightRequest="30"
                     IsEnabled="{Binding SettingsInverter.HasChanged, Mode=OneWay}"
                     Text="Cancel">
                     <VisualStateManager.VisualStateGroups>
@@ -83,6 +106,7 @@
                     Grid.Column="2"
                     Clicked="OnSaveButtonClicked"
                     HorizontalOptions="Center"
+                    HeightRequest="30"
                     IsEnabled="{Binding SettingsInverter.HasChanged, Mode=OneWay}"
                     Text="Save">
                     <VisualStateManager.VisualStateGroups>
