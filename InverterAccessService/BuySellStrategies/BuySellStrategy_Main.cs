@@ -188,8 +188,8 @@ namespace InverterAccessService.BuySellStrategies
                 return;
             }
 
-            saleIntervals[pricePoint.Index].SolarToCharge_W += IntervalPowerFromEnergy(solarSell_kWh);
-            saleIntervals[pricePoint.Index].BatteryToGrid_W += batterySellPower + solarSellPower;
+            saleIntervals[pricePoint.Index].SolarToGrid_W += IntervalPowerFromEnergy(solarSell_kWh);
+            saleIntervals[pricePoint.Index].BatteryToGrid_W += batterySellPower;
 
             double energyChange_kWh = batterySell_kWh;
 

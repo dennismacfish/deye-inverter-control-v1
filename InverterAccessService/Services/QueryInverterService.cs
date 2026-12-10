@@ -203,6 +203,7 @@ namespace InverterAccessService.Services
             return;
         }
 
+        /*
         public async Task TurnOffInverterSellAsync(TimePeriod[] timePeriods)
         {
             ushort[] values = new ushort[timePeriods.Length];
@@ -233,6 +234,7 @@ namespace InverterAccessService.Services
             values[0] = 1;
             await inverterViaTCP.WriteModbusRegistersAsync(InverterAttributeType.SolarSellEnable, 0, values);
         }
+        */
 
         private static DateTime GetIntervalTime(int intervalOffset)
         {

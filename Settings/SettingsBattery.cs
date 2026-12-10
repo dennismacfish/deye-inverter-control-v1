@@ -18,7 +18,9 @@ namespace Settings
         [JsonInclude]
         internal ushort gridRechargeSOC;
         [JsonInclude]
-        internal ushort maxBatteryPower;
+        internal ushort maxBatteryChargePower = 10000;
+        [JsonInclude]
+        internal ushort maxBatteryDischargePower = 10000;
         public static readonly ushort MinShutdownSOC = 15;
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -121,12 +123,18 @@ namespace Settings
         }
         public SettingState GridRechargeSOC_State = new SettingState();
 
-        public ushort MaxBatteryPower
+        public ushort MaxBatteryChargePower
         {
-            get { return maxBatteryPower; }
-            set { SetField(ref maxBatteryPower, value); }
+            get { return maxBatteryChargePower; }
+            set { SetField(ref maxBatteryChargePower, value); }
         }
-        
+
+        public ushort MaxBatteryDischargePower
+        {
+            get { return maxBatteryDischargePower; }
+            set { SetField(ref maxBatteryDischargePower, value); }
+        }
+
 
         // Helper method to raise the event safely
         protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
