@@ -96,7 +96,9 @@ namespace InverterAccessService.BuySellStrategies
         {
             get { return _batteryStartCharge + Container.IntervalEnergyFromPower(NetBatteryPower_W); }
         }
-        // Calculated minimum safe battery charge level for this interval
+
+        // This is the calculated minimum battery capacity allowed at this interval
+        // It represents the minimum charge at this interval that allows the battery to remain at or above the set minimum for future intervals
         public double MinBatteryCharge_kWh { get; set; }
 
         internal EnergyInterval(BuySellStrategy_Base container, double solarAvailable, double load, double energyLoss, double buyPrice, double sellPrice, int index)

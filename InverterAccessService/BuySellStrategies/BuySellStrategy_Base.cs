@@ -143,6 +143,10 @@ namespace InverterAccessService.BuySellStrategies
             return powerWatts;
         }
 
+        // Find the charge allowed on intervals beyond this interval
+        // Reducing the charge at the start interval is limited by the impact on following intervals
+        // If the start interval is before sunrise, Scan forward from the specified interval until sunrise 
+        // If the start interval is after sunrise, scan forward to the end interval
         protected double? FindMaxChargeDropAllowed(EnergySaleInterval[] saleIntervals, int startIndex)
         {
             int index = startIndex;
@@ -157,6 +161,7 @@ namespace InverterAccessService.BuySellStrategies
             {
                 double chargeDropAllowed = saleIntervals[index].BatteryEndCharge_kWh - Intervals[index].MinBatteryCharge_kWh;
                 double availableFromSolar_kWh = IntervalEnergyFromPower(Intervals[index].SolarAvailable_W);
+                // Note that available solar can absorb a drop on folloing intervals
                 chargeDropAllowed += availableFromSolar_kWh;
                 if (maxChargeDropAllowed is null || chargeDropAllowed < maxChargeDropAllowed)
                 {
@@ -167,8 +172,9 @@ namespace InverterAccessService.BuySellStrategies
             return maxChargeDropAllowed;
         }
 
-        // Calculate the minimum charge capacity allowed at this interval
-        // based on predicted load and avaiable solar
+        // Scan all EnergyIntervals and calculate the minimum allowable battry charge in each interval
+        // Selling operations on any interval are not allowed to cause any of the subsequent intervals to drop
+        // below the limit calculated for that interval
         internal void CalcMinIntervalBatCharge(
             EnergyInterval[] intervals,
             double minSellCapacity,
@@ -181,6 +187,8 @@ namespace InverterAccessService.BuySellStrategies
                     , intervals.Length, sunriseIndex);
 
             // Min energy level is normally near sunrise
+            // Start with min set to the specified minimum at sunrise and calculate backwards to midnight
+            // then from midnight tomorrow back to sunrise
             double prevEnergy = minSellCapacity;
             // step back from sunrise adjusting the Min Charge Level
             // by the predicted load and solar in each interval
@@ -204,8 +212,13 @@ namespace InverterAccessService.BuySellStrategies
         {
             double batteryDemandEnergy = IntervalEnergyFromPower(interval.TotalLoad_W - interval.InitialSolarAvailable_W);
             prevEnergy = prevEnergy + batteryDemandEnergy;
+
+            // Note prevEnergy will reduce if there is solar available in excess of load
+            // It will increase when load exceeds available solar
+            // Enforce that prevEnergy cannot drop below the set minimum battery charge
             if ((prevEnergy) < minSellCapacity)
                 interval.MinBatteryCharge_kWh = minSellCapacity;
+            // also ensure prevEnergy does not exceed battery capacity
             else if (prevEnergy > capacity)
                 interval.MinBatteryCharge_kWh = capacity;
             else

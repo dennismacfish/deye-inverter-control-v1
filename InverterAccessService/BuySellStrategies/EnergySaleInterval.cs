@@ -5,6 +5,9 @@ using System.Text;
 
 namespace InverterAccessService.BuySellStrategies
 {
+    // EnergySalesInterval wraps EnergyInterval
+    // This allows values set in EnergyInterval to be altered in EnergySalesInterval
+    // without affecting the original EnergyInterval
     public record class EnergySaleInterval 
     {
         private EnergyInterval BaseInterval { get; init; }
@@ -13,11 +16,11 @@ namespace InverterAccessService.BuySellStrategies
         {
             get
             {
-                return BaseInterval.Container.StartTime + TimeSpan.FromMinutes(BaseInterval.Index * 5)  ;
+                return BaseInterval.StartTime;
             }
         }
 
-        public BuySellStrategy_Base Container { get { return BaseInterval.Container;  } }
+        public BuySellStrategy_Base Container { get { return BaseInterval.Container; }}
 
         //********************* Pricing -----------------------
 
@@ -25,8 +28,6 @@ namespace InverterAccessService.BuySellStrategies
         public double BuyPrice { get { return BaseInterval.BuyPrice; } }
         // Forecast Sell Price
         public double SellPrice { get { return BaseInterval.SellPrice; } }
-
-        public double NetIncome { get { return BaseInterval.Container.IntervalEnergyFromPower(-GridPower_W) * SellPrice; } }
 
 
         //********************* Solar -----------------------
@@ -60,6 +61,7 @@ namespace InverterAccessService.BuySellStrategies
         }
 
         // The amount of solar power (in watts) being exported to the grid
+        // This value does not exist in EnergyInterval
         public double SolarToGrid_W { get; set; } = 0.0;
 
 
@@ -78,7 +80,7 @@ namespace InverterAccessService.BuySellStrategies
         // +ve - power is being imported from the grid (buy)
         // -ve - power is being exported to the grid (sell)
         // Units are watts
-        public virtual double GridPower_W { get; private set; } = 0.0;
+
         // The amount of power (in watts) being supplied to the load from the grid
         private double? _gridToLoad = null;
         public double GridToLoad_W
@@ -118,6 +120,8 @@ namespace InverterAccessService.BuySellStrategies
 
         public double NetBatteryPower_W { get { return SolarToCharge_W + GridToCharge_W - (BatteryToLoad_W + BatteryToGrid_W); } }
 
+        // This is the calculated minimum battery capacity allowed at this interval
+        // It represents the minimum charge at this interval that allows the battery to remain at or above the set minimum for future intervals
         public double MinBatteryCharge_kWh 
         { 
             get { return BaseInterval.MinBatteryCharge_kWh; }
@@ -144,15 +148,7 @@ namespace InverterAccessService.BuySellStrategies
         }
 
         private double? _batteryToLoad = null;
-        public double BatteryToLoad_W
-        {
-            get
-            { return _batteryToLoad ?? BaseInterval.BatteryToLoad_W; }
-            private set
-            {
-                _batteryToLoad = value;
-            }
-        }
+        public double BatteryToLoad_W { get { return _batteryToLoad ?? BaseInterval.BatteryToLoad_W; }}
 
         private double _batteryToGrid_W;
         public double BatteryToGrid_W 
@@ -169,19 +165,28 @@ namespace InverterAccessService.BuySellStrategies
             BaseInterval = baseInterval;
         }
 
+        // When intervals have energy sold, the sold amount comes from available solar and the battery
+        // Sales in one interval affect the start battery capacity in following intervals
+        // This method is used to adjust intervals, filling in with solar where solar is still available
         internal double AdjustStartEndCharge(double newStartCharge, Settings.SettingsInverter settingsInverter)
         {
-            //double deltaStartCharge = newStartCharge - BatteryStartCharge;
+            // Battery charge change in this interval
             double deltaIntervalCharge = BatteryEndCharge_kWh - BatteryStartCharge_kWh;
 
+            // Energy available from surplus solar in this interval (in kWh)
             double energyChangeFromSolar_kWh = Container.IntervalEnergyFromPower(SolarAvailable_W);
+
             SolarToCharge_W += SolarAvailable_W;
 
             double newEndCharge  = newStartCharge + deltaIntervalCharge + energyChangeFromSolar_kWh;
+            // detect too much solar applied
             if (newEndCharge > settingsInverter.Capacity)
             {
+                // calc the capacity overrun
                 double overCapacity = newEndCharge - settingsInverter.Capacity;
+                // calc the excess solar applied
                 double excessSolar = Container.IntervalPowerFromEnergy(overCapacity);
+                // reduce the solar applied to the max the battery can handle
                 SolarToCharge_W -= excessSolar;
                 newEndCharge = settingsInverter.Capacity;
             }

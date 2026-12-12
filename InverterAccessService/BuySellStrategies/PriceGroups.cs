@@ -12,7 +12,6 @@ namespace InverterAccessService.BuySellStrategies
     {
         public int Index { get; init; }
         private float Price { get; init; }
-        public float? ContributionToRange { get; set; }
 
         public float NormalizedPrice { get { return (float)Math.Round(Price, 1); } }
 
@@ -25,7 +24,6 @@ namespace InverterAccessService.BuySellStrategies
         {
             Index = index;
             Price = price;
-            ContributionToRange = null;
         }
     }
 

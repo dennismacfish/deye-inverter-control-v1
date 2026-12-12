@@ -7,7 +7,7 @@ namespace InverterAccessService.BuySellStrategies
 {
     public class BuySellStrategy_Main : BuySellStrategy_Base, IBuySellStrategy
     {
-        
+
         internal BuySellStrategy_Main(
             Settings.SettingsAnalysis settingsAnalysis,
             Settings.SettingsInverter settingsInverter,
@@ -17,9 +17,9 @@ namespace InverterAccessService.BuySellStrategies
             ReadingIntervals_Inverter currentReadings,
             bool startIntervalChanged,
             ILogger logger
-        ) : base(settingsAnalysis, settingsInverter, readingIntervals_SolarForecast, readingIntervals_LoadEstimate, readingIntervalsPrice, currentReadings, startIntervalChanged,logger)
+        ) : base(settingsAnalysis, settingsInverter, readingIntervals_SolarForecast, readingIntervals_LoadEstimate, readingIntervalsPrice, currentReadings, startIntervalChanged, logger)
         {
-            
+
         }
 
         // Calculate power and energy movements in each interval
@@ -29,28 +29,39 @@ namespace InverterAccessService.BuySellStrategies
             double prevBattEnergy = initialBatteryCharge; // Initial battery charge in kWh
             for (int i = 0; i < Intervals.Length; i++)
             {
+                // Allocate available solar to load and to charge battery when battery is below max capacity.
+                // Result is each EnergyInterval has an estimated battery capacity
+                // and an amount of surplus solar (if any)
                 prevBattEnergy = Intervals[i].AllocateAvailableSolar(prevBattEnergy);
             }
 
+            // Scan all EnergyIntervals and calculate the minimum allowable battry charge in each interval
+            // Selling operations on any interval are not allowed to cause any of the subsequent intervals to drop
+            // below the limit calculated for that interval
+            CalcMinIntervalBatCharge(Intervals, SettingsInverter.MinSellCapacity, SettingsInverter.Capacity, sunriseIndex);
+
+            // Calculate the optimal selling intervals based upon forecast prices
             return (StartTime, CalculateIntervalsWithBatterySell());
         }
 
+        // Calculate the optimal selling intervals based upon forecast prices
         private EnergySaleInterval[] CalculateIntervalsWithBatterySell()
         {
             if (logger.IsEnabled(LogLevel.Trace))
                 logger.LogTrace("AnalysisIntervals.CalculateIntervalsWithBatterySell Sunrise: {date}"
                     , Sunrise);
 
-            CalcMinIntervalBatCharge(Intervals, SettingsInverter.MinSellCapacity, SettingsInverter.Capacity, sunriseIndex);
-
+            // Build a list of all intervals that qualify for selling based upon forecast sell price
             // List is sorted descending by NormalizedPrice then Ascending by index within NormalizedPrice
             List<PricePoint> candidateSellPoints = PriceGroups.GetSortedSellPricePoints(SettingsInverter.MinSellPrice, Intervals);
 
+            // Build a list of selling intervals that occur before the next sunrise
             List<PricePoint> candidateEarlySellPoints = new List<PricePoint>();
             foreach (var point in candidateSellPoints)
                 if (point.Index <= sunriseIndex)
                     candidateEarlySellPoints.Add(point);
 
+            // Build a list of selling intervals that occur after the next sunrise
             List<PricePoint> candidateLateSellPoints = new List<PricePoint>();
             foreach (var point in candidateSellPoints)
                 if (point.Index > sunriseIndex)
@@ -59,6 +70,10 @@ namespace InverterAccessService.BuySellStrategies
             List<PriceIndexRange> earlyImplementationLists;
             List<PriceIndexRange> lateImplementationLists;
 
+            // Build a list of selling interval ranges where each range contains contiguous intervals
+            // Intervals are included in a range if their prices are within a certain tolerance of each other
+             
+            // Separate range lists for before and after sunrise
             earlyImplementationLists = PriceGroups.BuildPriceIndexRanges(candidateEarlySellPoints);
             lateImplementationLists = PriceGroups.BuildPriceIndexRanges(candidateLateSellPoints);
 
@@ -82,7 +97,10 @@ namespace InverterAccessService.BuySellStrategies
         )
         {
             EnergySaleInterval[] saleIntervals = PrepareSaleIntervals();
+            // Evaluate before sunrise first
+            // Selling will not drop battery charge below the minimum at sunrise
             EvaluateForExport(saleIntervals, earlyImplementationLists);
+            // Then evaluate after sunrise, sales after sunrise cannot impact intervals before sunrise
             EvaluateForExport(saleIntervals, lateImplementationLists);
 
             return saleIntervals;
@@ -94,6 +112,8 @@ namespace InverterAccessService.BuySellStrategies
         {
             int index = 0;
 
+            // Scan selling points from highest price to lowest
+            // schedule selling of highest prices first
             while (index < implementationLists.Count)
             {
                 SellOnePrice(
@@ -118,13 +138,16 @@ namespace InverterAccessService.BuySellStrategies
         {
             foreach (IndexRange indexRange in range.IndexRanges)
             {
-                double? maxChargeDropAllowed = FindMaxChargeDropAllowed(saleIntervals, indexRange.PricePoints.Last().Index + 1 );
+                // Find the charge allowed on intervals beyond this interval
+                double? maxChargeDropAllowed = FindMaxChargeDropAllowed(saleIntervals, indexRange.PricePoints.Last().Index + 1);
                 if (maxChargeDropAllowed is null || maxChargeDropAllowed < 0.0)
                     maxChargeDropAllowed = 0.0;
+                // distribute the allowed drop across all intervals in the current index range
                 maxChargeDropAllowed /= indexRange.PricePoints.Count;
 
                 foreach (PricePoint pricePoint in indexRange.PricePoints)
                 {
+                    // Sell each interval in the range limited to the allowed battery charge drop
                     SellOnePriceInterval(saleIntervals, (double)maxChargeDropAllowed, pricePoint);
                 }
             }
@@ -132,19 +155,20 @@ namespace InverterAccessService.BuySellStrategies
 
         private void SellOnePriceInterval(EnergySaleInterval[] saleIntervals, double maxChargeDropAllowed_kWh, PricePoint pricePoint)
         {
-            double maxGridIntervalExport_kWh = IntervalEnergyFromPower(
-                SettingsInverter.MaxGridExport
-            );
+            // max allowed export energy for a single interval
+            double maxGridIntervalExport_kWh = IntervalEnergyFromPower( SettingsInverter.MaxGridExport);
 
             double batteryCharge_kWh = saleIntervals[pricePoint.Index].BatteryEndCharge_kWh;
             double minBatteryCharge_kWh = saleIntervals[pricePoint.Index].MinBatteryCharge_kWh;
             double solarAvailable_kWh = IntervalEnergyFromPower(saleIntervals[pricePoint.Index].SolarAvailable_W);
 
+            // allowed max energy drop in this interval
             double batteryAvailable_kWh = batteryCharge_kWh - minBatteryCharge_kWh;
             if (batteryAvailable_kWh < 0.0)
                 batteryAvailable_kWh = 0.0;
             double batteryAvailable_W = IntervalPowerFromEnergy(batteryAvailable_kWh);
 
+            // Add in the available solar for save
             double availableForSale_kWh = solarAvailable_kWh + batteryAvailable_kWh;
 
             double energyRequired_kWh;
@@ -158,11 +182,13 @@ namespace InverterAccessService.BuySellStrategies
             {
                 energyRequired_kWh = availableForSale_kWh;
 
+                // calc energy to sell limited by interval max export limit
                 if (energyRequired_kWh > maxGridIntervalExport_kWh)
                     energyToSell_kWh = maxGridIntervalExport_kWh;
                 else
                     energyToSell_kWh = energyRequired_kWh;
 
+                // Allocate solar first then battery
                 if (solarAvailable_kWh >= energyToSell_kWh)
                 {
                     solarSell_kWh = energyToSell_kWh;
@@ -193,6 +219,7 @@ namespace InverterAccessService.BuySellStrategies
 
             double energyChange_kWh = batterySell_kWh;
 
+            // Ensure battery charge drop is within limits set by future intervals
             if (energyChange_kWh > maxChargeDropAllowed_kWh)
             {
                 var batteryDelta_kWh = energyChange_kWh - (double)maxChargeDropAllowed_kWh;
@@ -205,32 +232,11 @@ namespace InverterAccessService.BuySellStrategies
                 energyChange_kWh = batterySell_kWh;
             }
 
-            if (energyChange_kWh <= 0.0)
-                // no battery energy sold, so no contribution to range
-                pricePoint.ContributionToRange = null;
-            else if (pricePoint.ContributionToRange.HasValue)
-            {
-                energyChange_kWh *= pricePoint.ContributionToRange.Value;
-                double batteryDrop_kWh = batterySell_kWh - energyChange_kWh;
-                double batteryDrop_W = IntervalPowerFromEnergy(batteryDrop_kWh);
-                saleIntervals[pricePoint.Index].BatteryToGrid_W -= batteryDrop_W;
-
-                if (logger.IsEnabled(LogLevel.Trace))
-                    logger.LogTrace("SellOnePriceInterval.SellOnePriceInterval index: {index} Time: {time} batterySell_kWh: {batterySell_kWh} adjustedSell: {adjustedSell}"
-                        , pricePoint.Index, saleIntervals[pricePoint.Index].StartTime, batterySell_kWh, energyChange_kWh);
-            }
-            else
-                pricePoint.ContributionToRange = 1.0f;
-
             AdjustStartEndCharge(
                 saleIntervals,
                 pricePoint.Index + 1,
                 saleIntervals[pricePoint.Index].BatteryEndCharge_kWh
             );
         }
-
-
- 
-
     }
 }
