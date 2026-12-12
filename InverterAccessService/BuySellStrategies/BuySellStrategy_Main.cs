@@ -14,17 +14,17 @@ namespace InverterAccessService.BuySellStrategies
             ReadingIntervals_SolarForecast readingIntervals_SolarForecast,
             ReadingIntervals_LoadEstimate readingIntervals_LoadEstimate,
             ReadingIntervals_Price readingIntervalsPrice,
-            Dictionary<int, IndexRange>? previousDictionary,
+            ReadingIntervals_Inverter currentReadings,
             bool startIntervalChanged,
             ILogger logger
-        ) : base(settingsAnalysis, settingsInverter, readingIntervals_SolarForecast, readingIntervals_LoadEstimate, readingIntervalsPrice, startIntervalChanged,logger)
+        ) : base(settingsAnalysis, settingsInverter, readingIntervals_SolarForecast, readingIntervals_LoadEstimate, readingIntervalsPrice, currentReadings, startIntervalChanged,logger)
         {
             
         }
 
         // Calculate power and energy movements in each interval
         //
-        public override (DateTime, EnergySaleInterval[], Dictionary<int, IndexRange>?) CalculateIntervals(float initialBatteryCharge)
+        public override (DateTime, EnergySaleInterval[]) CalculateIntervals(float initialBatteryCharge)
         {
             double prevBattEnergy = initialBatteryCharge; // Initial battery charge in kWh
             for (int i = 0; i < Intervals.Length; i++)
@@ -32,7 +32,7 @@ namespace InverterAccessService.BuySellStrategies
                 prevBattEnergy = Intervals[i].AllocateAvailableSolar(prevBattEnergy);
             }
 
-            return (StartTime, CalculateIntervalsWithBatterySell(), null);
+            return (StartTime, CalculateIntervalsWithBatterySell());
         }
 
         private EnergySaleInterval[] CalculateIntervalsWithBatterySell()

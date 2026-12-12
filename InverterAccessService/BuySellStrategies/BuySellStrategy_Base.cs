@@ -10,7 +10,7 @@ namespace InverterAccessService.BuySellStrategies
 {
     public interface IBuySellStrategy
     {
-        public (DateTime, EnergySaleInterval[], Dictionary<int, IndexRange>?) CalculateIntervals(float initialBatteryCharge);
+        public (DateTime, EnergySaleInterval[]) CalculateIntervals(float initialBatteryCharge);
 
     }
 
@@ -34,6 +34,7 @@ namespace InverterAccessService.BuySellStrategies
             ReadingIntervals_SolarForecast readingIntervals_SolarForecast,
             ReadingIntervals_LoadEstimate readingIntervals_LoadEstimate,
             ReadingIntervals_Price readingIntervalsPrice,
+            ReadingIntervals_Inverter currentReadings,
             bool startIntervalChanged,
             ILogger logger)
         {
@@ -98,7 +99,7 @@ namespace InverterAccessService.BuySellStrategies
         }
 
 
-        public abstract (DateTime, EnergySaleInterval[], Dictionary<int, IndexRange>?) CalculateIntervals(float initialBatteryCharge);
+        public abstract (DateTime, EnergySaleInterval[]) CalculateIntervals(float initialBatteryCharge);
 
         protected void AdjustStartEndCharge(
             EnergySaleInterval[] saleIntervals,

@@ -33,8 +33,6 @@ namespace InverterAccessService.Services
             private set { _loadEstimate = value; }
         }
 
-        private Dictionary<int, IndexRange>? previousDictionary = null;
-
         private ReadingIntervals_Price? _currentPriceRecords;
         public ReadingIntervals_Price CurrentPriceRecords
         {
@@ -54,6 +52,8 @@ namespace InverterAccessService.Services
         private SettingsService _settingsService;
 
         private DateTime? loadedDateEstimates = null;
+
+        private ReadingIntervals_Inverter? _currentReadings = null;
 
         private ILogger<InverterStrategyService> logger;
 
@@ -127,7 +127,6 @@ namespace InverterAccessService.Services
                 // Load current day Solar and Load estimates from history
                 if (loadedDateEstimates == null || loadedDateEstimates.Value.Date != calcTime.Date)
                 {
-                    previousDictionary = null;
                     if (loadedDateEstimates is not null)
                     {
                         InverterAccessService.Utilities.VersionInfo.LogProgramVersion(logger);
@@ -155,10 +154,14 @@ namespace InverterAccessService.Services
                     if (usedSolarForecastFactor)
                         logger.LogTrace("InverterStrategyService.StartProcessingAsync Factored solarForecast Date: {date} Interval Count {count}"
                             , solarForecast.StartTime.DateTime, solarForecast.Intervals.Length);
-                    else
-                        logger.LogTrace("InverterStrategyService.StartProcessingAsync SolarForecastFactor cannot be calculated");
 
-                
+                if (!usedSolarForecastFactor)
+                {
+                    logger.LogInformation("InverterStrategyService.StartProcessingAsync - SolarForecastFactor cannot be calculated - waiting for current readings");
+                    await Task.Delay(15000, stoppingToken);
+                    continue;
+                }
+
                 // Adjust the Solar, Load and Price estimates such that
                 // the current time interval is the first entry in the arrays
                 ReadingIntervals_Base<ReadingInterval_SolarForecast>.ResetStartTime(
@@ -200,7 +203,7 @@ namespace InverterAccessService.Services
                     solarForecast,
                     LoadEstimate,
                     CurrentPriceRecords,
-                    previousDictionary,
+                    _currentReadings!,
                     (prevCalcTime ?? calcTime) != calcTime,
                     logger
                 );
@@ -211,7 +214,7 @@ namespace InverterAccessService.Services
                 DateTime startTime;
                 EnergySaleInterval[] saleIntervals;
                 // Perform Buy / Sell analysis over the next 24 hours
-                (startTime, saleIntervals, previousDictionary) = buySellStrategy.CalculateIntervals(
+                (startTime, saleIntervals) = buySellStrategy.CalculateIntervals(
                     settingsInverter.Capacity * ((float)SOC / 100.0f)
                 );
 
@@ -236,8 +239,8 @@ namespace InverterAccessService.Services
 
         private async Task<(bool, ReadingIntervals_SolarForecast)> CalculateSolarForecastFactorAsync(CancellationToken stoppingToken)
         {
-            ReadingIntervals_Inverter? currentReadings = await _collectInverterHistoryService.GetFiveMinuteReadingsAsync(stoppingToken);
-            if (currentReadings is null)
+            _currentReadings = await _collectInverterHistoryService.GetFiveMinuteReadingsAsync(stoppingToken);
+            if (_currentReadings is null)
             {
                 // cancellation requested
                 return (false, (ReadingIntervals_SolarForecast)SolarForecast.CreateCopy());
@@ -250,7 +253,7 @@ namespace InverterAccessService.Services
             // Note - no moderation performed across day change - algorithm does not cope with this
             // And solar is effectively zero at this time
             if (DateTime.Now.TimeOfDay <= TimeSpan.FromHours(22.5) && DateTime.Now.TimeOfDay >= TimeSpan.FromHours(1.5))
-                currentForecastFactor = ModerateSolarForecast(solarForecast, currentReadings);
+                currentForecastFactor = ModerateSolarForecast(solarForecast, _currentReadings);
             _queryInverterService.CurrentSolarForecastFactor = currentForecastFactor;
             return (true, solarForecast);
         }      

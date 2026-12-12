@@ -6,7 +6,7 @@ using System.Text;
 namespace InverterAccessService.BuySellStrategies
 {
     // EnergyInterval contains the base power and energy information derived from the 
-    // energy forecast. It contains the energy flows that would result from zero export to grid
+    // energy forecast. It contains the estimated energy flows that would result from zero export to grid
     public class EnergyInterval 
     {
         public BuySellStrategy_Base Container { get; private set; }
@@ -35,11 +35,14 @@ namespace InverterAccessService.BuySellStrategies
         //********************* Solar -----------------------
         // The amount of solar power available in watts (estimate)
         public double InitialSolarAvailable_W { get; init; }
+
         // Solar available but not yet allocated to either battery charging, load or grid 
         // Note that allocation to grid occurs in EnergySaleInterval which is built on to of this object
         public double SolarAvailable_W { get { return InitialSolarAvailable_W - (SolarToCharge_W + SolarToLoad_W); } }
+
         // The amount of solar power (in watts) being used to charge the battery
         public double SolarToCharge_W { get; private set; } = 0.0;
+
         // The amount of solar power (in watts) being used to supply the load
         public double SolarToLoad_W { get; private set; } = 0.0;
 
@@ -48,9 +51,13 @@ namespace InverterAccessService.BuySellStrategies
 
         // The estimated load (in watts) 
         public double Load_W { get; init; }
+
         // Include internal losses in the total load calculation
         public double TotalLoad_W { get { return Load_W + PowerLoss_W; } }
+
         // The estimated energyloss (in watts) 
+        // This is calculated from the difference between the energy input (solar + grid import + battery discharge) 
+        // and the energy output (load + battery charge + grid export)
         public double PowerLoss_W { get; init; }
 
 
@@ -109,16 +116,23 @@ namespace InverterAccessService.BuySellStrategies
         // and an amount of surplus solar (if any)
         internal double AllocateAvailableSolar(double inputBatteryCharge)
         {
+            // inputBatteryCharge is the battery charge at the start of this interval (in kWh)
+            // it is the estimated battery charge at the end of the previous interval
+            // or the current battery charge for the first interval evaluated
             BatteryStartCharge_kWh = inputBatteryCharge;
             //double solarUnused_W = InitialSolarAvailable_W;
             BatteryToLoad_W = 0.0;
 
+            // TotalLoad_W is the estimated load plus the estimated power loss in watts
             if (SolarAvailable_W >= TotalLoad_W)
             {
                 SolarToLoad_W = TotalLoad_W;
                 
+                // SolarAvailable_W is auto calculated
                 if (SolarAvailable_W > 0.0)
                 {
+                    // allocate residual solar to battery charge
+                    // ensuring that the charge rate does not exceed the maximum charge rate of the battery
                     if (SolarAvailable_W > Container.SettingsInverter.MaxChargeRate)
                         SolarToCharge_W = Container.SettingsInverter.MaxChargeRate;
                     else
@@ -126,78 +140,41 @@ namespace InverterAccessService.BuySellStrategies
 
                     if (SolarToCharge_W > 0.0)
                     {
+                        // Detect amount of charge the battery can accept and limit the solar charge to that amount
                         double solarEnergyAvailable_kWh = Container.IntervalEnergyFromPower(SolarToCharge_W);
                         double batteryHeadRoom_kWh = Container.SettingsInverter.Capacity - BatteryStartCharge_kWh;
+
+                        // Limit the battery charge to the amount of energy the battery can accept
                         double energyAvailableForBattery_kWh =
                             solarEnergyAvailable_kWh > batteryHeadRoom_kWh ? batteryHeadRoom_kWh : solarEnergyAvailable_kWh;
-                        if (solarEnergyAvailable_kWh > Container.MaxIntervalBatteryCharge_kWh)
-                            solarEnergyAvailable_kWh = Container.MaxIntervalBatteryCharge_kWh;
 
                         SolarToCharge_W = Container.IntervalPowerFromEnergy(energyAvailableForBattery_kWh);
                     }
-                }
-                
+                }  
             }
             else
             {
+                // Allocate solar to load first, then to battery to supply the full load
                 SolarToLoad_W = SolarAvailable_W;
                 BatteryToLoad_W = TotalLoad_W - SolarToLoad_W;
 
+                // battery energy being discharged for load
                 double dischargeEnergy_kWh = Container.IntervalEnergyFromPower(BatteryToLoad_W);
+
+                // if deficitEnergy_kWh is positive, the battery discharge is more than is allowed by set limits
                 double deficitEnergy_kWh = Container.SettingsInverter.GridStartCapacity - (BatteryStartCharge_kWh - dischargeEnergy_kWh);
                 if (deficitEnergy_kWh > 0.0)
                 {
                     double deficitPower_W = Container.IntervalPowerFromEnergy(deficitEnergy_kWh);
+                    // reduce the battery to load by the deficit amount and replace it with grid to load
                     BatteryToLoad_W -= deficitPower_W;
                     GridToLoad_W = deficitPower_W;
                 }
             }
 
-            /*
-            // Allocate solar to load first, then to battery charge then if any remains;
-            // (if the battery cannot accept the residual) send the residual to the grid
-            // NOTE - SolarAvailable_W auto recalculates as solar is allocated to usages
-            if (SolarAvailable_W >= Load_W)
-            {
-                SolarToLoad_W = Load_W;
-                
-                // Ensure that the charge rate does not exceed the maximum charge rate of the battery
-                if (SolarAvailable_W > Container.SettingsInverter.MaxChargeRate)
-                    SolarToCharge_W = Container.SettingsInverter.MaxChargeRate;
-                else
-                    SolarToCharge_W = SolarAvailable_W;
-                
-                // Check that battery can hold the energy in SolarToCharge
-                double chargeEnergy_kWh = Container.IntervalEnergyFromPower(SolarToCharge_W);
-                if (BatteryStartCharge_kWh + chargeEnergy_kWh > Container.SettingsInverter.Capacity)
-                {
-                    // Battery cannot hold all the energy, so limit the charge to the battery capacity
-                    double excessEnergy_kWh = (BatteryStartCharge_kWh + chargeEnergy_kWh) - Container.SettingsInverter.Capacity;
-                    double excessPower_W = excessEnergy_kWh * 1000.0 * 60.0 / (double)Container.SettingsAnalysis.IntervalDuration;
-                    excessPower_W = Math.Truncate(excessPower_W + 0.5);
-                    SolarToCharge_W -= excessPower_W;
-                    // Not sendin to grid in this phase
-                }
-            }
-            else
-            {
-                SolarToLoad_W = SolarAvailable_W;
-                SolarToCharge_W = 0.0;
-                BatteryToLoad_W = Load_W - SolarToLoad_W;
-
-                // If battery cannot supply the load, then grid must supply the rest
-                double dischargeEnergy_kWh = Container.IntervalEnergyFromPower(BatteryToLoad_W);
-                double deficitEnergy_kWh = Container.SettingsInverter.GridStartCapacity - (BatteryStartCharge_kWh - dischargeEnergy_kWh);
-                if (deficitEnergy_kWh > 0.0)
-                {
-                    double deficitPower_W = Container.IntervalPowerFromEnergy(deficitEnergy_kWh);
-                    BatteryToLoad_W -= deficitPower_W;
-                    GridToLoad_W = deficitPower_W;
-                }
-            }
-            */
-            
             // LogSolarAllocation();
+
+            // This end charge becomes the start charge for the next interval
             return BatteryEndCharge_kWh;
         }
 
