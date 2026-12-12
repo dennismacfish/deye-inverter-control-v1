@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using TaranisInterfaces;
 using InverterAccessService.InverterHistory;
+using AmberElectricityAPI.Models;
 
 namespace InverterAccessService.BuySellStrategies
 {
@@ -59,14 +60,14 @@ namespace InverterAccessService.BuySellStrategies
 
                 double load = readingIntervals_LoadEstimate.Intervals[i].LoadAverage_W;
                 double energyLoss = readingIntervals_LoadEstimate.Intervals[i].PowerLossAverage_W;
-                double buyPrice = (double)(
-                    readingIntervalsPrice.Intervals[i].ForecastBuyPrice
-                    ?? readingIntervalsPrice.Intervals[i].ActualBuyPrice!
-                );
-                double sellPrice = (double)(
-                    readingIntervalsPrice.Intervals[i].ForecastSellPrice
-                    ?? readingIntervalsPrice.Intervals[i].ActualSellPrice!
-                );
+                double buyPrice = (double)GetPrice(
+                    readingIntervalsPrice.Intervals[i].ForecastBuyPrice,
+                    readingIntervalsPrice.Intervals[i].ActualBuyPrice,
+                    readingIntervalsPrice.Intervals[i].AdvancedBuyPrice);
+                double sellPrice = (double)GetPrice(
+                    readingIntervalsPrice.Intervals[i].ForecastSellPrice, 
+                    readingIntervalsPrice.Intervals[i].ActualSellPrice,
+                    readingIntervalsPrice.Intervals[i].AdvancedSellPrice);
                 Intervals[i] = new EnergyInterval(
                     this,
                     solarAvailable,
@@ -98,6 +99,19 @@ namespace InverterAccessService.BuySellStrategies
                     , sunriseIndex);
         }
 
+        private float GetPrice(float? forecast, float? actual, AdvancedPrice? advancedPrice )
+        {
+            if (actual is not null)
+                return actual.Value;
+            if (advancedPrice is not null)
+                if (SettingsInverter.AdvancedPriceType == AdvancedPriceType.Predicted)
+                    return advancedPrice.Predicted;
+                else if (SettingsInverter.AdvancedPriceType == AdvancedPriceType.High)
+                    return advancedPrice.High;
+                else 
+                    return advancedPrice.Low;
+            return forecast!.Value;
+        }
 
         public abstract (DateTime, EnergySaleInterval[]) CalculateIntervals(float initialBatteryCharge);
 

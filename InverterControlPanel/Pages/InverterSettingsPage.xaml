@@ -16,7 +16,7 @@
             <Grid
                 ColumnDefinitions="135, 90"
                 ColumnSpacing="10"
-                RowDefinitions="30, 30"
+                RowDefinitions="30, 30, 30"
                 RowSpacing="10">
 
                 <Label 
@@ -54,6 +54,21 @@
                      PlaceholderColor="Gray"
                      Text="{Binding SettingsInverter.MaxGridExport, Mode=TwoWay}"
                      TextColor="Black" />
+
+                <Label Grid.Column="0"
+                    Grid.Row="2"
+                    VerticalTextAlignment="Center"
+                    HorizontalTextAlignment="End"
+                    Text="Price Forecast:" />
+                <inputs:SfComboBox
+                    x:Name="comboBox"
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    DisplayMemberPath="Name"
+                    ItemsSource="{Binding AdvancedPriceType}"
+                    SelectedValue="{Binding SettingsInverter.AdvancedPriceType}"
+                    SelectedValuePath="Value"
+                    WidthRequest="200" />
 
             </Grid>
             <Grid

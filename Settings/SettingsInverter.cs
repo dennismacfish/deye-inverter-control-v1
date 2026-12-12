@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Runtime.CompilerServices;
 using System.ComponentModel;
+using TaranisInterfaces;
 
 namespace Settings
 {
@@ -34,6 +35,9 @@ namespace Settings
         [JsonInclude]
         public List<SellPriceWindow_Raw> sellPriceWindowList = new List<SellPriceWindow_Raw>();
 
+        [JsonInclude]
+        public AdvancedPriceType advancedPriceType;
+
         public SettingsInverter_Raw(){ }
 
         public SettingsInverter_Raw(SettingsInverter settings) 
@@ -55,6 +59,7 @@ namespace Settings
                 var rec = new SellPriceWindow_Raw(priceWindow);
                 sellPriceWindowList.Add(rec);
             }
+            advancedPriceType = settings.AdvancedPriceType;
         }
     }
 
@@ -206,6 +211,17 @@ namespace Settings
 
         public List<SellPriceWindow> SellPriceWindowList { get; set; }
 
+        private AdvancedPriceType advancedPriceType;
+
+        public AdvancedPriceType AdvancedPriceType
+        {
+            get { return advancedPriceType; }
+            set 
+            {
+                SetField(ref advancedPriceType, value);
+            }
+        }
+
         private bool hasChanged = false;
         public bool HasChanged
         {
@@ -242,6 +258,9 @@ namespace Settings
             SellPriceWindowList = new List<SellPriceWindow>();
             // Default min sell price is 1.0 cents
             SellPriceWindowList.Add(new SellPriceWindow(TimeSpan.FromHours(0), 1.0f, this));
+
+            AdvancedPriceType = AdvancedPriceType.Predicted;
+
         }
 
         public SettingsInverter(SettingsInverter_Raw raw) : base(nameof(SettingsInverter) + ".json")
@@ -263,6 +282,8 @@ namespace Settings
             {
                 SellPriceWindowList.Add(new SellPriceWindow(sellPriceWindowRaw, this));
             }
+
+            AdvancedPriceType = raw.advancedPriceType;
         }
 
         public void AddSellPriceWindow(SellPriceWindow newPriceWindow)

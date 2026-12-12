@@ -77,6 +77,8 @@ namespace InverterAccessService.InverterHistory
         public SpikeStatusEnum ForecastSellSpikeStatus { get; set; } = SpikeStatusEnum.unknown;
         public PriceDescriptorEnum ForecastBuyDescriptor { get; set; } = PriceDescriptorEnum.unknown;
         public PriceDescriptorEnum ForecastSellDescriptor { get; set; } = PriceDescriptorEnum.unknown;
+        public AdvancedPrice? AdvancedSellPrice { get; set; } = null;
+        public AdvancedPrice? AdvancedBuyPrice { get; set; } = null;
 
         [JsonIgnore]
         public bool HasAllActualPrices { get { return (ActualBuyPrice is not null && ActualSellPrice is not null); } }

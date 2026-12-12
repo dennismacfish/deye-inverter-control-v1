@@ -187,6 +187,7 @@
                                             : record.AdvanvedPrice.Predicted);
                                         dayPrice.ForecastBuySpikeStatus = record.SpikeStatus;
                                         dayPrice.ForecastBuyDescriptor = record.Descriptor;
+                                        dayPrice.AdvancedBuyPrice = record.AdvanvedPrice;
                                         break;
                                     case ChannelTypeEnum.feedIn:
                                         dayPrice.ForecastSellPriceRaw = PriceToShort(
@@ -194,6 +195,7 @@
                                             : record.AdvanvedPrice.Predicted);
                                         dayPrice.ForecastSellSpikeStatus = record.SpikeStatus;
                                         dayPrice.ForecastSellDescriptor = record.Descriptor;
+                                        dayPrice.AdvancedSellPrice = record.AdvanvedPrice;
                                         break;
                                 }
                             }

@@ -5,6 +5,13 @@ using System.Text.Json.Serialization;
 
 namespace TaranisInterfaces
 {
+    public enum AdvancedPriceType
+    {
+        Low,
+        Predicted,
+        High
+    }
+
     public enum IntervalType
     {
         TenSecond,

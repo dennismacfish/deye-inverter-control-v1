@@ -10,6 +10,9 @@ public partial class InverterSettingsPageModel : ObservableObject
 {
     private ISignalRService signalRService;
 
+    public ObservableComboBoxEnumValues<AdvancedPriceType> AdvancedPriceType { get; }
+        = new ObservableComboBoxEnumValues<AdvancedPriceType>();
+
     [ObservableProperty]
     public partial SettingsInverter SettingsInverter { get; set; } = new SettingsInverter();
 

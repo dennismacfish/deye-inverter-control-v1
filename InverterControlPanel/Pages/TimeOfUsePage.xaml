@@ -39,8 +39,8 @@
                     MinimumHeightRequest="30"
                     Text="{Binding TOUSettings.MaxSellPower, Mode=TwoWay}"
                     TextColor="Black" />
-                <Label Grid.Column="4" Text="System Work Mode:" />
 
+                <Label Grid.Column="4" Text="System Work Mode:" />
                 <inputs:SfComboBox
                     x:Name="comboBox"
                     Grid.Row="0"
