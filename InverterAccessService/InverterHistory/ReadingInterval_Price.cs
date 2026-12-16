@@ -10,7 +10,16 @@ namespace InverterAccessService.InverterHistory
     public record class ReadingInterval_Price : ReadingInterval_Base<ReadingInterval_Price>
     {
         [JsonIgnore]
-        public ReadingIntervals_Price Container { get { return (ReadingIntervals_Price)container; } set { container = value; } }
+        public ReadingIntervals_Price Container 
+        { 
+            get 
+            { 
+                if (container is null)
+                    throw new Exception("ReadingInterval_Price.Container accessed when container is still null");
+                return (ReadingIntervals_Price)container; 
+            } 
+            set { container = value; } 
+        }
 
         public ReadingInterval_Price(ReadingIntervals_Price container, int index) : base(container, index) 
         {
@@ -20,8 +29,6 @@ namespace InverterAccessService.InverterHistory
         public ReadingInterval_Price() : base(0)
         {
         }
-
-        public DateTime StartTime {  get { return Container.StartTime.DateTime.AddMinutes(index * 5); } }
 
         // Note - prices are stored in short values to conserve memory
         // Units are hundredths of a cent / KwH

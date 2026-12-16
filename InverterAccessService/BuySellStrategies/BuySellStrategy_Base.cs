@@ -161,29 +161,72 @@ namespace InverterAccessService.BuySellStrategies
         // Reducing the charge at the start interval is limited by the impact on following intervals
         // If the start interval is before sunrise, Scan forward from the specified interval until sunrise 
         // If the start interval is after sunrise, scan forward to the end interval
-        protected double? FindMaxChargeDropAllowed(EnergySaleInterval[] saleIntervals, int startIndex)
+        protected (double chargeDrop, bool reduceBatCharge) FindMaxChargeDropAllowed(EnergySaleInterval[] saleIntervals, IndexRange indexRange)
         {
-            int index = startIndex;
-            double? maxChargeDropAllowed = null;
+            int index = indexRange.EndIndex + 1;
+            int? lastIntervalAtFullCharge = FindLastIntervalAtFulCharge(saleIntervals, index);
+            double chargeDropRequested_kWh = FindChargeDropRequested(saleIntervals, indexRange);
+            double recoveredFromAvailable_kWh = 0.0;
+            
+   
+            double maxChargeDropAllowed = double.MaxValue;
             int endIndex;
-            if (startIndex < sunriseIndex)
+            if ((indexRange.EndIndex + 1) < sunriseIndex)
                 endIndex = sunriseIndex;
             else
                 endIndex = saleIntervals.Length - 1;
 
             while (index <= endIndex)
             {
-                double chargeDropAllowed = saleIntervals[index].BatteryEndCharge_kWh - Intervals[index].MinBatteryCharge_kWh;
+                bool intervalAtFullCharge = saleIntervals[index].BatteryEndCharge_kWh >= SettingsInverter.Capacity;
                 double availableFromSolar_kWh = IntervalEnergyFromPower(Intervals[index].SolarAvailable_W);
-                // Note that available solar can absorb a drop on folloing intervals
+                if (intervalAtFullCharge)
+                {
+                    recoveredFromAvailable_kWh += availableFromSolar_kWh;
+                }
+                if (lastIntervalAtFullCharge.HasValue && indexRange.EndIndex < lastIntervalAtFullCharge.Value)
+                    return (recoveredFromAvailable_kWh, true);
+
+                double chargeDropAllowed = saleIntervals[index].BatteryEndCharge_kWh - Intervals[index].MinBatteryCharge_kWh;
+                
+                // Note that available solar can absorb a drop on following intervals
                 chargeDropAllowed += availableFromSolar_kWh;
-                if (maxChargeDropAllowed is null || chargeDropAllowed < maxChargeDropAllowed)
+                if (chargeDropAllowed < maxChargeDropAllowed)
                 {
                     maxChargeDropAllowed = chargeDropAllowed;
                 }
                 index++;
             }
-            return maxChargeDropAllowed;
+            return (maxChargeDropAllowed, false);
+        }
+
+        protected double FindChargeDropRequested(EnergySaleInterval[] saleIntervals, IndexRange indexRange)
+        {
+            double chargePowerDropRequested = double.MaxValue;
+
+            for(int i = indexRange.StartIndex; i <= indexRange.EndIndex; i++)
+            {
+                double solarToCharge = saleIntervals[i].SolarToCharge_W;
+                //double solarAvailable = saleIntervals[i].SolarAvailable_W;
+                //double solarToGrid = saleIntervals[i].SolarToGrid_W;
+
+                if (solarToCharge < chargePowerDropRequested)
+                    chargePowerDropRequested = solarToCharge;
+            }
+            return IntervalEnergyFromPower(chargePowerDropRequested) * indexRange.PricePoints.Count;
+        }
+
+        protected int? FindLastIntervalAtFulCharge(EnergySaleInterval[] saleIntervals, int startIndex)
+        {
+            int? lastInterval = null;
+            for(int i = startIndex; i < saleIntervals.Length; i++)
+            {
+                if (i > sunriseIndex)
+                    break;
+                if (saleIntervals[i].BatteryEndCharge_kWh >= SettingsInverter.Capacity)
+                    lastInterval = i;
+            }
+            return lastInterval;
         }
 
         // Scan all EnergyIntervals and calculate the minimum allowable battry charge in each interval

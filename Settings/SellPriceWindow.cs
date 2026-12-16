@@ -3,13 +3,15 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Runtime.CompilerServices;
+using System.Collections.ObjectModel;
+
 using System.ComponentModel;
 
 namespace Settings
 {
     public interface ISellPriceWindowList
     {
-        public List<SellPriceWindow> SellPriceWindowList { get; }
+        public ObservableCollection<SellPriceWindow> SellPriceWindowList { get; }
     }
 
     public record class SellPriceWindow_Raw
@@ -36,12 +38,13 @@ namespace Settings
         public TimeSpan StartTime
         {
             get { return startTime; }
-            internal set
+            set
             {
                 SetField(ref startTime, value);
             }
         }
 
+        [JsonIgnore]
         public TimeSpan? EndTime
         {
             get
@@ -61,19 +64,25 @@ namespace Settings
         public float MinSellPrice
         {
             get { return minSellPrice; }
-            internal set
+            set
             {
                 SetField(ref minSellPrice, value);
             }
         }
 
+        [JsonIgnore]
         public ISellPriceWindowList? SellPriceWindowListContainer { get; set; } = null;
 
+        [JsonIgnore]
         public bool HasChanged { get; set; }
 
         public void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             HasChanged = true;
+        }
+
+        public SellPriceWindow()
+        {
         }
 
         public SellPriceWindow(SellPriceWindow_Raw raw, ISellPriceWindowList sellPriceWindowListContainer) 
@@ -94,8 +103,8 @@ namespace Settings
         protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-            if (propertyName != nameof(HasChanged))
-                HasChanged = true;
+            if (propertyName != nameof(HasChanged) && SellPriceWindowListContainer is not null)
+                ((SettingsInverter)SellPriceWindowListContainer!).HasChanged = true;
         }
 
         // Helper method to reduce boilerplate code in setters

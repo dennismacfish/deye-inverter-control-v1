@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Settings;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Text;
@@ -34,7 +35,35 @@ namespace InverterAccessService.BuySellStrategies
 
         public double InitialSolarAvailable_W { get { return BaseInterval.InitialSolarAvailable_W; } }
 
-        public double SolarAvailable_W { get { return BaseInterval.InitialSolarAvailable_W - (SolarToCharge_W + SolarToLoad_W + SolarToGrid_W); } }
+        public double SolarAvailableForSale_W 
+        { 
+            get { return BaseInterval.InitialSolarAvailable_W - (SolarToCharge_W + SolarToLoad_W ); } 
+        }
+
+        public double SolarAvailable_W
+        {
+            get 
+            {
+                if (BatteryStartCharge_kWh >= Container.SettingsInverter.AutoSellThreshold)
+                    return 0.0;
+                else
+                    return SolarAvailableForSale_W; 
+            }
+        }
+
+        // The amount of solar power (in watts) being exported to the grid
+        // This value does not exist in EnergyInterval.
+        // It only occurs when the battery is at full charge and there is surplus solar available
+        public double SolarToGrid_W 
+        { 
+            get
+            {
+                if (BatteryStartCharge_kWh >= Container.SettingsInverter.AutoSellThreshold)
+                    return SolarAvailableForSale_W;
+                else
+                    return 0.0;
+            }
+        } 
 
         // The amount of solar power (in watts) being used to charge the battery
         private double? _solarToCharge = null;
@@ -60,9 +89,7 @@ namespace InverterAccessService.BuySellStrategies
             }
         }
 
-        // The amount of solar power (in watts) being exported to the grid
-        // This value does not exist in EnergyInterval
-        public double SolarToGrid_W { get; set; } = 0.0;
+        
 
 
         //********************* Load -----------------------
@@ -160,6 +187,8 @@ namespace InverterAccessService.BuySellStrategies
             }
         }
 
+        public bool Sold { get; set; } = false;
+
         internal EnergySaleInterval(EnergyInterval baseInterval)
         {
             BaseInterval = baseInterval;
@@ -174,9 +203,9 @@ namespace InverterAccessService.BuySellStrategies
             double deltaIntervalCharge = BatteryEndCharge_kWh - BatteryStartCharge_kWh;
 
             // Energy available from surplus solar in this interval (in kWh)
-            double energyChangeFromSolar_kWh = Container.IntervalEnergyFromPower(SolarAvailable_W);
+            double energyChangeFromSolar_kWh = Container.IntervalEnergyFromPower(SolarAvailableForSale_W);
 
-            SolarToCharge_W += SolarAvailable_W;
+            SolarToCharge_W += SolarAvailableForSale_W;
 
             double newEndCharge  = newStartCharge + deltaIntervalCharge + energyChangeFromSolar_kWh;
             // detect too much solar applied

@@ -5,6 +5,8 @@ using System.Text.Json.Serialization;
 using System.Runtime.CompilerServices;
 using System.ComponentModel;
 using TaranisInterfaces;
+using System.Collections.ObjectModel;
+using System.Reflection.Metadata.Ecma335;
 
 namespace Settings
 {
@@ -33,6 +35,8 @@ namespace Settings
         [JsonInclude]
         public float maxSolarOutput;
         [JsonInclude]
+        public ushort sellingStepPower = 2000;
+        [JsonInclude]
         public List<SellPriceWindow_Raw> sellPriceWindowList = new List<SellPriceWindow_Raw>();
 
         [JsonInclude]
@@ -53,6 +57,7 @@ namespace Settings
             maxBatteryChargePower = settings.MaxBatteryChargePower;
             maxBatteryDischargePower = settings.MaxBatteryDischargePower;
             maxSolarOutput = settings.MaxSolarOutput;
+            sellingStepPower = settings.SellingStepPower;
 
             foreach(var priceWindow in settings.SellPriceWindowList)
             {
@@ -78,6 +83,8 @@ namespace Settings
                 SetField(ref capacity, value);
             }
         }
+
+        public float AutoSellThreshold { get { return Capacity * 0.99f; } }
 
         // The maximum charge rate in watts
         private float maxChargeRate;
@@ -209,7 +216,26 @@ namespace Settings
             }
         }
 
-        public List<SellPriceWindow> SellPriceWindowList { get; set; }
+        private ushort sellingStepPower;
+        public ushort SellingStepPower
+        {
+            get { return sellingStepPower; }
+            set { SetField(ref sellingStepPower, value); }
+        }
+
+        private ObservableCollection<SellPriceWindow> sellPriceWindowList;
+        public ObservableCollection<SellPriceWindow> SellPriceWindowList 
+        { 
+            get { return sellPriceWindowList; }
+            set
+            {
+                sellPriceWindowList = value;
+                foreach(var entry in sellPriceWindowList)
+                {
+                    entry.SellPriceWindowListContainer = this;
+                }
+            }
+        }
 
         private AdvancedPriceType advancedPriceType;
 
@@ -223,6 +249,7 @@ namespace Settings
         }
 
         private bool hasChanged = false;
+        [JsonIgnore]
         public bool HasChanged
         {
             get { return hasChanged; }
@@ -255,9 +282,10 @@ namespace Settings
 
             MaxBatteryChargePower = 9000f;
             MaxBatteryDischargePower = 11000f;
-            SellPriceWindowList = new List<SellPriceWindow>();
+            SellingStepPower = 2000;
+            sellPriceWindowList = new ObservableCollection<SellPriceWindow>();
             // Default min sell price is 1.0 cents
-            SellPriceWindowList.Add(new SellPriceWindow(TimeSpan.FromHours(0), 1.0f, this));
+            sellPriceWindowList.Add(new SellPriceWindow(TimeSpan.FromHours(0), 1.0f, this));
 
             AdvancedPriceType = AdvancedPriceType.Predicted;
 
@@ -276,11 +304,12 @@ namespace Settings
             MaxSolarOutput = raw.maxSolarOutput;
             MaxBatteryChargePower = raw.maxBatteryChargePower;
             MaxBatteryDischargePower = raw.maxBatteryDischargePower;
-            SellPriceWindowList = new List<SellPriceWindow>();
+            SellingStepPower = raw.sellingStepPower;
+            sellPriceWindowList = new ObservableCollection<SellPriceWindow>();
 
             foreach(var sellPriceWindowRaw in raw.sellPriceWindowList)
             {
-                SellPriceWindowList.Add(new SellPriceWindow(sellPriceWindowRaw, this));
+                sellPriceWindowList.Add(new SellPriceWindow(sellPriceWindowRaw, this));
             }
 
             AdvancedPriceType = raw.advancedPriceType;
@@ -289,7 +318,7 @@ namespace Settings
         public void AddSellPriceWindow(SellPriceWindow newPriceWindow)
         {
             SellPriceWindowList.Add(newPriceWindow);
-            SellPriceWindowList.Sort((x, y) => x.StartTime.CompareTo(y.StartTime));
+            //SellPriceWindowList.Sort((x, y) => x.StartTime.CompareTo(y.StartTime));
             OnPropertyChangedByMethod(nameof(SellPriceWindowList));
         }
 

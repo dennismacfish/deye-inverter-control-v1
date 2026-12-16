@@ -120,7 +120,7 @@ namespace InverterAccessService.Services
 
                         // Note - Sell only at this point - Buy is a TBI feature
                         if (_settingsInverterControl.UseAutoEnergySell)
-                            success = await ManageInverterEnergySellNewAsync(stoppingToken);
+                            success = await ManageInverterEnergySellAsync(stoppingToken);
 
                         //await CheckSolarSellManualChangeAsync();              
                     }
@@ -146,71 +146,7 @@ namespace InverterAccessService.Services
 
         private int prevSalesPeriod = -1;
 
-        private async Task ManageInverterEnergySellAsync(CancellationToken stoppingToken)
-        {
-            int dayMinute = (((int)DateTime.Now.TimeOfDay.TotalMinutes) / 5) * 5;
-            TimeSpan todNow = TimeSpan.FromMinutes(dayMinute); 
-            int timePeriodIndex = todNow.Hours / 4;
-            int salesPeriod = (int)dayMinute / 5;
-            //if (salesPeriod == prevSalesPeriod)
-            //    return;
-            prevSalesPeriod = salesPeriod;
-            if (_strategyService.CurrentSaleIntervals.Length == 0)
-                return;
-
-            SettingsTimeOfUse_Modbus touSettings = _currentTouSettings!.CreateCopy();
-
-            touSettings.TOUActive = true;
-
-            {
-                TimeSpan[] defaultPeriods = SettingsTimeOfUse.DetaultTimePeriods;
-
-                for (int i = 0; i < SettingsTimeOfUse.DeyeTOU_Size; i++)
-                    touSettings.TimePeriods[i].StartTime = defaultPeriods[i]; ;
-            }
-
-            foreach (var period in touSettings.TimePeriods)
-                period.Sell = false;
-
-            // I do not understand why it rarely sells from interval 0
-            // as a work around I sell interval 1` early if interval 0 is not selling
-            // energy levels will self correct once the change in SOC is detected
-            EnergySaleInterval currentInterval = _strategyService.CurrentSaleIntervals[0];
-            //if ((currentInterval.TotalSellPower) < 500.0)
-            //    currentInterval = _strategyService.CurrentSaleIntervals[1];
-
-            if ((currentInterval.BatteryToGrid_W) >= 500.0)
-            {
-                if (logger.IsEnabled(LogLevel.Trace))
-                    logger.LogTrace("InverterControlService.ManageInverterEnergySell - Selling: {power}", currentInterval.BatteryToGrid_W);
-
-                // Handle the case where battery is discharging to grid
-                touSettings.TimePeriods[timePeriodIndex].Sell = true;
-                // Only use 500 watt steps to avoid excessive Modbus writes
-                //int power = (int)(currentInterval.BatteryToGrid_W + currentInterval.BatteryToLoad_W + currentInterval.PowerLoss_W);
-                // Note use actual power to ensure the battery emits enough to meet actual load rather than predicted load
-                double loadPower_kW =_queryInverterService.PowerReading.LoadUPSPower ?? 0.0;
-                int power = (int)(currentInterval.BatteryToGrid_W + loadPower_kW * 1000.0 + currentInterval.PowerLoss_W);
-                touSettings.TimePeriods[timePeriodIndex].Power = (ushort)((power / 500) * 500);
-                    
-                if (timePeriodIndex < 5)
-                    touSettings.TimePeriods[timePeriodIndex + 1].StartTime = todNow.Add(new TimeSpan(0, 5, 0));
-                else
-                {
-                    touSettings.TimePeriods[0].StartTime = todNow.Add(new TimeSpan(0, 5, 0));
-                }
-                touSettings.TimePeriods[timePeriodIndex].StartTime = todNow;
-
-                logger.LogInformation("InverterControlService.ManageInverterEnergySellAsync Selling for 5 min at Time {time} Power {power}W"
-                    ,touSettings.TimePeriods[timePeriodIndex].StartTime
-                    , touSettings.TimePeriods[timePeriodIndex].Power);
-            }
-            
-            await _queryInverterService.SetCurrentInverterTOUAsync(touSettings);
-            _currentTouSettings = touSettings;
-        }
-
-        private async Task<bool> ManageInverterEnergySellNewAsync(CancellationToken stoppingToken)
+        private async Task<bool> ManageInverterEnergySellAsync(CancellationToken stoppingToken)
         {
             if (_strategyService.CurrentSaleIntervals.Length == 0)
                 return false;
@@ -223,7 +159,7 @@ namespace InverterAccessService.Services
 
             EnergySaleInterval currentInterval = _strategyService.CurrentSaleIntervals[0];
 
-            ushort batSellPower = NormalizeSellingPower(currentInterval.BatteryToGrid_W, 2000);
+            ushort batSellPower = NormalizeSellingPower(currentInterval.BatteryToGrid_W, _settingsService.SettingsInverter.SellingStepPower);
             //bool useTOU = sellPower > 0;
 
 
@@ -231,7 +167,9 @@ namespace InverterAccessService.Services
 
 
             touSettings.TOUActive = true;
-            ushort sellPower = NormalizeSellingPower(currentInterval.BatteryToGrid_W + currentInterval.SolarToGrid_W + currentInterval.SolarAvailable_W, 2000);
+            ushort sellPower = NormalizeSellingPower(
+                currentInterval.BatteryToGrid_W + currentInterval.SolarToGrid_W + currentInterval.SolarAvailableForSale_W
+                , _settingsService.SettingsInverter.SellingStepPower);
             touSettings.SolarSellEnabled = true;
             if (batSellPower > 0)
                 touSettings.maxSellPower = sellPower;
@@ -240,12 +178,6 @@ namespace InverterAccessService.Services
 
             touSettings.SystemWorkMode = TaranisInterfaces.DeyeSystemWorkMode.ZeroExportToLoad;
             touSettings.SolarSellEnabled = true;
-
-            //else
-            //{
-            //    touSettings.maxSellPower = (ushort)_settingsService.SettingsInverter.MaxBatteryDischargePower;
-            //    touSettings.SystemWorkMode = TaranisInterfaces.DeyeSystemWorkMode.SellingFirst;
-            //}
 
             // Reset TOU table to default times and no selling from TOU
             {
@@ -276,7 +208,7 @@ namespace InverterAccessService.Services
             return true;
         }
 
-        private ushort NormalizeSellingPower(double power, ushort step)
+        public static ushort NormalizeSellingPower(double power, ushort step)
         {
             int temp = (int)(power + (step / 2));
             temp /= step;
