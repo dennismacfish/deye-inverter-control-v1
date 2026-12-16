@@ -133,8 +133,7 @@ namespace InverterAccessService.Services
                         logger.LogInformation("Date Change Detected - From :{dateFrom} To {dateTo}", loadedDateEstimates.Value.Date, calcTime.Date);
                     }
                     logger.LogInformation("Loading Full Day Estimates: {date}", calcTime.Date);
-                    
-                    loadedDateEstimates = calcTime;
+                   
                     (SolarForecast, LoadEstimate) =
                         await ForecastSolarAndLoad.CalcForecastSolarAndLoadAsync(
                             _settingsService.InverterType,
@@ -144,6 +143,8 @@ namespace InverterAccessService.Services
                             _settingsService.SettingsAnalysis.AmberApiKey,
                             logger
                         );
+
+                    loadedDateEstimates = calcTime;
                 }
 
                 ReadingIntervals_SolarForecast solarForecast;
