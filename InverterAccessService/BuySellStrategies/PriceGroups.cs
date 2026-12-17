@@ -50,13 +50,9 @@ namespace InverterAccessService.BuySellStrategies
         /// The dictionary can then be used to locate this IndexRange using any of the contained price point index values.
         /// </summary>
         /// <param name="pricePoints">The price points contained in this range.</param>
-        /// <param name="dictionary">The dictionary used to associate each point index with this range.</param>
-        public IndexRange(List<PricePoint> pricePoints, Dictionary<int, IndexRange>? dictionary = null)
+        public IndexRange(List<PricePoint> pricePoints)
         {
             PricePoints = pricePoints;
-            if (dictionary is not null)
-                foreach (PricePoint point in PricePoints)
-                    dictionary.Add(point.Index, this);
         } 
     }
 
@@ -92,12 +88,11 @@ namespace InverterAccessService.BuySellStrategies
         /// Builds normalized price ranges and sequential index ranges from candidate price points.
         /// </summary>
         /// <param name="candidatePoints">The price points to group and range.</param>
-        /// <param name="dictionary">The dictionary that maps point indexes to their index ranges.</param>
         /// <returns>A list of price index ranges containing the supplied candidate points.</returns>
         internal static List<PriceIndexRange> BuildPriceIndexRanges(
-            List<PricePoint> candidatePoints, Dictionary<int, IndexRange>? dictionary = null)
+            List<PricePoint> candidatePoints)
         {
-            List<PriceIndexRange> priceIndexRanges = new List<PriceIndexRange>();
+            List<PriceIndexRange> priceIndexRanges = [];
 
             // Create sub-lists of points with the same price within a tolerance
             List<List<PricePoint>> pricePointGroups = FindPricePointGroups(candidatePoints, 1.5);
@@ -108,7 +103,7 @@ namespace InverterAccessService.BuySellStrategies
                 // sort the points with similar prices by index
                 // this allows detection of price point ranges
                 list.Sort((x, y) => x.Index.CompareTo(y.Index));
-                List<IndexRange> sequential = new List<IndexRange>();
+                List<IndexRange> sequential = [];
 
                 float normalizedPrice = 0.0f;
 
@@ -130,14 +125,14 @@ namespace InverterAccessService.BuySellStrategies
                         // detect non-contiguous point, create a new range and start a new list
                         if (point.Index != pointsInRange.Last().Index + 1)
                         {
-                            sequential.Add(new IndexRange(pointsInRange, dictionary));
-                            pointsInRange = new List<PricePoint>();
+                            sequential.Add(new IndexRange(pointsInRange));
+                            pointsInRange = [];
                         }
                     }
                     pointsInRange.Add(point);
                 }
                 if (pointsInRange.Count > 0)
-                    sequential.Add(new IndexRange(pointsInRange, dictionary));
+                    sequential.Add(new IndexRange(pointsInRange));
                 priceIndexRanges.Add(new PriceIndexRange(normalizedPrice, sequential));
             }
             return priceIndexRanges;

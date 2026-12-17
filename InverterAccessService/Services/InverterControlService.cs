@@ -130,7 +130,7 @@ namespace InverterAccessService.Services
                     prevAutoBuySell = (_currentTouSettings is not null) ? _currentTouSettings.UseAutoBuyAndSell : null;
                 }
                 int dayMinute = (((int)DateTime.Now.TimeOfDay.TotalMinutes) / 5) * 5;
-                int nextRunMinute = dayMinute + 5 + 1;
+                double nextRunMinute = dayMinute + 5.5;
                 double delay = (nextRunMinute - DateTime.Now.TimeOfDay.TotalMinutes) * 60000;
                 if (success)
                 {

@@ -157,7 +157,7 @@ namespace InverterAccessService.BuySellStrategies
             return powerWatts;
         }
 
-        // Find the charge allowed on intervals beyond this interval
+        // Find the charge drop allowed on intervals beyond this interval
         // Reducing the charge at the start interval is limited by the impact on following intervals
         // If the start interval is before sunrise, Scan forward from the specified interval until sunrise 
         // If the start interval is after sunrise, scan forward to the end interval
@@ -165,7 +165,7 @@ namespace InverterAccessService.BuySellStrategies
         {
             int index = indexRange.EndIndex + 1;
             int? lastIntervalAtFullCharge = FindLastIntervalAtFulCharge(saleIntervals, index);
-            double chargeDropRequested_kWh = FindChargeDropRequested(saleIntervals, indexRange);
+            //double chargeDropRequested_kWh = FindChargeDropRequested(saleIntervals, indexRange);
             double recoveredFromAvailable_kWh = 0.0;
             
    
@@ -190,7 +190,7 @@ namespace InverterAccessService.BuySellStrategies
                 double chargeDropAllowed = saleIntervals[index].BatteryEndCharge_kWh - Intervals[index].MinBatteryCharge_kWh;
                 
                 // Note that available solar can absorb a drop on following intervals
-                chargeDropAllowed += availableFromSolar_kWh;
+                //chargeDropAllowed += availableFromSolar_kWh;
                 if (chargeDropAllowed < maxChargeDropAllowed)
                 {
                     maxChargeDropAllowed = chargeDropAllowed;
@@ -306,6 +306,24 @@ namespace InverterAccessService.BuySellStrategies
             return Coordinates.SunriseSunsetDateTimes(coordinates, DateTime.Now);
         }
 
+        // Enforce specified max export rate and not sell to below hard minimum bat charge
+        // Applies allowed drop to grid export and returns the allowed extra sell power
+        protected double ApplyBatterySell(EnergySaleInterval interval, double batSellRequested_kWh)
+        {
+            // Absolute max allowed
+            double batSellAvailable_kWh = interval.BatteryEndCharge_kWh - interval.MinBatteryCharge_kWh;
+            if (batSellAvailable_kWh <= 0.0)
+                return 0.0;
 
+            if (batSellRequested_kWh < batSellAvailable_kWh)
+                batSellAvailable_kWh = batSellRequested_kWh;
+
+            double exportPower_W = interval.BatteryToGrid_W + IntervalPowerFromEnergy(batSellAvailable_kWh);
+            if (exportPower_W > SettingsInverter.MaxChargeRate)
+                exportPower_W = SettingsInverter.MaxChargeRate;
+
+            interval.BatteryToGrid_W = exportPower_W;
+            return exportPower_W;
+        }
     }
 }

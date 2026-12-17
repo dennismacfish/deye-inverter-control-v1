@@ -202,7 +202,7 @@ namespace InverterAccessService.Services
             }
         }
 
-
+        /*
         public async Task WriteModbusRegistersAsync(
             InverterAttributeType attributeType,
             int addressOffset,
@@ -242,12 +242,14 @@ namespace InverterAccessService.Services
                     _tcpLock.Release();
             }
         }
+        */
 
         private void WriteRegisters(ushort startAddress, ushort[] values)
         {
             var registers = ReadHoldingRegisters(master!, 1, startAddress, (ushort)values.Length, _stoppingToken);
             if (_stoppingToken.IsCancellationRequested)
                 return; 
+            // DMF Disable writes for experimentation here
             WriteOnlyChangedRegisters(startAddress, registers, values);
         }
 

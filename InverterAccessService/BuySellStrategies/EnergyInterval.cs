@@ -130,6 +130,7 @@ namespace InverterAccessService.BuySellStrategies
             {
                 SolarToLoad_W = TotalLoad_W;
                 
+                // Note SolarAvailable_W is auto calculated from other Solar values
                 // SolarAvailable_W is auto calculated
                 if (SolarAvailable_W > 0.0)
                 {
@@ -163,10 +164,10 @@ namespace InverterAccessService.BuySellStrategies
                 // battery energy being discharged for load
                 double dischargeEnergy_kWh = Container.IntervalEnergyFromPower(BatteryToLoad_W);
 
-                // if deficitEnergy_kWh is positive, the battery discharge is more than is allowed by set limits
-                double deficitEnergy_kWh = Container.SettingsInverter.GridStartCapacity - (BatteryStartCharge_kWh - dischargeEnergy_kWh);
-                if (deficitEnergy_kWh > 0.0)
+                if ((BatteryStartCharge_kWh - dischargeEnergy_kWh) < Container.SettingsInverter.GridStartCapacity)
                 {
+                    // if deficitEnergy_kWh is positive, the battery discharge is more than is allowed by set limits
+                    double deficitEnergy_kWh = Container.SettingsInverter.GridStartCapacity - (BatteryStartCharge_kWh - dischargeEnergy_kWh);
                     double deficitPower_W = Container.IntervalPowerFromEnergy(deficitEnergy_kWh);
                     // reduce the battery to load by the deficit amount and replace it with grid to load
                     BatteryToLoad_W -= deficitPower_W;

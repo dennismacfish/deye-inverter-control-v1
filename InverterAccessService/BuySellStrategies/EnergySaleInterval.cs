@@ -219,7 +219,6 @@ namespace InverterAccessService.BuySellStrategies
                 SolarToCharge_W -= excessSolar;
                 newEndCharge = settingsInverter.Capacity;
             }
-
             BatteryStartCharge_kWh = newStartCharge;
 
             return BatteryEndCharge_kWh;

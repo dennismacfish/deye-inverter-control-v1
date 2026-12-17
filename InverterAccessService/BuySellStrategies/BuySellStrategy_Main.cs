@@ -141,28 +141,28 @@ namespace InverterAccessService.BuySellStrategies
             foreach (IndexRange indexRange in range.IndexRanges)
             {
                 // Find the charge allowed on intervals beyond this interval
-                double maxChargeDropAllowed;
+                double maxExportAllowed;
                 bool reduceBatCharge;
-                (maxChargeDropAllowed, reduceBatCharge) = FindMaxChargeDropAllowed(saleIntervals, indexRange);
-                if (maxChargeDropAllowed < 0.0)
-                    maxChargeDropAllowed = 0.0;
+                (maxExportAllowed, reduceBatCharge) = FindMaxChargeDropAllowed(saleIntervals, indexRange);
+                if (maxExportAllowed < 0.0)
+                    maxExportAllowed = 0.0;
                 // distribute the allowed drop across all intervals in the current index range
-                double adjustedMaxChargeDropAllowed =  maxChargeDropAllowed / indexRange.PricePoints.Count;
+                double adjustedMaxExportAllowed =  maxExportAllowed / indexRange.PricePoints.Count;
                 int count = indexRange.PricePoints.Count;
-                while (adjustedMaxChargeDropAllowed < minIntervalChargeDrop)
+                while (adjustedMaxExportAllowed < minIntervalChargeDrop)
                 {
                     if (--count == 0)
                     {
-                        adjustedMaxChargeDropAllowed = 0.0;
+                        adjustedMaxExportAllowed = 0.0;
                         break;
                     }
-                    adjustedMaxChargeDropAllowed = maxChargeDropAllowed / count;
+                    adjustedMaxExportAllowed = maxExportAllowed / count;
                 }
 
                 for(int i = 0; i < count; i++)
                 {
                     // Sell each interval in the range limited to the allowed battery charge drop
-                    SellOnePriceInterval(saleIntervals, (double)maxChargeDropAllowed, indexRange.PricePoints[i], reduceBatCharge);
+                    SellOnePriceInterval(saleIntervals, adjustedMaxExportAllowed, indexRange.PricePoints[i], reduceBatCharge);
                 }
             }
         }
@@ -174,6 +174,7 @@ namespace InverterAccessService.BuySellStrategies
 
             EnergySaleInterval interval = saleIntervals[pricePoint.Index];
 
+            /*
             if (reduceBatCharge)
             {
                 double solarCharge_kWh = IntervalEnergyFromPower(interval.SolarToCharge_W);
@@ -182,9 +183,9 @@ namespace InverterAccessService.BuySellStrategies
                     solarChargeDrop_kWh = maxChargeDropAllowed_kWh;
                 else
                     solarChargeDrop_kWh = solarCharge_kWh;
-                interval.BatteryToGrid_W += IntervalPowerFromEnergy(solarChargeDrop_kWh);
+                interval.SolarToCharge_W = ApplyChargeDropAllowed(interval, solarChargeDrop_kWh);  
             }
-
+            */
             interval.Sold = true;
             double batteryCharge_kWh = interval.BatteryEndCharge_kWh;
             double minBatteryCharge_kWh = interval.MinBatteryCharge_kWh;
@@ -196,7 +197,7 @@ namespace InverterAccessService.BuySellStrategies
                 batteryAvailable_kWh = 0.0;
             double batteryAvailable_W = IntervalPowerFromEnergy(batteryAvailable_kWh);
 
-            // Add in the available solar for save
+            // Add in the available solar for sale
             double availableForSale_kWh = solarAvailableForSale_kWh + batteryAvailable_kWh;
 
             double energyRequired_kWh;
@@ -234,31 +235,20 @@ namespace InverterAccessService.BuySellStrategies
 
             var batterySellPower = IntervalPowerFromEnergy(batterySell_kWh);
             var solarSellPower = IntervalPowerFromEnergy(solarSell_kWh);
+
+            interval.SolarToCharge_W += solarSellPower;
+            batterySellPower += solarSellPower;
             // Deye inverters do not export from battery at less than 500 watts
             // TOU settings power restriction
-            if (batterySellPower < 1000.0)
+            if (batterySellPower < SettingsInverter.SellingStepPower / 2)
             {
+                interval.BatteryToGrid_W = 0.0;
                 return;
             }
 
-            //interval.SolarToGrid_W += IntervalPowerFromEnergy(solarSell_kWh);
-            interval.BatteryToGrid_W += batterySellPower;
-
-            double energyChange_kWh = batterySell_kWh;
-
-            // Ensure battery charge drop is within limits set by future intervals
-            if (energyChange_kWh > maxChargeDropAllowed_kWh)
-            {
-                var batteryDelta_kWh = energyChange_kWh - (double)maxChargeDropAllowed_kWh;
-                interval.BatteryToGrid_W -= IntervalPowerFromEnergy(batteryDelta_kWh);
-                batterySell_kWh -= batteryDelta_kWh;
-                if (batterySell_kWh < 0.0)
-                {
-                    batterySell_kWh = 0.0;
-                }
-                energyChange_kWh = batterySell_kWh;
-            }
-
+            batterySell_kWh += solarSell_kWh;
+            ApplyBatterySell(interval, (batterySell_kWh > maxChargeDropAllowed_kWh) ? maxChargeDropAllowed_kWh : batterySell_kWh);
+            
             AdjustStartEndCharge(
                 saleIntervals,
                 pricePoint.Index + 1,
