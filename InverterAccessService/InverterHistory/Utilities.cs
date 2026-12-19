@@ -37,50 +37,6 @@ namespace InverterAccessService.InverterHistory
             }
         }
 
-        public int GetInterval(TimeSpan startTime)
-        {
-            if (startTime > TimeSpan.FromDays(1))
-                throw new Exception("GetInterval - startTime is > 24 hours");
-            TimeSpan offset = startTime - this.DateTime.TimeOfDay;
-            switch (IntervalType)
-            {
-                case IntervalType.TenSecond:
-                    return (int)offset.TotalSeconds / 10;
-                case IntervalType.Minute:
-                    return (int)offset.TotalMinutes;
-                case IntervalType.FiveMinute:
-                    return ((int)offset.TotalMinutes) / 5;
-                case IntervalType.Hour:
-                    return (int)offset.TotalHours;
-                case IntervalType.Day:
-                    return (int)offset.TotalDays;
-                default:
-                    throw new Exception("GetInterval - unknown IntervalType: " + IntervalType.ToString());
-            }
-        }
-
-        public int GetIntervalOffset(IntervalDateTime otherDateTime)
-        {
-            if (otherDateTime.IntervalType != this.IntervalType)
-                throw new Exception("GetIntervalOffset - IntervalTypes do not match");
-            TimeSpan offset = otherDateTime.DateTime - this.DateTime;
-            switch (IntervalType)
-            {
-                case IntervalType.TenSecond:
-                    return (int)offset.TotalSeconds / 10;
-                case IntervalType.Minute:
-                    return (int)offset.TotalMinutes;
-                case IntervalType.FiveMinute:
-                    return ((int)offset.TotalMinutes) / 5;
-                case IntervalType.Hour:
-                    return (int)offset.TotalHours;
-                case IntervalType.Day:
-                    return (int)offset.TotalDays;
-                default:
-                    throw new Exception("GetIntervalOffset - unknown IntervalType: " + IntervalType.ToString());
-            }
-        }
-
         public DateTime GetIntervalStartTime(int interval)
         {
             switch (IntervalType)
