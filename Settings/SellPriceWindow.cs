@@ -40,7 +40,7 @@ namespace Settings
             get { return startTime; }
             set
             {
-                SetField(ref startTime, value);
+                SetField(ref startTime, new TimeSpan(value.Hours, value.Minutes, 0));
             }
         }
 

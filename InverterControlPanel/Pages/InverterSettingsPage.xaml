@@ -89,9 +89,12 @@
                             <DataTemplate x:DataType="models:SellPriceWindow">
 
                                 <picker:SfTimePicker SelectedTime="{Binding StartTime, Mode=TwoWay}"
+                                    IsSelectionImmediate="False"
                                      Format="HH_mm"
                                      MinuteInterval="5"
+                                     WidthRequest="240"
                                      Mode="Default">
+                                     
 
                                     <!-- Hides the main top header -->
                                     <picker:SfTimePicker.HeaderView>
@@ -102,6 +105,8 @@
                                     <picker:SfTimePicker.ColumnHeaderView>
                                         <picker:TimePickerColumnHeaderView Height="0" />
                                     </picker:SfTimePicker.ColumnHeaderView>
+
+                                    
 
                                 </picker:SfTimePicker> 
 
@@ -114,6 +119,7 @@
                                                     
                                           Format="N2"/>
                 </datagrid:SfDataGrid.Columns>
+                
             </datagrid:SfDataGrid>
             <Grid
                 ColumnDefinitions="135, 135, 135"

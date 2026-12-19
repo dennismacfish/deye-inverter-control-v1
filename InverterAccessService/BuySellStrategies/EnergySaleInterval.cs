@@ -214,7 +214,7 @@ namespace InverterAccessService.BuySellStrategies
             // Battery charge change in this interval
             double deltaIntervalCharge = BatteryEndCharge_kWh - BatteryStartCharge_kWh;
 
-            
+            BatteryStartCharge_kWh = newStartCharge;
 
             // Note SolarToCharge_W setter checks to over charge condition
             // That check not required here
@@ -239,7 +239,7 @@ namespace InverterAccessService.BuySellStrategies
                 newEndCharge = settingsInverter.Capacity;
             }
             */
-            BatteryStartCharge_kWh = newStartCharge;
+            
 
             return BatteryEndCharge_kWh;
         }
