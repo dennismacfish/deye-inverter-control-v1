@@ -18,7 +18,6 @@ namespace InverterAccessService.Services
         private SettingsAnalysis _settingsAnalysis;
         private SettingsBattery _settingsBattery;
         private SettingsInverter _settingsInverter;
-        private SettingsInverterControl _settingsInverterControl;
         private SettingsTimeOfUse _settingsTimeOfUse;
 
         public ServerSettings ServerSettingsCopy
@@ -115,26 +114,6 @@ namespace InverterAccessService.Services
             }
         }
 
-        public SettingsInverterControl SettingsInverterControlCopy
-        {
-            get
-            {
-                return _settingsInverterControl with { };
-            }
-        }
-
-        public SettingsInverterControl SettingsInverterControl
-        {
-            get
-            {
-                return _settingsInverterControl;
-            }
-            set
-            {
-                _settingsInverterControl = value;
-            }
-        }
-
         public SettingsTimeOfUse SettingsTimeOfUseCopy
         {
             get
@@ -169,7 +148,6 @@ namespace InverterAccessService.Services
             _settingsAnalysis = SettingsAnalysis.LoadSettings<SettingsAnalysis>();
             _settingsBattery = SettingsBattery.LoadSettings<SettingsBattery>();
             _settingsInverter = SettingsInverter.LoadSettings<SettingsInverter>();
-            _settingsInverterControl = SettingsInverterControl.LoadSettings<SettingsInverterControl>();
             _settingsTimeOfUse = SettingsTimeOfUse.LoadSettings<SettingsTimeOfUse>();
         }
 

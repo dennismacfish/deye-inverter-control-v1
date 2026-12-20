@@ -36,6 +36,18 @@ namespace Settings
         public float maxSolarOutput;
         [JsonInclude]
         public ushort sellingStepPower = 2000;
+
+        // Use the strategy module to auto sell energy to the grid
+        public bool useAutoEnergySell { get; internal set; } = true;
+        // Use the strategy module to auto buy energy from the grid
+        public bool useAutoEnergyBuy { get; internal set; } = false;
+
+        // The number of contiguous 5 minute intervals that are compared between forecast and current day actual
+        // to calculate a moderation factor to be applied to the forecast
+        public int solarModerationIntervals { get; internal set; } = 12;
+        // Forecast values below this threshold are not used for moderation
+        public int solarModerationThresholdPower { get; internal set; } = 100;
+
         [JsonInclude]
         public List<SellPriceWindow_Raw> sellPriceWindowList = new List<SellPriceWindow_Raw>();
 
@@ -59,7 +71,12 @@ namespace Settings
             maxSolarOutput = settings.MaxSolarOutput;
             sellingStepPower = settings.SellingStepPower;
 
-            foreach(var priceWindow in settings.SellPriceWindowList)
+            useAutoEnergyBuy = settings.UseAutoEnergyBuy;
+            useAutoEnergySell = settings.UseAutoEnergySell;
+            solarModerationIntervals = settings.SolarModerationIntervals;
+            solarModerationThresholdPower = settings.SolarModerationThresholdPower;
+
+            foreach (var priceWindow in settings.SellPriceWindowList)
             {
                 var rec = new SellPriceWindow_Raw(priceWindow);
                 sellPriceWindowList.Add(rec);
@@ -223,6 +240,38 @@ namespace Settings
             set { SetField(ref sellingStepPower, value); }
         }
 
+        private bool useAutoEnergySell = true;
+        public bool UseAutoEnergySell
+        {
+            get { return useAutoEnergySell; }
+            set { SetField(ref useAutoEnergySell, value); }
+        }
+
+        // Use the strategy module to auto buy energy from the grid
+        private bool useAutoEnergyBuy = false;
+        public bool UseAutoEnergyBuy
+        {
+            get { return useAutoEnergyBuy; }
+            set { SetField(ref useAutoEnergyBuy, value); }
+        }
+
+        // The number of contiguous intervals that are compared between forecast and current day actual
+        // to calculate a moderation factor to be applied to the forecast
+        private int solarModerationIntervals = 12;
+        public int SolarModerationIntervals
+        {
+            get { return solarModerationIntervals; }
+            set { SetField(ref solarModerationIntervals, value); }
+        }
+        // Forecast values below this threshold are not used for moderation
+        private int solarModerationThresholdPower = 100;
+        public int SolarModerationThresholdPower
+        {
+            get { return solarModerationThresholdPower; }
+            set { SetField(ref solarModerationThresholdPower, value); }
+        }
+
+
         private ObservableCollection<SellPriceWindow> sellPriceWindowList;
         public ObservableCollection<SellPriceWindow> SellPriceWindowList 
         { 
@@ -283,11 +332,14 @@ namespace Settings
             MaxBatteryChargePower = 9000f;
             MaxBatteryDischargePower = 11000f;
             SellingStepPower = 2000;
+
             sellPriceWindowList = new ObservableCollection<SellPriceWindow>();
             // Default min sell price is 1.0 cents
             sellPriceWindowList.Add(new SellPriceWindow(TimeSpan.FromHours(0), 1.0f, this));
 
             AdvancedPriceType = AdvancedPriceType.Predicted;
+
+            //PropertyChanged += OnPropertyChanged;
 
         }
 
@@ -305,6 +357,13 @@ namespace Settings
             MaxBatteryChargePower = raw.maxBatteryChargePower;
             MaxBatteryDischargePower = raw.maxBatteryDischargePower;
             SellingStepPower = raw.sellingStepPower;
+
+            useAutoEnergySell = raw.useAutoEnergySell;
+            UseAutoEnergyBuy = raw.useAutoEnergyBuy;
+            SolarModerationIntervals = raw.solarModerationIntervals;
+            SolarModerationThresholdPower = raw.solarModerationThresholdPower;
+            
+
             sellPriceWindowList = new ObservableCollection<SellPriceWindow>();
 
             foreach(var sellPriceWindowRaw in raw.sellPriceWindowList)
@@ -313,6 +372,8 @@ namespace Settings
             }
 
             AdvancedPriceType = raw.advancedPriceType;
+
+            //PropertyChanged += OnPropertyChanged;
         }
 
         public void AddSellPriceWindow(SellPriceWindow newPriceWindow)

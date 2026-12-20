@@ -51,26 +51,15 @@
                     SelectedValuePath="Value"
                     WidthRequest="250" />
 
-                <Label Text="Auto Buy/Sell:" 
+                <Label Text="TOU Active:" 
                     Grid.Row="1"
                     Grid.Column="0"
                     VerticalTextAlignment="Center"/>
                 <CheckBox
                     Grid.Row="1"
                     Grid.Column="1"
-                    IsChecked="{Binding TOUSettings.UseAutoBuyAndSell, Mode=TwoWay}"
-                    SemanticProperties.Description="Use automatic generation of Buy / Sell Plan" />
-
-                <Label Text="TOU Active:" 
-                    Grid.Row="1"
-                    Grid.Column="2"
-                    VerticalTextAlignment="Center"/>
-                <CheckBox
-                    Grid.Row="1"
-                    Grid.Column="3"
                     IsChecked="{Binding TOUSettings.TOUActive, Mode=TwoWay}"
                     SemanticProperties.Description="Time Of Use Table is in use" />
-
 
             </Grid>
 

@@ -30,18 +30,6 @@ namespace InverterAccessService.Services
 
         public static NotificationController NotificationController { get; set; }
 
-        public async Task<SettingsInverterControl_Raw> GetSettingsInverterControlAsync()
-        {
-            return new SettingsInverterControl_Raw(SettingsService.SettingsInverterControl); ;
-        }
-
-        public async Task<bool> SaveSettingsInverterControlAsync(SettingsInverterControl_Raw inverterControlRaw)
-        {
-            SettingsService.SettingsInverterControl = new SettingsInverterControl(inverterControlRaw);
-            SettingsService.SettingsInverterControl.SaveSettings();
-            return true;
-        }
-
         public async Task<SettingsTimeOfUse_Raw?> GetSettingsTimeOfUseAsync()
         {
             SettingsTimeOfUse? tou = await QueryInverterService.GetCurrentInverterTOUAsync();

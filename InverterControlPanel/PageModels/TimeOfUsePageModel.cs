@@ -13,8 +13,8 @@ public partial class TimeOfUsePageModel : ObservableObject
 
     [ObservableProperty]
     public partial SettingsTimeOfUse TOUSettings { get; set; } = new SettingsTimeOfUse();
-    [ObservableProperty]
-    public partial SettingsInverterControl SettingsInverterControl { get; set; } = new SettingsInverterControl();
+    
+    
     
 
     private bool touLoadedFromInverter = false;
@@ -53,17 +53,6 @@ public partial class TimeOfUsePageModel : ObservableObject
         touLoadedFromInverter = true;
     }
 
-    public async Task GetSettingsInverterControlAsync()
-    {
-        var settings = await signalRService.GetSettingsInverterControlAsync();
-        if (settings is null)
-            return;
-
-        SettingsInverterControl = new SettingsInverterControl(settings);
-
-        SettingsInverterControl.HasChanged = false;
-    }
-
     public async Task SaveTOUAsync()
     {
         if (touLoadedFromInverter)
@@ -71,11 +60,5 @@ public partial class TimeOfUsePageModel : ObservableObject
             var raw = new SettingsTimeOfUse_Raw(TOUSettings);
             await signalRService.SaveSettingsTimeOfUseAsync(raw);
         }
-    }
-
-    public async Task SaveSettingsInverterControlAsync()
-    {
-        var raw = new SettingsInverterControl_Raw(SettingsInverterControl);
-        await signalRService.SaveSettingsInverterControlAsync(raw);
     }
 }

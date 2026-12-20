@@ -12,8 +12,6 @@ namespace Settings
     public record class SettingsTimeOfUse_Raw
     {
         [JsonInclude]
-        public bool useAutoBuyAndSell = false;
-        [JsonInclude]
         public ushort systemWorkMode = 0;
         [JsonInclude]
         public ushort solarSellEnabled = 0;
@@ -31,7 +29,6 @@ namespace Settings
 
         public SettingsTimeOfUse_Raw(SettingsTimeOfUse main)
         {
-            useAutoBuyAndSell = main.useAutoBuyAndSell;
             systemWorkMode = main.systemWorkMode;
             solarSellEnabled = main.solarSellEnabled;
             maxSellPower = main.maxSellPower;
@@ -49,8 +46,6 @@ namespace Settings
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        [JsonInclude]
-        public bool useAutoBuyAndSell = true;
         [JsonInclude]
         public ushort systemWorkMode = 0;
         [JsonInclude]
@@ -190,20 +185,6 @@ namespace Settings
         public ushort touSellingControl = 0;
 
         [JsonInclude]
-        public bool UseAutoBuyAndSell
-        {
-            get { return useAutoBuyAndSell; }
-            set
-            {
-                if (useAutoBuyAndSell != value)
-                {
-                    useAutoBuyAndSell = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
-        [JsonInclude]
         public TimePeriod[] TimePeriods { get; set; } = new TimePeriod[DeyeTOU_Size];
 
         [JsonIgnore]
@@ -280,7 +261,6 @@ namespace Settings
 
         public SettingsTimeOfUse(SettingsTimeOfUse_Raw raw) : base(nameof(SettingsTimeOfUse) + ".json")
         {
-            useAutoBuyAndSell = raw.useAutoBuyAndSell;
             systemWorkMode = raw.systemWorkMode;
             solarSellEnabled = raw.solarSellEnabled;
             maxSellPower = raw.maxSellPower;
@@ -314,7 +294,7 @@ namespace Settings
 
         public string FormatForLogKeyDetails()
         {
-            return $"UseAutoBuyAndSell: {UseAutoBuyAndSell} - SystemWorkMode: {SystemWorkMode.ToString()} - SolarSellEnabled: {SolarSellEnabled} - "
+            return $"SystemWorkMode: {SystemWorkMode.ToString()} - SolarSellEnabled: {SolarSellEnabled} - "
                 + $"MaxSellPower: {MaxSellPower}W - TOUActive: {TOUActive}";
         }
 

@@ -18,7 +18,7 @@
             <Grid
                 ColumnDefinitions="135, 90"
                 ColumnSpacing="10"
-                RowDefinitions="30, 30, 30, 30, 30"
+                RowDefinitions="30, 30, 30, 30, 30, 30, 30"
                 RowSpacing="10">
 
                 <Label 
@@ -93,14 +93,36 @@
                      Text="{Binding SettingsInverter.MaxGridExport, Mode=TwoWay}"
                      TextColor="Black" />
 
-                <Label Grid.Column="0"
+                <Label Text="Auto Grid Buy:" 
                     Grid.Row="4"
+                    Grid.Column="0"
+                    HorizontalTextAlignment="End"
+                    VerticalTextAlignment="Center"/>
+                <CheckBox
+                    Grid.Row="4"
+                    Grid.Column="1"
+                    IsChecked="{Binding SettingsInverter.UseAutoEnergyBuy, Mode=TwoWay}"
+                    SemanticProperties.Description="Use automatic generation of Buy from Grid" />
+
+                <Label Text="Auto Grid Sell:" 
+                    Grid.Row="5"
+                    Grid.Column="0"
+                    HorizontalTextAlignment="End"
+                    VerticalTextAlignment="Center"/>
+                <CheckBox
+                    Grid.Row="5"
+                    Grid.Column="1"
+                    IsChecked="{Binding SettingsInverter.UseAutoEnergySell, Mode=TwoWay}"
+                    SemanticProperties.Description="Use automatic generation of Sell to Grid" />
+
+                <Label Grid.Column="0"
+                    Grid.Row="6"
                     VerticalTextAlignment="Center"
                     HorizontalTextAlignment="End"
                     Text="Price Forecast:" />
                 <inputs:SfComboBox
                     x:Name="comboBox"
-                    Grid.Row="4"
+                    Grid.Row="6"
                     Grid.Column="1"
                     DisplayMemberPath="Name"
                     ItemsSource="{Binding AdvancedPriceType}"

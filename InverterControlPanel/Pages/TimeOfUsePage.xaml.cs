@@ -26,7 +26,6 @@ public partial class TimeOfUsePage : ContentPage
         {
             // Safe execution of your async RelayCommand
             await pageModel.GetInverterTOUAsync();
-            await pageModel.GetSettingsInverterControlAsync();
         }
     }
 
@@ -124,7 +123,5 @@ public partial class TimeOfUsePage : ContentPage
     {
         pageModel.SaveTOUAsync().GetAwaiter();
         pageModel.TOUSettings.HasChanged = false;
-        pageModel.SaveSettingsInverterControlAsync().GetAwaiter();
-        pageModel.SettingsInverterControl.HasChanged = false;
     }
 }

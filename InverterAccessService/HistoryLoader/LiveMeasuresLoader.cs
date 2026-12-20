@@ -58,7 +58,7 @@ namespace InverterAccessService.HistoryLoader
             this.inverterType = settingsService.InverterType;
             this.logger = logger;
             HistoryLoader_Energy = new HistoryLoader_Energy(inverterType, 10, settingsService.SettingsAnalysis.AmberApiKey, logger);
-            solarModerationIntervals = settingsService.SettingsInverterControl.SolarModerationIntervals;
+            solarModerationIntervals = settingsService.SettingsInverter.SolarModerationIntervals;
         }
 
         public async Task<ReadingIntervals_Inverter?> GetFiveMinuteReadingsAsync(CancellationToken stoppingToken)

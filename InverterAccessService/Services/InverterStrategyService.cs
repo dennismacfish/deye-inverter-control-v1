@@ -266,8 +266,8 @@ namespace InverterAccessService.Services
             DateTime sunset;
             (sunrise, sunset) = BuySellStrategy_Core.GetNormaliedSunriseSunset(now, _settingsService.SettingsAnalysis.Coordinates);
 
-            int sumIntervals = _settingsService.SettingsInverterControl.SolarModerationIntervals;
-            int thresholdPower = _settingsService.SettingsInverterControl.SolarModerationThresholdPower;
+            int sumIntervals = _settingsService.SettingsInverter.SolarModerationIntervals;
+            int thresholdPower = _settingsService.SettingsInverter.SolarModerationThresholdPower;
 
             DateTime currentStartTime = currentDayReadings.StartTime.DateTime;
             DateTime currentLastIntervalTime = currentDayReadings.Intervals[((int)currentDayReadings.IntervalCount) - 1].StartTime;

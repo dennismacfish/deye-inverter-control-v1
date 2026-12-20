@@ -29,13 +29,15 @@ namespace InverterAccessService.Services
         private float _minFeedInTarrif = 0.001f; // Default - Allow feed-in for any price above zero
 
         private SettingsTimeOfUse_Modbus? _currentTouSettings;
-        private SettingsInverterControl? _settingsInverterControl;
 
         private int _currentPeriodIndex;
         private ILogger<InverterControlService> logger;
         private ILoggerFactory loggerFactory;
 
-        private bool? prevAutoBuySell = null;
+        private bool? autoBuy = null;
+        private bool? autoSell = null;
+
+        private bool UseBuyOrSell {  get { return autoBuy is null ?  false : autoBuy.Value || autoSell is null ? false : autoSell.Value; } }
 
         public InverterControlService(
             InverterStrategyService strategyService,
@@ -94,7 +96,6 @@ namespace InverterAccessService.Services
             {
                 logger.LogInformation("InverterControlService - Checking Plan");
                 _currentTouSettings = await GetCurrentInverterControlAsync();
-                _settingsInverterControl = _settingsService.SettingsInverterControl;
 
                 bool? lowFeedinPrice = await CheckForLowFeedinPriceAsync();
                 if (lowFeedinPrice is null)
@@ -103,23 +104,31 @@ namespace InverterAccessService.Services
                     continue;
                 }
 
-                if (_currentTouSettings != null)
+                
+                if (_settingsService.SettingsInverter.UseAutoEnergyBuy)
                 {
-                    if (_currentTouSettings.UseAutoBuyAndSell)
-                    {
-                        if (!prevAutoBuySell ?? false)
-                            logger.LogInformation("InverterControlService - Auto Buy / Sell is Enabled");
-                    }
-                    else if (prevAutoBuySell ?? true)
-                        logger.LogInformation("InverterControlService - Auto Buy / Sell is Disabled");
-
-                    prevAutoBuySell = _currentTouSettings.UseAutoBuyAndSell;
+                    if (!autoBuy ?? false)
+                        logger.LogInformation("InverterControlService - Auto Buy is Enabled");
                 }
+                else if (autoBuy ?? true)
+                    logger.LogInformation("InverterControlService - Auto Buy is Disabled");
+
+                autoBuy = _settingsService.SettingsInverter.UseAutoEnergyBuy;
+
+                if (_settingsService.SettingsInverter.UseAutoEnergySell)
+                {
+                    if (!autoSell ?? false)
+                        logger.LogInformation("InverterControlService - Auto Sell is Enabled");
+                }
+                else if (autoSell ?? true)
+                    logger.LogInformation("InverterControlService - Auto Sell is Disabled");
+
+                autoSell = _settingsService.SettingsInverter.UseAutoEnergySell;
 
                 bool success = false;
                 if (!lowFeedinPrice.Value)
                 {
-                    if (_currentTouSettings != null && _currentTouSettings.UseAutoBuyAndSell)
+                    if (_currentTouSettings != null && UseBuyOrSell)
                     {
                         if (starting)
                         {
@@ -128,14 +137,11 @@ namespace InverterAccessService.Services
                             starting = false;
                         }
 
-                        if (_settingsInverterControl.UseAutoEnergySell)
-                            success = await ManageInverterEnergyBuySellAsync(stoppingToken);
+                        success = await ManageInverterEnergyBuySellAsync(stoppingToken);
 
                         //await CheckSolarSellManualChangeAsync();              
                     }
                 }
-
-                
 
                 int dayMinute = (((int)DateTime.Now.TimeOfDay.TotalMinutes) / 5) * 5;
                 double nextRunMinute = dayMinute + 5.5;
@@ -200,8 +206,9 @@ namespace InverterAccessService.Services
             {
                 if (i == timePeriodIndex)
                 {
-                    touSettings.TimePeriods[i].Sell = (batSellPower > 0);
-                    if (currentInterval.GridToCharge_W > 0)
+                    if (autoSell!.Value)
+                        touSettings.TimePeriods[i].Sell = (batSellPower > 0);
+                    if (autoBuy!.Value && currentInterval.GridToCharge_W > 0)
                     {
                         touSettings.TimePeriods[i].GridCharge = true;
                         touSettings.TimePeriods[i].BatterySOC = (ushort)(_settingsService.SettingsInverter.GridStopCapacity * 100.0f / _settingsService.SettingsInverter.Capacity);
