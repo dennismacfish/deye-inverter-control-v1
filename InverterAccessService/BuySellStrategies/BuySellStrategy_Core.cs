@@ -155,5 +155,19 @@ namespace InverterAccessService.BuySellStrategies
             return (sunrise, sunset);
         }
 
+        internal static void AdjustStartEndCharge(
+            EnergySaleInterval[] saleIntervals,
+            int startIndex,
+            double newStartCharge
+        )
+        {
+            double startCharge = newStartCharge;
+            for (int i = startIndex; i < saleIntervals.Length; i++)
+            {
+                startCharge = saleIntervals[i]
+                    .AdjustStartEndCharge(startCharge);
+            }
+        }
+
     }
 }

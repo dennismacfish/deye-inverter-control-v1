@@ -209,7 +209,7 @@ namespace InverterAccessService.BuySellStrategies
         // When intervals have energy sold, the sold amount comes from available solar and the battery
         // Sales in one interval affect the start battery capacity in following intervals
         // This method is used to adjust intervals, filling in with solar where solar is still available
-        internal double AdjustStartEndCharge(double newStartCharge, Settings.SettingsInverter settingsInverter)
+        internal double AdjustStartEndCharge(double newStartCharge)
         {
             // Battery charge change in this interval
             double deltaIntervalCharge = BatteryEndCharge_kWh - BatteryStartCharge_kWh;

@@ -255,26 +255,14 @@ namespace InverterAccessService.BuySellStrategies
             batterySell_kWh += solarSell_kWh;
             ApplyBatterySell(interval, (batterySell_kWh > maxChargeDropAllowed_kWh) ? maxChargeDropAllowed_kWh : batterySell_kWh);
 
-            AdjustStartEndCharge(
+            BuySellStrategy_Core.AdjustStartEndCharge(
                 saleIntervals,
                 pricePoint.Index + 1,
                 interval.BatteryEndCharge_kWh
             );
         }
 
-        protected void AdjustStartEndCharge(
-            EnergySaleInterval[] saleIntervals,
-            int startIndex,
-            double newStartCharge
-        )
-        {
-            double startCharge = newStartCharge;
-            for (int i = startIndex; i < saleIntervals.Length; i++)
-            {
-                startCharge = saleIntervals[i]
-                    .AdjustStartEndCharge(startCharge, SettingsInverter);
-            }
-        }
+        
 
         protected string FormatForLogKeyInformation(PriceIndexRange indexRange, EnergyInterval[] intervals)
         {

@@ -58,6 +58,13 @@ namespace InverterAccessService.BuySellStrategies
                         energyRequired_kWh -= energyAvailable_kWh;
 
                         buySellIntervals[point.Index].GridToCharge_W = intervalBuyPower_W;
+
+                        BuySellStrategy_Core.AdjustStartEndCharge(
+                            buySellIntervals,
+                            point.Index + 1,
+                            buySellIntervals[point.Index].BatteryEndCharge_kWh
+                        );
+
                         if (isComplete)
                             break;
                     }
