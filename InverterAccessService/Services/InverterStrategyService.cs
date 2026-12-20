@@ -198,7 +198,7 @@ namespace InverterAccessService.Services
 
                 // Prepare the structure for estimating battery capacity over the next 24 hours
                 // and for identifying optimal energy buy and sell points
-                IBuySellStrategy buySellStrategy = new BuySellStrategy_Main(
+                BuySellStrategyControl buySellStrategyControl = new BuySellStrategyControl(
                     settingsAnalysis,
                     settingsInverter,
                     solarForecast,
@@ -213,16 +213,15 @@ namespace InverterAccessService.Services
                     return;
 
                 DateTime startTime;
-                EnergySaleInterval[] saleIntervals;
+                EnergySaleInterval[] buySellIntervals;
                 // Perform Buy / Sell analysis over the next 24 hours
-                (startTime, saleIntervals) = buySellStrategy.CalculateIntervals(
-                    settingsInverter.Capacity * ((float)SOC / 100.0f)
-                );
+                (startTime, buySellIntervals) = buySellStrategyControl.ExecuteBuyAndSell(SOC);
+                    
 
                 // Save the results for use by InverterControlService
-                CurrentSaleIntervals = saleIntervals;
-                if (saleIntervals[0].BatteryToGrid_W > 500.0)
-                    logger.LogInformation("InverterStrategyService.StartProcessingAsync - Selling: {power}", saleIntervals[0].BatteryToGrid_W);
+                CurrentSaleIntervals = buySellIntervals;
+                if (buySellIntervals[0].BatteryToGrid_W > 500.0)
+                    logger.LogInformation("InverterStrategyService.StartProcessingAsync - Selling: {power}", buySellIntervals[0].BatteryToGrid_W);
                 else if (logger.IsEnabled(LogLevel.Trace))
                     logger.LogTrace("InverterStrategyService.StartProcessingAsync - Not Selling");
 
@@ -230,7 +229,7 @@ namespace InverterAccessService.Services
                 PlanDespatchManager.DespatchCurrentPlan(
                     settingsInverter.Capacity,
                     startTime,
-                    saleIntervals
+                    buySellIntervals
                 );
                 logger.LogInformation("InverterStrategyService.StartProcessingAsync Chart Data Sent");
 
@@ -265,7 +264,7 @@ namespace InverterAccessService.Services
             DateTime now = DateTime.Now;
             DateTime sunrise;
             DateTime sunset;
-            (sunrise, sunset) = BuySellStrategy_Base.GetNormaliedSunriseSunset(now, _settingsService.SettingsAnalysis.Coordinates);
+            (sunrise, sunset) = BuySellStrategy_Core.GetNormaliedSunriseSunset(now, _settingsService.SettingsAnalysis.Coordinates);
 
             int sumIntervals = _settingsService.SettingsInverterControl.SolarModerationIntervals;
             int thresholdPower = _settingsService.SettingsInverterControl.SolarModerationThresholdPower;

@@ -9,7 +9,7 @@ namespace InverterAccessService.BuySellStrategies
     // energy forecast. It contains the estimated energy flows that would result from zero export to grid
     public class EnergyInterval 
     {
-        public BuySellStrategy_Base Container { get; private set; }
+        public BuySellStrategy_Core Container { get; private set; }
 
         public DateTime StartTime
         {
@@ -101,7 +101,7 @@ namespace InverterAccessService.BuySellStrategies
         // It represents the minimum charge at this interval that allows the battery to remain at or above the set minimum for future intervals
         public double MinBatteryCharge_kWh { get; set; }
 
-        internal EnergyInterval(BuySellStrategy_Base container, double solarAvailable, double load, double energyLoss, double buyPrice, double sellPrice, int index)
+        internal EnergyInterval(BuySellStrategy_Core container, double solarAvailable, double load, double energyLoss, double buyPrice, double sellPrice, int index)
         {
             //StartTime = startTime;
             this.Container = container;

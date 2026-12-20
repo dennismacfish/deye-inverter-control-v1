@@ -21,7 +21,7 @@ namespace InverterAccessService.BuySellStrategies
             }
         }
 
-        public BuySellStrategy_Base Container { get { return BaseInterval.Container; }}
+        public BuySellStrategy_Core Container { get { return BaseInterval.Container; }}
 
         //********************* Pricing -----------------------
 
