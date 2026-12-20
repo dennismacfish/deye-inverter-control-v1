@@ -130,12 +130,12 @@ namespace InverterAccessService.BuySellStrategies
         }
 
         // The amount of power (in watts) being used to charge the battery from the grid
-        private double? _gridToCharge = null;
+        private double _gridToCharge = 0.0;
         public double GridToCharge_W
         {
             get
-            { return _gridToCharge ?? BaseInterval.GridToCharge_W; }
-            private set
+            { return _gridToCharge; }
+            set
             {
                 _gridToCharge = value;
             }

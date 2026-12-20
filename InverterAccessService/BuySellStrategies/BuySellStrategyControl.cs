@@ -9,7 +9,8 @@ namespace InverterAccessService.BuySellStrategies
     public class BuySellStrategyControl 
     {
         private BuySellStrategy_Core buySellStrategy_Core;
-        private SellStrategy_Main sellStrategy_Main;
+        private ISellStrategy sellStrategy_Main;
+        private IBuyStrategy buyStrategy_Main;
 
         internal BuySellStrategyControl(
             Settings.SettingsAnalysis settingsAnalysis,
@@ -24,6 +25,7 @@ namespace InverterAccessService.BuySellStrategies
         {
             buySellStrategy_Core = new BuySellStrategy_Core(settingsAnalysis, settingsInverter, readingIntervals_SolarForecast, readingIntervals_LoadEstimate, readingIntervalsPrice, currentReadings, startIntervalChanged, logger);
             sellStrategy_Main = new SellStrategy_Main(buySellStrategy_Core);
+            buyStrategy_Main = new BuyStrategy_Main(buySellStrategy_Core);
         }
 
         public (DateTime startTime, EnergySaleInterval[] buySellIntervals) ExecuteBuyAndSell(ushort SOC)
@@ -32,6 +34,8 @@ namespace InverterAccessService.BuySellStrategies
             EnergySaleInterval[] buySellIntervals;
             (startTime, buySellIntervals) = sellStrategy_Main.CalculateSellIntervals(
                     buySellStrategy_Core.SettingsInverter.Capacity * ((float)SOC / 100.0f));
+
+            buyStrategy_Main.CalculateBuyIntervals(buySellIntervals);
 
             return (startTime, buySellIntervals);
         }

@@ -184,5 +184,19 @@ namespace InverterAccessService.BuySellStrategies
                 .ToList();
             return sortedList;
         }
+
+        internal static List<PricePoint> GetSortedBuyPricePoints(EnergyInterval[] intervals, int maxIndex)
+        {
+            List<PricePoint> pricePoints = new List<PricePoint>();
+            for (int i = 0; i < maxIndex; i++)
+            {
+                    pricePoints.Add(new PricePoint(i, (float)intervals[i].BuyPrice));
+            }
+            var sortedList = pricePoints
+                .OrderBy(p => p.NormalizedPrice)
+                .ThenBy(p => p.Index) // Secondary key (ascending)
+                .ToList();
+            return sortedList;
+        }
     }
 }

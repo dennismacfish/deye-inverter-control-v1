@@ -12,7 +12,15 @@ namespace InverterAccessService.BuySellStrategies
 
     public class SellStrategy_Main : ISellStrategy
     {
-        public BuySellStrategy_Core BuySellStrategy_Core { get; init; } 
+        private BuySellStrategy_Core BuySellStrategy_Core { get; init; }
+        internal EnergyInterval[] Intervals { get { return BuySellStrategy_Core.Intervals; } }
+        internal SettingsAnalysis SettingsAnalysis { get { return BuySellStrategy_Core.SettingsAnalysis; } }
+        internal SettingsInverter SettingsInverter { get { return BuySellStrategy_Core.SettingsInverter; } }
+        internal DateTime StartTime { get { return BuySellStrategy_Core.StartTime; } }
+        internal DateTime Sunrise { get { return BuySellStrategy_Core.Sunrise; } }
+        internal DateTime Sunset { get { return BuySellStrategy_Core.Sunset; } }
+        internal int SunriseIndex { get { return BuySellStrategy_Core.SunriseIndex; } }
+        internal ILogger Logger { get { return BuySellStrategy_Core.Logger; } }
 
         public SellStrategy_Main( BuySellStrategy_Core buySellStrategy_Core)
         {
@@ -25,44 +33,44 @@ namespace InverterAccessService.BuySellStrategies
         public (DateTime, EnergySaleInterval[]) CalculateSellIntervals(float initialBatteryCharge)
         {
             double prevBattEnergy = initialBatteryCharge; // Initial battery charge in kWh
-            for (int i = 0; i < BuySellStrategy_Core.Intervals.Length; i++)
+            for (int i = 0; i < Intervals.Length; i++)
             {
                 // Allocate available solar to load and to charge battery when battery is below max capacity.
                 // Result is each EnergyInterval has an estimated battery capacity
                 // and an amount of surplus solar (if any)
-                prevBattEnergy = BuySellStrategy_Core.Intervals[i].AllocateAvailableSolar(prevBattEnergy);
+                prevBattEnergy = Intervals[i].AllocateAvailableSolar(prevBattEnergy);
             }
 
             // Scan all EnergyIntervals and calculate the minimum allowable battry charge in each interval
             // Selling operations on any interval are not allowed to cause any of the subsequent intervals to drop
             // below the limit calculated for that interval
-            CalcMinIntervalBatCharge(BuySellStrategy_Core.Intervals, BuySellStrategy_Core.SettingsInverter.MinSellCapacity, BuySellStrategy_Core.SettingsInverter.Capacity, BuySellStrategy_Core.sunriseIndex);
+            CalcMinIntervalBatCharge(Intervals, SettingsInverter.MinSellCapacity, SettingsInverter.Capacity, BuySellStrategy_Core.SunriseIndex);
 
             // Calculate the optimal selling intervals based upon forecast prices
-            return (BuySellStrategy_Core.StartTime, CalculateIntervalsWithBatterySell());
+            return (StartTime, CalculateIntervalsWithBatterySell());
         }
 
         // Calculate the optimal selling intervals based upon forecast prices
         private EnergySaleInterval[] CalculateIntervalsWithBatterySell()
         {
-            if (BuySellStrategy_Core.logger.IsEnabled(LogLevel.Trace))
-                BuySellStrategy_Core.logger.LogTrace("AnalysisIntervals.CalculateIntervalsWithBatterySell Sunrise: {date}"
-                    , BuySellStrategy_Core.Sunrise);
+            if (Logger.IsEnabled(LogLevel.Trace))
+                Logger.LogTrace("AnalysisIntervals.CalculateIntervalsWithBatterySell Sunrise: {date}"
+                    , Sunrise);
 
             // Build a list of all intervals that qualify for selling based upon forecast sell price
             // List is sorted descending by NormalizedPrice then Ascending by index within NormalizedPrice
-            List<PricePoint> candidateSellPoints = PriceGroups.GetSortedSellPricePoints(BuySellStrategy_Core.SettingsInverter.MinSellPrice, BuySellStrategy_Core.Intervals);
+            List<PricePoint> candidateSellPoints = PriceGroups.GetSortedSellPricePoints(SettingsInverter.MinSellPrice, Intervals);
 
             // Build a list of selling intervals that occur before the next sunrise
             List<PricePoint> candidateEarlySellPoints = new List<PricePoint>();
             foreach (var point in candidateSellPoints)
-                if (point.Index <= BuySellStrategy_Core.sunriseIndex)
+                if (point.Index <= SunriseIndex)
                     candidateEarlySellPoints.Add(point);
 
             // Build a list of selling intervals that occur after the next sunrise
             List<PricePoint> candidateLateSellPoints = new List<PricePoint>();
             foreach (var point in candidateSellPoints)
-                if (point.Index > BuySellStrategy_Core.sunriseIndex)
+                if (point.Index > SunriseIndex)
                     candidateLateSellPoints.Add(point);
 
             List<PriceIndexRange> earlyImplementationLists;
@@ -75,15 +83,15 @@ namespace InverterAccessService.BuySellStrategies
             earlyImplementationLists = PriceGroups.BuildPriceIndexRanges(candidateEarlySellPoints);
             lateImplementationLists = PriceGroups.BuildPriceIndexRanges(candidateLateSellPoints);
 
-            if (BuySellStrategy_Core.logger.IsEnabled(LogLevel.Trace))
+            if (Logger.IsEnabled(LogLevel.Trace))
             {
-                BuySellStrategy_Core.logger.LogTrace("AnalysisIntervals Early Sell Points");
+                Logger.LogTrace("AnalysisIntervals Early Sell Points");
                 foreach (var range in earlyImplementationLists)
-                    BuySellStrategy_Core.logger.LogTrace("Early Ranges: {range}", FormatForLogKeyInformation(range, BuySellStrategy_Core.Intervals));
+                    Logger.LogTrace("Early Ranges: {range}", FormatForLogKeyInformation(range, Intervals));
 
-                BuySellStrategy_Core.logger.LogTrace("AnalysisIntervals Late Sell Points");
+                Logger.LogTrace("AnalysisIntervals Late Sell Points");
                 foreach (var range in lateImplementationLists)
-                    BuySellStrategy_Core.logger.LogTrace("Late Ranges: {range}", FormatForLogKeyInformation(range, BuySellStrategy_Core.Intervals));
+                    Logger.LogTrace("Late Ranges: {range}", FormatForLogKeyInformation(range, Intervals));
             }
 
             return EvaluateForExport(earlyImplementationLists, lateImplementationLists);
@@ -125,9 +133,9 @@ namespace InverterAccessService.BuySellStrategies
         private EnergySaleInterval[] PrepareSaleIntervals()
         {
             EnergySaleInterval[] saleIntervals = new EnergySaleInterval[
-                BuySellStrategy_Core.SettingsAnalysis.IntervalCount
+                SettingsAnalysis.IntervalCount
             ];
-            for (int i = 0; i < BuySellStrategy_Core.SettingsAnalysis.IntervalCount; i++)
+            for (int i = 0; i < SettingsAnalysis.IntervalCount; i++)
                 saleIntervals[i] = new EnergySaleInterval(BuySellStrategy_Core.Intervals[i]);
             return saleIntervals;
         }
@@ -135,7 +143,7 @@ namespace InverterAccessService.BuySellStrategies
         private void SellOnePrice(EnergySaleInterval[] saleIntervals, PriceIndexRange range)
         {
             // The increments reduce the number of modbus writes required to maintain an appropriate selling power
-            double minIntervalChargeDrop = BuySellStrategy_Core.IntervalEnergyFromPower(BuySellStrategy_Core.SettingsInverter.SellingStepPower);
+            double minIntervalChargeDrop = BuySellStrategy_Core.IntervalEnergyFromPower(SettingsInverter.SellingStepPower);
             foreach (IndexRange indexRange in range.IndexRanges)
             {
                 // Find the charge allowed on intervals beyond this interval
@@ -168,7 +176,7 @@ namespace InverterAccessService.BuySellStrategies
         private void SellOnePriceInterval(EnergySaleInterval[] saleIntervals, double maxChargeDropAllowed_kWh, PricePoint pricePoint, bool reduceBatCharge)
         {
             // max allowed export energy for a single interval
-            double maxGridIntervalExport_kWh = BuySellStrategy_Core.IntervalEnergyFromPower(BuySellStrategy_Core.SettingsInverter.MaxGridExport);
+            double maxGridIntervalExport_kWh = BuySellStrategy_Core.IntervalEnergyFromPower(SettingsInverter.MaxGridExport);
 
             EnergySaleInterval interval = saleIntervals[pricePoint.Index];
 
@@ -238,7 +246,7 @@ namespace InverterAccessService.BuySellStrategies
             batterySellPower += solarSellPower;
             // Deye inverters do not export from battery at less than 500 watts
             // TOU settings power restriction
-            if (batterySellPower < BuySellStrategy_Core.SettingsInverter.SellingStepPower / 2)
+            if (batterySellPower < SettingsInverter.SellingStepPower / 2)
             {
                 interval.BatteryToGrid_W = 0.0;
                 return;
@@ -264,7 +272,7 @@ namespace InverterAccessService.BuySellStrategies
             for (int i = startIndex; i < saleIntervals.Length; i++)
             {
                 startCharge = saleIntervals[i]
-                    .AdjustStartEndCharge(startCharge, BuySellStrategy_Core.SettingsInverter);
+                    .AdjustStartEndCharge(startCharge, SettingsInverter);
             }
         }
 
@@ -294,15 +302,15 @@ namespace InverterAccessService.BuySellStrategies
    
             double maxChargeDropAllowed = double.MaxValue;
             int endIndex;
-            if ((indexRange.EndIndex + 1) < BuySellStrategy_Core.sunriseIndex)
-                endIndex = BuySellStrategy_Core.sunriseIndex;
+            if ((indexRange.EndIndex + 1) < BuySellStrategy_Core.SunriseIndex)
+                endIndex = SunriseIndex;
             else
                 endIndex = saleIntervals.Length - 1;
 
             while (index <= endIndex)
             {
-                bool intervalAtFullCharge = saleIntervals[index].BatteryEndCharge_kWh >= BuySellStrategy_Core.SettingsInverter.Capacity;
-                double availableFromSolar_kWh = BuySellStrategy_Core.IntervalEnergyFromPower(BuySellStrategy_Core.Intervals[index].SolarAvailable_W);
+                bool intervalAtFullCharge = saleIntervals[index].BatteryEndCharge_kWh >= SettingsInverter.Capacity;
+                double availableFromSolar_kWh = BuySellStrategy_Core.IntervalEnergyFromPower(Intervals[index].SolarAvailable_W);
                 if (intervalAtFullCharge)
                 {
                     recoveredFromAvailable_kWh += availableFromSolar_kWh;
@@ -310,7 +318,7 @@ namespace InverterAccessService.BuySellStrategies
                 if (lastIntervalAtFullCharge.HasValue && indexRange.EndIndex < lastIntervalAtFullCharge.Value)
                     return (recoveredFromAvailable_kWh, true);
 
-                double chargeDropAllowed = saleIntervals[index].BatteryEndCharge_kWh - BuySellStrategy_Core.Intervals[index].MinBatteryCharge_kWh;
+                double chargeDropAllowed = saleIntervals[index].BatteryEndCharge_kWh - Intervals[index].MinBatteryCharge_kWh;
                 
                 // Note that available solar can absorb a drop on following intervals
                 //chargeDropAllowed += availableFromSolar_kWh;
@@ -344,9 +352,9 @@ namespace InverterAccessService.BuySellStrategies
             int? lastInterval = null;
             for(int i = startIndex; i < saleIntervals.Length; i++)
             {
-                if (i > BuySellStrategy_Core.sunriseIndex)
+                if (i > SunriseIndex)
                     break;
-                if (saleIntervals[i].BatteryEndCharge_kWh >= BuySellStrategy_Core.SettingsInverter.Capacity)
+                if (saleIntervals[i].BatteryEndCharge_kWh >= SettingsInverter.Capacity)
                     lastInterval = i;
             }
             return lastInterval;
@@ -362,8 +370,8 @@ namespace InverterAccessService.BuySellStrategies
             int sunriseIndex
         )
         {
-            if (BuySellStrategy_Core.logger.IsEnabled(LogLevel.Trace))
-                BuySellStrategy_Core.logger.LogTrace("AnalysisIntervals.CalcMinIntervalBatCharge intervals Length: {length} sunriseIndex: {sunriseIndex}"
+            if (Logger.IsEnabled(LogLevel.Trace))
+                Logger.LogTrace("AnalysisIntervals.CalcMinIntervalBatCharge intervals Length: {length} sunriseIndex: {sunriseIndex}"
                     , intervals.Length, sunriseIndex);
 
             // Min energy level is normally near sunrise

@@ -23,7 +23,9 @@ namespace Settings
         [JsonInclude]
         public float minSellPrice;
 
-        public SellPriceWindow_Raw() { }
+        public SellPriceWindow_Raw() 
+        { 
+        }
 
         public SellPriceWindow_Raw(SellPriceWindow rec) 
         {
@@ -85,6 +87,11 @@ namespace Settings
         public void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             HasChanged = true;
+        }
+
+        public SellPriceWindow()
+        {
+            StartTime = new TimeOfDayEdit(TimeSpan.FromDays(0), 30);
         }
 
         public SellPriceWindow(SellPriceWindow_Raw raw, ISellPriceWindowList sellPriceWindowListContainer) 

@@ -103,14 +103,24 @@ namespace InverterAccessService.Services
                     continue;
                 }
 
+                if (_currentTouSettings != null)
+                {
+                    if (_currentTouSettings.UseAutoBuyAndSell)
+                    {
+                        if (!prevAutoBuySell ?? false)
+                            logger.LogInformation("InverterControlService - Auto Buy / Sell is Enabled");
+                    }
+                    else if (prevAutoBuySell ?? true)
+                        logger.LogInformation("InverterControlService - Auto Buy / Sell is Disabled");
+
+                    prevAutoBuySell = _currentTouSettings.UseAutoBuyAndSell;
+                }
+
                 bool success = false;
                 if (!lowFeedinPrice.Value)
                 {
                     if (_currentTouSettings != null && _currentTouSettings.UseAutoBuyAndSell)
                     {
-                        if (prevAutoBuySell ?? false)
-                            logger.LogInformation("InverterControlService - Auto Buy / Sell is Enabled");
-
                         if (starting)
                         {
                             //_solarSellAutoOn = _solarSellOn;
@@ -118,17 +128,15 @@ namespace InverterAccessService.Services
                             starting = false;
                         }
 
-                        // Note - Sell only at this point - Buy is a TBI feature
                         if (_settingsInverterControl.UseAutoEnergySell)
-                            success = await ManageInverterEnergySellAsync(stoppingToken);
+                            success = await ManageInverterEnergyBuySellAsync(stoppingToken);
 
                         //await CheckSolarSellManualChangeAsync();              
                     }
-                    else if (prevAutoBuySell ?? true)
-                        logger.LogInformation("InverterControlService - Auto Buy / Sell is Disabled");
-
-                    prevAutoBuySell = (_currentTouSettings is not null) ? _currentTouSettings.UseAutoBuyAndSell : null;
                 }
+
+                
+
                 int dayMinute = (((int)DateTime.Now.TimeOfDay.TotalMinutes) / 5) * 5;
                 double nextRunMinute = dayMinute + 5.5;
                 double delay = (nextRunMinute - DateTime.Now.TimeOfDay.TotalMinutes) * 60000;
@@ -146,7 +154,7 @@ namespace InverterAccessService.Services
 
         private int prevSalesPeriod = -1;
 
-        private async Task<bool> ManageInverterEnergySellAsync(CancellationToken stoppingToken)
+        private async Task<bool> ManageInverterEnergyBuySellAsync(CancellationToken stoppingToken)
         {
             if (_strategyService.CurrentSaleIntervals.Length == 0)
                 return false;
@@ -193,10 +201,18 @@ namespace InverterAccessService.Services
                 if (i == timePeriodIndex)
                 {
                     touSettings.TimePeriods[i].Sell = (batSellPower > 0);
+                    if (currentInterval.GridToCharge_W > 0)
+                    {
+                        touSettings.TimePeriods[i].GridCharge = true;
+                        touSettings.TimePeriods[i].BatterySOC = (ushort)(_settingsService.SettingsInverter.GridStopCapacity * 100.0f / _settingsService.SettingsInverter.Capacity);
+                    }
+                    else
+                        touSettings.TimePeriods[i].GridCharge = false;
                 }
                 else
                 {
                     touSettings.TimePeriods[i].Sell = false;
+                    touSettings.TimePeriods[i].GridCharge = false;
                 }
             }
 

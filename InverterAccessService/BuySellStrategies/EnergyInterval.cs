@@ -66,16 +66,14 @@ namespace InverterAccessService.BuySellStrategies
         // The amount of power (in watts) being supplied to the load from the grid
         // Grid is used when solar is insufficient and the battery has reached its minimum charge level
         public double GridToLoad_W { get; private set; } = 0.0;
-        // The amount of power (in watts) being used to charge the battery from the grid
-        // Grid is used to charge the battery when solar is insufficienr and the battery has reached the mandatory recharge level
-        public double GridToCharge_W { get; private set; } = 0.0;
+        
 
 
         //********************* Battery -----------------------
 
         public double BatteryToLoad_W { get; private set; } = 0.0;
         // Note a positive value represents the battery charging
-        public double NetBatteryPower_W { get { return SolarToCharge_W + GridToCharge_W - BatteryToLoad_W; } }
+        public double NetBatteryPower_W { get { return SolarToCharge_W - BatteryToLoad_W; } }
 
         private double _batteryStartCharge = 0.0;
         // The battery capacity at the start of the interval (in kWh)

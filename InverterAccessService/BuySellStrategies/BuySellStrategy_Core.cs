@@ -14,19 +14,25 @@ namespace InverterAccessService.BuySellStrategies
 
     }
 
+    public interface IBuyStrategy
+    {
+        public void CalculateBuyIntervals(EnergySaleInterval[] buySellIntervals);
+
+    }
+
     public class BuySellStrategy_Core
     {
-        internal EnergyInterval[] Intervals { get; set; }
-        internal Settings.SettingsAnalysis SettingsAnalysis { get; set; }
-        internal Settings.SettingsInverter SettingsInverter { get; set; }
+        internal EnergyInterval[] Intervals { get; init; }
+        internal Settings.SettingsAnalysis SettingsAnalysis { get; init; }
+        internal Settings.SettingsInverter SettingsInverter { get; init; }
         internal DateTime StartTime { get; init; }
         internal DateTime Sunrise { get; init; }
         internal DateTime Sunset { get; init; }
-        internal int sunriseIndex;
+        internal int SunriseIndex { get; init; }
 
         internal double MaxIntervalBatteryCharge_kWh { get { return this.IntervalEnergyFromPower(SettingsInverter.MaxChargeRate); } }
 
-        internal ILogger logger;
+        internal ILogger Logger { get; init; }
         internal bool startIntervalChanged;
 
         public BuySellStrategy_Core(
@@ -41,7 +47,7 @@ namespace InverterAccessService.BuySellStrategies
         {
             SettingsAnalysis = settingsAnalysis;
             SettingsInverter = settingsInverter;
-            this.logger = logger;
+            this.Logger = logger;
             this.startIntervalChanged = startIntervalChanged;
 
             StartTime = readingIntervals_LoadEstimate.StartTime.DateTime;
@@ -79,24 +85,24 @@ namespace InverterAccessService.BuySellStrategies
                 );
             }
 
-            sunriseIndex =
+            SunriseIndex =
                 ReadingIntervals_Base<ReadingInterval_Inverter>.CalcIntervalNumberForDateTime(
                     Sunrise < StartTime ? Sunrise.AddDays(1) : Sunrise,
                     StartTime,
                     IntervalType.FiveMinute
                 );
-            if (sunriseIndex >= Intervals.Length)
+            if (SunriseIndex >= Intervals.Length)
             {
                 logger.LogError("AnalysisIntervals.CalculateIntervalsWithBatterySell - ***Adjusting sunriseIndex***: StartTime: {StartTime} Sunrise: {Sunrise} sunriseIndex: {sunriseIndex}"
-                    , StartTime, Sunrise, sunriseIndex);
+                    , StartTime, Sunrise, SunriseIndex);
 
-                while (sunriseIndex >= Intervals.Length)
-                    sunriseIndex -= Intervals.Length;
+                while (SunriseIndex >= Intervals.Length)
+                    SunriseIndex -= Intervals.Length;
             }
 
             if (logger.IsEnabled(LogLevel.Trace))
                 logger.LogTrace("AnalysisIntervals.CalculateIntervalsWithBatterySell Sunrise Index: {sunriseIndex}"
-                    , sunriseIndex);
+                    , SunriseIndex);
         }
 
         public double IntervalEnergyFromPower(double powerWatts)
