@@ -199,7 +199,7 @@ namespace Settings
                 foreach (var sellPriceWindow in SellPriceWindowList)
                 {
                     // entries are ordered by start time, so the first entry with a start time less than now is the current window
-                    if (now.TimeOfDay >= sellPriceWindow.StartTime && now.TimeOfDay < sellPriceWindow.EndTime)
+                    if (now.TimeOfDay >= sellPriceWindow.StartTime.TimeOfDay && now.TimeOfDay < sellPriceWindow.EndTime)
                         return sellPriceWindow.MinSellPrice;
                 }
                 return 1.0f;

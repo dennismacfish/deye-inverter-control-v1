@@ -82,38 +82,12 @@
                 ColumnWidthMode="FitByCell"
                 ItemsSource="{Binding SettingsInverter.SellPriceWindowList}">
                 <datagrid:SfDataGrid.Columns>
+                    <datagrid:DataGridTextColumn MappingName="StartTimeAsString" HeaderText="Time of Day"
+                        MinimumWidth="100" 
+                        UseBindingValue="True"
+                        />
                     
-                    <datagrid:DataGridTemplateColumn MappingName="StartTime"
-                        HeaderText="Start Time">
-                        <datagrid:DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate x:DataType="models:SellPriceWindow">
-
-                                <picker:SfTimePicker SelectedTime="{Binding StartTime, Mode=TwoWay}"
-                                    IsSelectionImmediate="False"
-                                     Format="HH_mm"
-                                     MinuteInterval="5"
-                                     WidthRequest="240"
-                                     Mode="Default">
-                                     
-
-                                    <!-- Hides the main top header -->
-                                    <picker:SfTimePicker.HeaderView>
-                                        <picker:PickerHeaderView Height="0" />
-                                    </picker:SfTimePicker.HeaderView>
-
-                                    <!-- Hides the Hour / Minute / Meridiem column headers -->
-                                    <picker:SfTimePicker.ColumnHeaderView>
-                                        <picker:TimePickerColumnHeaderView Height="0" />
-                                    </picker:SfTimePicker.ColumnHeaderView>
-
-                                    
-
-                                </picker:SfTimePicker> 
-
-                            </DataTemplate>
-                        </datagrid:DataGridTemplateColumn.CellTemplate>
-                    </datagrid:DataGridTemplateColumn>
-
+                    
                     <datagrid:DataGridNumericColumn MappingName="MinSellPrice"
                                           HeaderText="Min Price"
                                                     

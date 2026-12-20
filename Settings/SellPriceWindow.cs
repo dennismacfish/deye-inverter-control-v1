@@ -19,28 +19,34 @@ namespace Settings
         [JsonInclude]
         public TimeSpan startTime;
         [JsonInclude]
+        public int minutesResolution = 30;
+        [JsonInclude]
         public float minSellPrice;
 
         public SellPriceWindow_Raw() { }
 
         public SellPriceWindow_Raw(SellPriceWindow rec) 
         {
-            startTime = rec.StartTime;
+            startTime = rec.StartTime.TimeOfDay;
+            minutesResolution = rec.StartTime.MinutesResolution;
             minSellPrice = rec.MinSellPrice;
         }
     }
 
-    public record class SellPriceWindow
+    public record class SellPriceWindow : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        private TimeSpan startTime;
-        public TimeSpan StartTime
+        public TimeOfDayEdit StartTime;
+
+        public string StartTimeAsString
         {
-            get { return startTime; }
-            set
+            get { return StartTime.TimeOfDayAsString; }
+            set 
             {
-                SetField(ref startTime, new TimeSpan(value.Hours, value.Minutes, 0));
+                string temp = StartTime.TimeOfDayAsString;
+                StartTime.TimeOfDayAsString = value;
+                SetField(ref temp, value);
             }
         }
 
@@ -53,8 +59,8 @@ namespace Settings
                     return null;
                 foreach(var sellPriceWindow in SellPriceWindowListContainer.SellPriceWindowList)
                 {
-                    if (sellPriceWindow.StartTime > StartTime)
-                        return sellPriceWindow.StartTime;
+                    if (sellPriceWindow.StartTime.TimeOfDay > StartTime.TimeOfDay)
+                        return sellPriceWindow.StartTime.TimeOfDay;
                 }
                 return TimeSpan.FromDays(1); ;
             }
@@ -81,20 +87,16 @@ namespace Settings
             HasChanged = true;
         }
 
-        public SellPriceWindow()
-        {
-        }
-
         public SellPriceWindow(SellPriceWindow_Raw raw, ISellPriceWindowList sellPriceWindowListContainer) 
         {
-            StartTime = raw.startTime;
+            StartTime = new TimeOfDayEdit(raw.startTime, raw.minutesResolution);
             MinSellPrice = raw.minSellPrice;
             SellPriceWindowListContainer = sellPriceWindowListContainer;
         }
 
-        public SellPriceWindow(TimeSpan startTime, float minSellPrice, ISellPriceWindowList sellPriceWindowListContainer)
+        public SellPriceWindow(TimeSpan startTime, float minSellPrice, ISellPriceWindowList sellPriceWindowListContainer,int minutesResolution = 30)
         {
-            StartTime = startTime;
+            StartTime = new TimeOfDayEdit(startTime, minutesResolution);
             MinSellPrice = minSellPrice;
             SellPriceWindowListContainer = sellPriceWindowListContainer;
         }
