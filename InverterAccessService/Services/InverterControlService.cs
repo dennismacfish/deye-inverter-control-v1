@@ -19,9 +19,6 @@ namespace InverterAccessService.Services
         // Initial state detected at startup - records initial manual state
         private bool _energySellOn = true;
 
-        // Used to detect manual Solar Sell Changes
-        private bool _solarSellPreviousOn = false;
-
         // Indicates when this service has disabled Solar Sell due to negative Feed-In Price
         private bool _solarSellWasDisabledForPrice = false;
 
@@ -90,8 +87,6 @@ namespace InverterAccessService.Services
 
         private async Task StartProcessingAsync(CancellationToken stoppingToken)
         {
-            bool starting = true;
-
             while (!stoppingToken.IsCancellationRequested)
             {
                 logger.LogInformation("InverterControlService - Checking Plan");
@@ -126,21 +121,10 @@ namespace InverterAccessService.Services
                 autoSell = _settingsService.SettingsInverter.UseAutoEnergySell;
 
                 bool success = false;
-                if (!lowFeedinPrice.Value)
+                
+                if (_currentTouSettings != null && UseBuyOrSell)
                 {
-                    if (_currentTouSettings != null && UseBuyOrSell)
-                    {
-                        if (starting)
-                        {
-                            //_solarSellAutoOn = _solarSellOn;
-                            _solarSellPreviousOn = _energySellOn;
-                            starting = false;
-                        }
-
-                        success = await ManageInverterEnergyBuySellAsync(stoppingToken);
-
-                        //await CheckSolarSellManualChangeAsync();              
-                    }
+                    success = await ManageInverterEnergyBuySellAsync(lowFeedinPrice.Value, stoppingToken); 
                 }
 
                 int dayMinute = (((int)DateTime.Now.TimeOfDay.TotalMinutes) / 5) * 5;
@@ -160,7 +144,7 @@ namespace InverterAccessService.Services
 
         private int prevSalesPeriod = -1;
 
-        private async Task<bool> ManageInverterEnergyBuySellAsync(CancellationToken stoppingToken)
+        private async Task<bool> ManageInverterEnergyBuySellAsync(bool haveLowFeedInPrice, CancellationToken stoppingToken)
         {
             if (_strategyService.CurrentSaleIntervals.Length == 0)
                 return false;
@@ -206,7 +190,7 @@ namespace InverterAccessService.Services
             {
                 if (i == timePeriodIndex)
                 {
-                    if (autoSell!.Value)
+                    if (autoSell!.Value && !haveLowFeedInPrice)
                         touSettings.TimePeriods[i].Sell = (batSellPower > 0);
                     if (autoBuy!.Value && currentInterval.GridToCharge_W > 0)
                     {
