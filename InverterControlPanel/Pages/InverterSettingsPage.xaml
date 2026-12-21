@@ -18,7 +18,7 @@
             <Grid
                 ColumnDefinitions="135, 90"
                 ColumnSpacing="10"
-                RowDefinitions="30, 30, 30, 30, 30, 30, 30"
+                RowDefinitions="30, 30, 30, 30, 30, 30, 30, 30, 30"
                 RowSpacing="10">
 
                 <Label 
@@ -93,36 +93,72 @@
                      Text="{Binding SettingsInverter.MaxGridExport, Mode=TwoWay}"
                      TextColor="Black" />
 
-                <Label Text="Auto Grid Buy:" 
+                <Label 
+                    Text="Sell Price Tolerance ¢:" 
                     Grid.Row="4"
+                    Grid.Column="0" 
+                    VerticalTextAlignment="Center"
+                    HorizontalTextAlignment="End"/>
+
+                <Entry
+                     Grid.Row="4"
+                     Grid.Column="1"
+                     ClearButtonVisibility="WhileEditing"
+                     MaxLength="5"
+                     Placeholder="Sell Tolerance"
+                     HeightRequest="30"
+                     PlaceholderColor="Gray"
+                     Text="{Binding SettingsInverter.SellPriceTolerance, Mode=TwoWay}"
+                     TextColor="Black" />
+
+                <Label 
+                    Text="Buy Price Tolerance ¢:" 
+                    Grid.Row="5"
+                    Grid.Column="0" 
+                    VerticalTextAlignment="Center"
+                    HorizontalTextAlignment="End"/>
+
+                <Entry
+                     Grid.Row="5"
+                     Grid.Column="1"
+                     ClearButtonVisibility="WhileEditing"
+                     MaxLength="5"
+                     Placeholder="Buy Tolerance"
+                     HeightRequest="30"
+                     PlaceholderColor="Gray"
+                     Text="{Binding SettingsInverter.BuyPriceTolerance, Mode=TwoWay}"
+                     TextColor="Black" />
+
+                <Label Text="Auto Grid Buy:" 
+                    Grid.Row="6"
                     Grid.Column="0"
                     HorizontalTextAlignment="End"
                     VerticalTextAlignment="Center"/>
                 <CheckBox
-                    Grid.Row="4"
+                    Grid.Row="6"
                     Grid.Column="1"
                     IsChecked="{Binding SettingsInverter.UseAutoEnergyBuy, Mode=TwoWay}"
                     SemanticProperties.Description="Use automatic generation of Buy from Grid" />
 
                 <Label Text="Auto Grid Sell:" 
-                    Grid.Row="5"
+                    Grid.Row="7"
                     Grid.Column="0"
                     HorizontalTextAlignment="End"
                     VerticalTextAlignment="Center"/>
                 <CheckBox
-                    Grid.Row="5"
+                    Grid.Row="7"
                     Grid.Column="1"
                     IsChecked="{Binding SettingsInverter.UseAutoEnergySell, Mode=TwoWay}"
                     SemanticProperties.Description="Use automatic generation of Sell to Grid" />
 
                 <Label Grid.Column="0"
-                    Grid.Row="6"
+                    Grid.Row="8"
                     VerticalTextAlignment="Center"
                     HorizontalTextAlignment="End"
                     Text="Price Forecast:" />
                 <inputs:SfComboBox
                     x:Name="comboBox"
-                    Grid.Row="6"
+                    Grid.Row="8"
                     Grid.Column="1"
                     DisplayMemberPath="Name"
                     ItemsSource="{Binding AdvancedPriceType}"
