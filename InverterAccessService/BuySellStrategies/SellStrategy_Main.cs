@@ -80,8 +80,8 @@ namespace InverterAccessService.BuySellStrategies
             // Intervals are included in a range if their prices are within a certain tolerance of each other
 
             // Separate range lists for before and after sunrise
-            earlyImplementationLists = PriceGroups.BuildPriceIndexRanges(candidateEarlySellPoints);
-            lateImplementationLists = PriceGroups.BuildPriceIndexRanges(candidateLateSellPoints);
+            earlyImplementationLists = PriceGroups.BuildPriceIndexRanges(candidateEarlySellPoints, SettingsInverter.SellPriceTolerance);
+            lateImplementationLists = PriceGroups.BuildPriceIndexRanges(candidateLateSellPoints, SettingsInverter.SellPriceTolerance);
 
             if (Logger.IsEnabled(LogLevel.Trace))
             {

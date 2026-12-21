@@ -90,12 +90,12 @@ namespace InverterAccessService.BuySellStrategies
         /// <param name="candidatePoints">The price points to group and range.</param>
         /// <returns>A list of price index ranges containing the supplied candidate points.</returns>
         internal static List<PriceIndexRange> BuildPriceIndexRanges(
-            List<PricePoint> candidatePoints)
+            List<PricePoint> candidatePoints, float priceTolerance)
         {
             List<PriceIndexRange> priceIndexRanges = [];
 
             // Create sub-lists of points with the same price within a tolerance
-            List<List<PricePoint>> pricePointGroups = FindPricePointGroups(candidatePoints, 1.5);
+            List<List<PricePoint>> pricePointGroups = FindPricePointGroups(candidatePoints, priceTolerance);
 
             // each of the following sub-lists have logically the same price (by tolerance)
             foreach (List<PricePoint> list in pricePointGroups)

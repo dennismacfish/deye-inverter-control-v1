@@ -37,6 +37,11 @@ namespace Settings
         [JsonInclude]
         public ushort sellingStepPower = 2000;
 
+        [JsonInclude]
+        public float sellPriceTolerance;
+        [JsonInclude]
+        public float buyPriceTolerance;
+
         // Use the strategy module to auto sell energy to the grid
         public bool useAutoEnergySell { get; internal set; } = true;
         // Use the strategy module to auto buy energy from the grid
@@ -70,6 +75,8 @@ namespace Settings
             maxBatteryDischargePower = settings.MaxBatteryDischargePower;
             maxSolarOutput = settings.MaxSolarOutput;
             sellingStepPower = settings.SellingStepPower;
+            sellPriceTolerance = settings.SellPriceTolerance;
+            buyPriceTolerance = settings.BuyPriceTolerance;
 
             useAutoEnergyBuy = settings.UseAutoEnergyBuy;
             useAutoEnergySell = settings.UseAutoEnergySell;
@@ -267,6 +274,20 @@ namespace Settings
             set { SetField(ref sellingStepPower, value); }
         }
 
+        private float buyPriceTolerance;
+        public float BuyPriceTolerance
+        {
+            get { return buyPriceTolerance; }
+            set { SetField(ref buyPriceTolerance, value); }
+        }
+
+        private float sellPriceTolerance;
+        public float SellPriceTolerance
+        {
+            get { return sellPriceTolerance; }
+            set { SetField(ref sellPriceTolerance, value); }
+        }
+
         private bool useAutoEnergySell = true;
         public bool UseAutoEnergySell
         {
@@ -359,6 +380,8 @@ namespace Settings
             MaxBatteryChargePower = 9000f;
             MaxBatteryDischargePower = 11000f;
             SellingStepPower = 2000;
+            BuyPriceTolerance = 1.5f;
+            SellPriceTolerance = 0.75f;
 
             sellPriceWindowList = new ObservableCollection<SellPriceWindow>();
             // Default min sell price is 1.0 cents
@@ -384,6 +407,8 @@ namespace Settings
             MaxBatteryChargePower = raw.maxBatteryChargePower;
             MaxBatteryDischargePower = raw.maxBatteryDischargePower;
             SellingStepPower = raw.sellingStepPower;
+            SellPriceTolerance = raw.sellPriceTolerance;
+            BuyPriceTolerance = raw.buyPriceTolerance;
 
             useAutoEnergySell = raw.useAutoEnergySell;
             UseAutoEnergyBuy = raw.useAutoEnergyBuy;

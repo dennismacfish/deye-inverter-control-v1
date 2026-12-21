@@ -38,7 +38,7 @@ namespace InverterAccessService.BuySellStrategies
             List<PricePoint> candidateBuyPoints = PriceGroups.GetSortedBuyPricePoints(Intervals, gridStartIndex);
 
             List<PriceIndexRange> buyRangeLists;
-            buyRangeLists = PriceGroups.BuildPriceIndexRanges(candidateBuyPoints);
+            buyRangeLists = PriceGroups.BuildPriceIndexRanges(candidateBuyPoints, SettingsInverter.BuyPriceTolerance);
 
             double energyRequired_kWh = SettingsInverter.GridStopCapacity - minBatCharge_kWh;
             bool isComplete = false;
