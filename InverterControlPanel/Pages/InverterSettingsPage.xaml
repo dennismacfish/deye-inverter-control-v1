@@ -22,7 +22,7 @@
                 RowSpacing="10">
 
                 <Label 
-                    Text="Min Sell Capacity:" 
+                    Text="Min Sell SOC%:" 
                     Grid.Row="0"
                     Grid.Column="0"
                     VerticalTextAlignment="Center"
@@ -33,14 +33,14 @@
                     Grid.Column="1"
                     ClearButtonVisibility="WhileEditing"
                     MaxLength="3"
-                    Placeholder="Min Sell Capacity"
+                    Placeholder="Min Sell SOC%"
                     HeightRequest="30"
                     PlaceholderColor="Gray"
-                    Text="{Binding SettingsInverter.MinSellCapacity, Mode=TwoWay}"
+                    Text="{Binding SettingsInverter.MinSellSOC, Mode=TwoWay}"
                     TextColor="Black" />
 
                 <Label 
-                    Text="Grid Chg Start:" 
+                    Text="Grid Chg Start SOC%:" 
                     Grid.Row="1"
                     Grid.Column="0"
                     VerticalTextAlignment="Center"
@@ -54,11 +54,11 @@
                     Placeholder="Grid Chg Start"
                     HeightRequest="30"
                     PlaceholderColor="Gray"
-                    Text="{Binding SettingsInverter.GridStartCapacity, Mode=TwoWay}"
+                    Text="{Binding SettingsInverter.GridStartSOC, Mode=TwoWay}"
                     TextColor="Black" />
 
                 <Label 
-                    Text="Grid Chg Stop:" 
+                    Text="Grid Chg Stop SOC%:" 
                     Grid.Row="2"
                     Grid.Column="0"
                     VerticalTextAlignment="Center"
@@ -72,7 +72,7 @@
                     Placeholder="Grid Chg Stop"
                     HeightRequest="30"
                     PlaceholderColor="Gray"
-                    Text="{Binding SettingsInverter.GridStopCapacity, Mode=TwoWay}"
+                    Text="{Binding SettingsInverter.GridStopSOC, Mode=TwoWay}"
                     TextColor="Black" />
 
                 <Label 

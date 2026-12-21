@@ -159,6 +159,15 @@ namespace Settings
             }
         }
 
+        public int MinSellSOC
+        {
+            get { return (int)Math.Round(minSellCapacity * 100f / capacity, 0); }
+            set
+            {
+                MinSellCapacity = (int)Math.Round(value * capacity / 100f, 0);
+            }
+        }
+
         // The battery capacity at which power is imported from the grid (Buy)
         // to prevent further battery discharge
         // Units are kilowatt hours (kWh)
@@ -172,6 +181,15 @@ namespace Settings
             }
         }
 
+        public int GridStartSOC
+        {
+            get { return (int)Math.Round(gridStartCapacity * 100f / capacity, 0); }
+            set
+            {
+                GridStartCapacity = (int)Math.Round(value * capacity / 100f, 0);
+            }
+        }
+
         // The battery capacity at which power import from the grid stops
         // Units are kilowatt hours (kWh)
         private float gridStopCapacity;
@@ -181,6 +199,15 @@ namespace Settings
             set
             {
                 SetField(ref gridStopCapacity, value);
+            }
+        }
+
+        public int GridStopSOC
+        {
+            get { return (int)Math.Round(gridStopCapacity * 100f / capacity, 0); }
+            set
+            {
+                GridStopCapacity = (int)Math.Round(value * capacity / 100f, 0);
             }
         }
 
