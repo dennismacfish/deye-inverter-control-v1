@@ -46,7 +46,8 @@
                         MinorTicksPerInterval="5" 
                                         EdgeLabelsDrawingMode="Center"  >
                         <chart:DateTimeAxis.LabelStyle>
-                            <chart:ChartAxisLabelStyle LabelFormat="hh:mm"
+                            <chart:ChartAxisLabelStyle LabelFormat="h:mm tt"
+                                                       FontSize="11"
                                                        LabelAlignment="Center" />
                         </chart:DateTimeAxis.LabelStyle>
 

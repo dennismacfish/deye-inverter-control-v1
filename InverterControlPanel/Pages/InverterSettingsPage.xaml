@@ -33,7 +33,7 @@
                     Grid.Row="0"
                     Grid.Column="1"
                     ClearButtonVisibility="WhileEditing"
-                    MaxLength="3"
+                    MaxLength="4"
                     Placeholder="Min Sell SOC%"
                     HeightRequest="30"
                     PlaceholderColor="Gray"
@@ -201,6 +201,7 @@
                 NavigationMode="Cell"
                 SelectionMode="Single"
                 EditTapAction="OnDoubleTap"
+     
                 ColumnWidthMode="FitByCell"
                 ItemsSource="{Binding SettingsInverter.SellPriceWindowList}">
                 <datagrid:SfDataGrid.Columns>

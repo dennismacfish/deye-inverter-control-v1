@@ -166,12 +166,12 @@ namespace Settings
             }
         }
 
-        public int MinSellSOC
+        public float MinSellSOC
         {
-            get { return (int)Math.Round(minSellCapacity * 100f / capacity, 0); }
+            get { return (float)Math.Round(minSellCapacity * 100f / capacity, 1); }
             set
             {
-                MinSellCapacity = (int)Math.Round(value * capacity / 100f, 0);
+                MinSellCapacity = (float)Math.Round(value * capacity / 100f, 1);
             }
         }
 
@@ -188,12 +188,12 @@ namespace Settings
             }
         }
 
-        public int GridStartSOC
+        public float GridStartSOC
         {
-            get { return (int)Math.Round(gridStartCapacity * 100f / capacity, 0); }
+            get { return (float)Math.Round(gridStartCapacity * 100f / capacity, 1); }
             set
             {
-                GridStartCapacity = (int)Math.Round(value * capacity / 100f, 0);
+                GridStartCapacity = (float)Math.Round(value * capacity / 100f, 1);
             }
         }
 
@@ -209,12 +209,12 @@ namespace Settings
             }
         }
 
-        public int GridStopSOC
+        public float GridStopSOC
         {
-            get { return (int)Math.Round(gridStopCapacity * 100f / capacity, 0); }
+            get { return (float)Math.Round(gridStopCapacity * 100f / capacity, 1); }
             set
             {
-                GridStopCapacity = (int)Math.Round(value * capacity / 100f, 0);
+                GridStopCapacity = (float)Math.Round(value * capacity / 100f, 1);
             }
         }
 
