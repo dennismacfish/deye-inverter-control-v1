@@ -18,7 +18,7 @@
             <Grid
                 ColumnDefinitions="135, 90"
                 ColumnSpacing="10"
-                RowDefinitions="30, 30, 30, 30, 30, 30, 30, 30, 30"
+                RowDefinitions="30, 30, 30, 30, 30, 30, 30, 30, 30, 30"
                 RowSpacing="10">
 
                 <Label 
@@ -29,6 +29,7 @@
                     HorizontalTextAlignment="End"/>
 
                 <Entry
+                    ToolTipProperties.Text="This is the target minimum SOC% for any 24 hour period. When selling is enabled; and there is adequate solar power; and the load is similar to the forecast; the battery SOC% will not drop below this value"
                     Grid.Row="0"
                     Grid.Column="1"
                     ClearButtonVisibility="WhileEditing"
@@ -47,6 +48,7 @@
                     HorizontalTextAlignment="End"/>
 
                 <Entry
+                    ToolTipProperties.Text="Buying from the Grid is triggered when this battery SOC% is reached"
                     Grid.Row="1"
                     Grid.Column="1"
                     ClearButtonVisibility="WhileEditing"
@@ -65,6 +67,7 @@
                     HorizontalTextAlignment="End"/>
 
                 <Entry
+                    ToolTipProperties.Text="When Buying from the Grid has been triggered, buying will occur until this battery SOC% is reached"
                     Grid.Row="2"
                     Grid.Column="1"
                     ClearButtonVisibility="WhileEditing"
@@ -75,7 +78,8 @@
                     Text="{Binding SettingsInverter.GridStopSOC, Mode=TwoWay}"
                     TextColor="Black" />
 
-                <Label 
+                <Label
+                    ToolTipProperties.Text="The maximum power used to export to the Grid"
                     Text="Max Export Power:" 
                     Grid.Row="3"
                     Grid.Column="0" 
@@ -101,6 +105,7 @@
                     HorizontalTextAlignment="End"/>
 
                 <Entry
+                     ToolTipProperties.Text="Sell prices are grouped together by tollerance. This minimizes number of TOU changes, reducing wear on the inverter's EEPROMs"
                      Grid.Row="4"
                      Grid.Column="1"
                      ClearButtonVisibility="WhileEditing"
@@ -119,6 +124,7 @@
                     HorizontalTextAlignment="End"/>
 
                 <Entry
+                     ToolTipProperties.Text="Buy prices are grouped together by tollerance. This minimizes number of TOU changes, reducing wear on the inverter's EEPROMs"
                      Grid.Row="5"
                      Grid.Column="1"
                      ClearButtonVisibility="WhileEditing"
@@ -129,36 +135,58 @@
                      Text="{Binding SettingsInverter.BuyPriceTolerance, Mode=TwoWay}"
                      TextColor="Black" />
 
-                <Label Text="Auto Grid Buy:" 
+                <Label 
+                    Text="Sell Step Power W:" 
                     Grid.Row="6"
+                    Grid.Column="0" 
+                    VerticalTextAlignment="Center"
+                    HorizontalTextAlignment="End"/>
+
+                <Entry
+                     ToolTipProperties.Text="Selling power occurs in multiples of this value to reduce wear on the inverter's EEPROMs"
+                     Grid.Row="6"
+                     Grid.Column="1"
+                     ClearButtonVisibility="WhileEditing"
+                     MaxLength="5"
+                     Placeholder="Selling Step Power"
+                     HeightRequest="30"
+                     PlaceholderColor="Gray"
+                     Text="{Binding SettingsInverter.SellingStepPower, Mode=TwoWay}"
+                     TextColor="Black" />
+
+                <Label Text="Auto Grid Buy:" 
+                    Grid.Row="7"
                     Grid.Column="0"
                     HorizontalTextAlignment="End"
                     VerticalTextAlignment="Center"/>
                 <CheckBox
-                    Grid.Row="6"
+                    ToolTipProperties.Text="When checked, energy buy instructions are sent to the inverter. When NOT checked, the buy requests appear in the Plan, but are NOT implemented"
+                    Grid.Row="7"
                     Grid.Column="1"
                     IsChecked="{Binding SettingsInverter.UseAutoEnergyBuy, Mode=TwoWay}"
                     SemanticProperties.Description="Use automatic generation of Buy from Grid" />
 
                 <Label Text="Auto Grid Sell:" 
-                    Grid.Row="7"
+                    Grid.Row="8"
                     Grid.Column="0"
                     HorizontalTextAlignment="End"
                     VerticalTextAlignment="Center"/>
                 <CheckBox
-                    Grid.Row="7"
+                    ToolTipProperties.Text="When checked, energy sell instructions are sent to the inverter. When NOT checked, the sell requests appear in the Plan, but are NOT implemented"
+                    Grid.Row="8"
                     Grid.Column="1"
                     IsChecked="{Binding SettingsInverter.UseAutoEnergySell, Mode=TwoWay}"
                     SemanticProperties.Description="Use automatic generation of Sell to Grid" />
 
                 <Label Grid.Column="0"
-                    Grid.Row="8"
+                    Grid.Row="9"
                     VerticalTextAlignment="Center"
                     HorizontalTextAlignment="End"
                     Text="Price Forecast:" />
                 <inputs:SfComboBox
+                    ToolTipProperties.Text="Amber Electric provide three forecast price values (Low, Predicted and High). Here you choose which to use for buy / sell planning"
                     x:Name="comboBox"
-                    Grid.Row="8"
+                    Grid.Row="9"
                     Grid.Column="1"
                     DisplayMemberPath="Name"
                     ItemsSource="{Binding AdvancedPriceType}"
