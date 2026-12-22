@@ -79,7 +79,6 @@
                     TextColor="Black" />
 
                 <Label
-                    ToolTipProperties.Text="The maximum power used to export to the Grid"
                     Text="Max Export Power:" 
                     Grid.Row="3"
                     Grid.Column="0" 
@@ -87,6 +86,7 @@
                     HorizontalTextAlignment="End"/>
 
                 <Entry
+                     ToolTipProperties.Text="The maximum power used to export to the Grid"
                      Grid.Row="3"
                      Grid.Column="1"
                      ClearButtonVisibility="WhileEditing"
