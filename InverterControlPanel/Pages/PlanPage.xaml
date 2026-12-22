@@ -38,12 +38,34 @@
                         VerticalOptions="Center" />
                 </chart:SfCartesianChart.Title>
 
-                <chart:SfCartesianChart.XAxes>
-                    <chart:DateTimeAxis Interval="2" IntervalType="Minutes">
+                <chart:SfCartesianChart.XAxes  >
+                    
+                    <chart:DateTimeAxis 
+                        IntervalType="Hours"
+                        RangePadding="Round"
+                        MinorTicksPerInterval="5" 
+                                        EdgeLabelsDrawingMode="Center"  >
                         <chart:DateTimeAxis.LabelStyle>
-                            <chart:ChartAxisLabelStyle LabelFormat="hh:mm" />
+                            <chart:ChartAxisLabelStyle LabelFormat="hh:mm"
+                                                       LabelAlignment="Center" />
                         </chart:DateTimeAxis.LabelStyle>
+
+                        <!-- Bold, tall ticks directly above each label -->
+                        <chart:DateTimeAxis.MajorTickStyle>
+                            <chart:ChartAxisTickStyle TickSize="10"
+                                      StrokeWidth="2"
+                                      Stroke="#333333" />
+                        </chart:DateTimeAxis.MajorTickStyle>
+
+                        <!-- Short, subtle sub-ticks (every 15 mins) with no labels -->
+                        <chart:DateTimeAxis.MinorTickStyle>
+                            <chart:ChartAxisTickStyle TickSize="4"
+                                      StrokeWidth="1"
+                                      Stroke="#999999" />
+                        </chart:DateTimeAxis.MinorTickStyle>
                     </chart:DateTimeAxis>
+                    
+                    
                 </chart:SfCartesianChart.XAxes>
 
                 <chart:SfCartesianChart.YAxes>
