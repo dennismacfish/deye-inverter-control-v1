@@ -10,84 +10,88 @@
     <!--  xmlns:chart="clr-namespace:Syncfusion.Maui.Charts;assembly=Syncfusion.Maui.Charts"  -->
 
     <ScrollView x:DataType="model:MainPageModel">
-        <VerticalStackLayout Padding="0,0" Spacing="0">
-
-            <Label
-                SemanticProperties.HeadingLevel="Level1"
+        <Grid
+            ColumnDefinitions="5, Auto">
+            
+            <VerticalStackLayout Padding="0,0" Spacing="0"
+                Grid.Column="1">
+                
+                <Label
+                SemanticProperties.HeadingLevel="Level3"
                 Style="{StaticResource SubHeadline}"
                 Text="Inverter Status" />
-            <HorizontalStackLayout Padding="00,0" Spacing="0">
+                <HorizontalStackLayout Padding="00,0" Spacing="0">
 
-                <Grid
+                    <Grid
                     ColumnDefinitions="Auto, Auto, Auto"
                     ColumnSpacing="5"
-                    RowDefinitions="Auto, Auto,Auto">
-                    <gauge:SfRadialGauge
+                    RowDefinitions="Auto, Auto, Auto">
+                        <gauge:SfRadialGauge
                         x:Name="PVPowerGauge"
                         Grid.Row="0"
                         Grid.Column="0">
-                        <gauge:SfRadialGauge.Axes>
-                            <gauge:RadialAxis
+                            <gauge:SfRadialGauge.Axes>
+                                <gauge:RadialAxis
                                 Interval="1"
                                 LabelOffset="-0.1"
                                 Maximum="13"
                                 MinorTicksPerInterval="4"
                                 OffsetUnit="Factor"
                                 TickOffset="-0.05">
-                                <gauge:RadialAxis.Ranges>
-                                    <gauge:RadialRange
+                                    <gauge:RadialAxis.Ranges>
+                                        <gauge:RadialRange
                                         EndValue="13"
                                         EndWidth="7"
                                         Fill="Green"
                                         StartValue="0"
                                         StartWidth="7" />
-                                </gauge:RadialAxis.Ranges>
+                                    </gauge:RadialAxis.Ranges>
 
-                                <gauge:RadialAxis.Pointers>
-                                    <gauge:NeedlePointer
+                                    <gauge:RadialAxis.Pointers>
+                                        <gauge:NeedlePointer
                                         AnimationDuration="500"
                                         EnableAnimation="True"
                                         Value="{Binding InverterReading.PVTotalPowerKw}" />
-                                </gauge:RadialAxis.Pointers>
-                                <gauge:RadialAxis.Annotations>
-                                    <gauge:GaugeAnnotation
+                                    </gauge:RadialAxis.Pointers>
+                                    <gauge:RadialAxis.Annotations>
+                                        <gauge:GaugeAnnotation
                                         x:Name="annotation"
                                         DirectionUnit="Angle"
                                         DirectionValue="90"
                                         PositionFactor="0.6">
-                                        <gauge:GaugeAnnotation.Content>
-                                            <VerticalStackLayout MinimumWidthRequest="60">
-                                                <Label
+                                            <gauge:GaugeAnnotation.Content>
+                                                <VerticalStackLayout MinimumWidthRequest="60">
+                                                    <Label
                                                     FontAttributes="Bold"
                                                     FontSize="8"
                                                     HorizontalOptions="Center"
                                                     Text="{Binding InverterReading.PVTotalPowerKw, StringFormat='{0:F3}'}"
                                                     TextColor="Black"
                                                     VerticalOptions="End" />
-                                                <Label
+                                                    <Label
                                                     FontAttributes="Bold"
                                                     FontSize="8"
                                                     HorizontalOptions="Center"
                                                     Text="PV (kW)"
                                                     TextColor="Black"
                                                     VerticalOptions="End" />
-                                            </VerticalStackLayout>
+                                                </VerticalStackLayout>
 
-                                        </gauge:GaugeAnnotation.Content>
-                                    </gauge:GaugeAnnotation>
-                                </gauge:RadialAxis.Annotations>
-                            </gauge:RadialAxis>
-                        </gauge:SfRadialGauge.Axes>
-                    </gauge:SfRadialGauge>
+                                            </gauge:GaugeAnnotation.Content>
+                                        </gauge:GaugeAnnotation>
+                                    </gauge:RadialAxis.Annotations>
+                                </gauge:RadialAxis>
+                            </gauge:SfRadialGauge.Axes>
+                        </gauge:SfRadialGauge>
 
-                    <gauge:SfRadialGauge
+                        <gauge:SfRadialGauge
                         x:Name="GridPowerGauge"
                         Grid.Row="0"
                         Grid.Column="1">
 
-                        <gauge:SfRadialGauge.Axes>
+                            <gauge:SfRadialGauge.Axes>
 
-                            <gauge:RadialAxis
+                                <gauge:RadialAxis
                                 Interval="2"
                                 LabelOffset="-0.1"
                                 Maximum="11"
@@ -96,60 +100,60 @@
                                 OffsetUnit="Factor"
                                 TickOffset="0">
 
-                                <gauge:RadialAxis.Ranges>
-                                    <gauge:RadialRange
+                                    <gauge:RadialAxis.Ranges>
+                                        <gauge:RadialRange
                                         EndValue="0.5"
                                         EndWidth="7"
                                         Fill="Green"
                                         StartValue="-11"
                                         StartWidth="7" />
-                                    <gauge:RadialRange
+                                        <gauge:RadialRange
                                         EndValue="11"
                                         EndWidth="7"
                                         Fill="Red"
                                         StartValue="0.5"
                                         StartWidth="7" />
-                                </gauge:RadialAxis.Ranges>
+                                    </gauge:RadialAxis.Ranges>
 
-                                <gauge:RadialAxis.Pointers>
-                                    <gauge:NeedlePointer
+                                    <gauge:RadialAxis.Pointers>
+                                        <gauge:NeedlePointer
                                         AnimationDuration="500"
                                         EnableAnimation="True"
                                         Value="{Binding InverterReading.GridPower}" />
-                                </gauge:RadialAxis.Pointers>
+                                    </gauge:RadialAxis.Pointers>
 
-                                <gauge:RadialAxis.Annotations>
-                                    <gauge:GaugeAnnotation
+                                    <gauge:RadialAxis.Annotations>
+                                        <gauge:GaugeAnnotation
                                         DirectionUnit="Angle"
                                         DirectionValue="90"
                                         PositionFactor="0.6">
-                                        <gauge:GaugeAnnotation.Content>
-                                            <VerticalStackLayout MinimumWidthRequest="60">
-                                                <Label
+                                            <gauge:GaugeAnnotation.Content>
+                                                <VerticalStackLayout MinimumWidthRequest="60">
+                                                    <Label
                                                     FontAttributes="Bold"
                                                     FontSize="8"
                                                     HorizontalOptions="Center"
                                                     Text="{Binding InverterReading.GridPower, StringFormat='{0:F3}'}"
                                                     TextColor="Black"
                                                     VerticalOptions="End" />
-                                                <Label
+                                                    <Label
                                                     FontAttributes="Bold"
                                                     FontSize="8"
                                                     HorizontalOptions="Center"
                                                     Text="Grid (kW)"
                                                     TextColor="Black"
                                                     VerticalOptions="End" />
-                                            </VerticalStackLayout>
-                                        </gauge:GaugeAnnotation.Content>
-                                    </gauge:GaugeAnnotation>
-                                </gauge:RadialAxis.Annotations>
+                                                </VerticalStackLayout>
+                                            </gauge:GaugeAnnotation.Content>
+                                        </gauge:GaugeAnnotation>
+                                    </gauge:RadialAxis.Annotations>
 
-                            </gauge:RadialAxis>
+                                </gauge:RadialAxis>
 
-                        </gauge:SfRadialGauge.Axes>
+                            </gauge:SfRadialGauge.Axes>
 
-                    </gauge:SfRadialGauge>
-<!--
+                        </gauge:SfRadialGauge>
+                        <!--
                     <gauge:SfRadialGauge
                         x:Name="BatteryPowerGauge"
                         Grid.Row="1"
@@ -215,14 +219,14 @@
 
                     </gauge:SfRadialGauge>
 -->
-                    <gauge:SfRadialGauge
+                        <gauge:SfRadialGauge
                         x:Name="BatteryPowerGauge2"
                         Grid.Row="1"
                         Grid.Column="0">
 
-                        <gauge:SfRadialGauge.Axes>
+                            <gauge:SfRadialGauge.Axes>
 
-                            <gauge:RadialAxis
+                                <gauge:RadialAxis
                                 Interval="10"
                                 LabelOffset="-0.1"
                                 LabelPosition="Outside"
@@ -233,32 +237,32 @@
                                 ShowAxisLine="False"
                                 TickPosition="Outside">
 
-                                <gauge:RadialAxis.Ranges>
-                                    <gauge:RadialRange
+                                    <gauge:RadialAxis.Ranges>
+                                        <gauge:RadialRange
                                         EndValue="20"
                                         EndWidth="0.07"
                                         Fill="Red"
                                         StartValue="0"
                                         StartWidth="0.07"
                                         WidthUnit="Factor" />
-                                    <gauge:RadialRange
+                                        <gauge:RadialRange
                                         EndValue="45"
                                         EndWidth="0.07"
                                         Fill="Yellow"
                                         StartValue="20"
                                         StartWidth="0.07"
                                         WidthUnit="Factor" />
-                                    <gauge:RadialRange
+                                        <gauge:RadialRange
                                         EndValue="100"
                                         EndWidth="0.07"
                                         Fill="Green"
                                         StartValue="45"
                                         StartWidth="0.07"
                                         WidthUnit="Factor" />
-                                </gauge:RadialAxis.Ranges>
+                                    </gauge:RadialAxis.Ranges>
 
-                                <gauge:RadialAxis.Pointers>
-                                    <gauge:ShapePointer
+                                    <gauge:RadialAxis.Pointers>
+                                        <gauge:ShapePointer
                                         AnimationDuration="500"
                                         EnableAnimation="True"
                                         Fill="Red"
@@ -269,22 +273,22 @@
                                         Offset="-28"
                                         Value="{Binding InverterReading.InvSOC}" />
 
-                                </gauge:RadialAxis.Pointers>
+                                    </gauge:RadialAxis.Pointers>
 
-                                <gauge:RadialAxis.Annotations>
-                                    <gauge:GaugeAnnotation
+                                    <gauge:RadialAxis.Annotations>
+                                        <gauge:GaugeAnnotation
                                         DirectionUnit="Angle"
                                         DirectionValue="90"
                                         PositionFactor="0.6">
-                                        <gauge:GaugeAnnotation.Content>
-                                            <VerticalStackLayout MinimumWidthRequest="70" />
-                                        </gauge:GaugeAnnotation.Content>
-                                    </gauge:GaugeAnnotation>
-                                </gauge:RadialAxis.Annotations>
+                                            <gauge:GaugeAnnotation.Content>
+                                                <VerticalStackLayout MinimumWidthRequest="70" />
+                                            </gauge:GaugeAnnotation.Content>
+                                        </gauge:GaugeAnnotation>
+                                    </gauge:RadialAxis.Annotations>
 
-                            </gauge:RadialAxis>
+                                </gauge:RadialAxis>
 
-                            <gauge:RadialAxis
+                                <gauge:RadialAxis
                                 Interval="2"
                                 LabelOffset="-0.1"
                                 Maximum="11"
@@ -293,31 +297,31 @@
                                 OffsetUnit="Factor"
                                 RadiusFactor="0.64"
                                 ShowAxisLine="False">
-                                
-                                <gauge:RadialAxis.Pointers>
-                                    <gauge:NeedlePointer
+
+                                    <gauge:RadialAxis.Pointers>
+                                        <gauge:NeedlePointer
                                         AnimationDuration="500"
                                         EnableAnimation="True"
                                         NeedleLength=".6"
                                         NeedleLengthUnit="Factor"
                                         Value="{Binding InverterReading.InvBatPowerKw}" />
-                                </gauge:RadialAxis.Pointers>
+                                    </gauge:RadialAxis.Pointers>
 
-                                <gauge:RadialAxis.Annotations>
-                                    <gauge:GaugeAnnotation
+                                    <gauge:RadialAxis.Annotations>
+                                        <gauge:GaugeAnnotation
                                         DirectionUnit="Angle"
                                         DirectionValue="90"
                                         PositionFactor="0.6">
-                                        <gauge:GaugeAnnotation.Content>
-                                            <VerticalStackLayout MinimumWidthRequest="60">
-                                                <Label
+                                            <gauge:GaugeAnnotation.Content>
+                                                <VerticalStackLayout MinimumWidthRequest="60">
+                                                    <Label
                                                     FontAttributes="Bold"
                                                     FontSize="8"
                                                     HorizontalOptions="Center"
                                                     Text="Battery"
                                                     TextColor="Black"
                                                     VerticalOptions="End" />
-                                                <Label
+                                                    <Label
                                                     FontAttributes="Bold"
                                                     FontSize="8"
                                                     HorizontalOptions="Center"
@@ -326,7 +330,7 @@
                                                     TranslationY="8"
                                                     VerticalOptions="End" />
 
-                                                <Label
+                                                    <Label
                                                     FontAttributes="Bold"
                                                     FontSize="10"
                                                     HorizontalOptions="Center"
@@ -335,18 +339,18 @@
                                                     TranslationY="8"
                                                     VerticalOptions="Start" />
 
-                                            </VerticalStackLayout>
-                                        </gauge:GaugeAnnotation.Content>
-                                    </gauge:GaugeAnnotation>
-                                </gauge:RadialAxis.Annotations>
+                                                </VerticalStackLayout>
+                                            </gauge:GaugeAnnotation.Content>
+                                        </gauge:GaugeAnnotation>
+                                    </gauge:RadialAxis.Annotations>
 
-                            </gauge:RadialAxis>
+                                </gauge:RadialAxis>
 
-                        </gauge:SfRadialGauge.Axes>
+                            </gauge:SfRadialGauge.Axes>
 
-                    </gauge:SfRadialGauge>
+                        </gauge:SfRadialGauge>
 
-<!--
+                        <!--
                     <gauge:SfRadialGauge
                         x:Name="BatterySOC"
                         Grid.Row="1"
@@ -416,14 +420,14 @@
 
                     </gauge:SfRadialGauge>
 -->
-                    <gauge:SfRadialGauge
+                        <gauge:SfRadialGauge
                         x:Name="Load"
                         Grid.Row="1"
                         Grid.Column="1">
 
-                        <gauge:SfRadialGauge.Axes>
+                            <gauge:SfRadialGauge.Axes>
 
-                            <gauge:RadialAxis
+                                <gauge:RadialAxis
                                 Interval="1"
                                 LabelOffset="-0.1"
                                 Maximum="11"
@@ -431,386 +435,402 @@
                                 MinorTicksPerInterval="9"
                                 OffsetUnit="Factor">
 
-                                <gauge:RadialAxis.Ranges>
-                                    <gauge:RadialRange
+                                    <gauge:RadialAxis.Ranges>
+                                        <gauge:RadialRange
                                         EndValue="11"
                                         Fill="Yellow"
                                         StartValue="0" />
 
-                                </gauge:RadialAxis.Ranges>
+                                    </gauge:RadialAxis.Ranges>
 
-                                <gauge:RadialAxis.Pointers>
-                                    <gauge:NeedlePointer
+                                    <gauge:RadialAxis.Pointers>
+                                        <gauge:NeedlePointer
                                         AnimationDuration="500"
                                         EnableAnimation="True"
                                         Value="{Binding InverterReading.LoadUPSPower}" />
-                                </gauge:RadialAxis.Pointers>
+                                    </gauge:RadialAxis.Pointers>
 
-                                <gauge:RadialAxis.Annotations>
-                                    <gauge:GaugeAnnotation
+                                    <gauge:RadialAxis.Annotations>
+                                        <gauge:GaugeAnnotation
                                         DirectionUnit="Angle"
                                         DirectionValue="90"
                                         PositionFactor="0.6">
-                                        <gauge:GaugeAnnotation.Content>
-                                            <VerticalStackLayout MinimumWidthRequest="70">
-                                                <Label
+                                            <gauge:GaugeAnnotation.Content>
+                                                <VerticalStackLayout MinimumWidthRequest="70">
+                                                    <Label
                                                     FontAttributes="Bold"
                                                     FontSize="8"
                                                     HorizontalOptions="Center"
                                                     Text="{Binding InverterReading.LoadUPSPower, StringFormat='{0:F3}'}"
                                                     TextColor="Black"
                                                     VerticalOptions="End" />
-                                                <Label
+                                                    <Label
                                                     FontAttributes="Bold"
                                                     FontSize="8"
                                                     HorizontalOptions="Center"
                                                     Text="Load (Kw)"
                                                     TextColor="Black"
                                                     VerticalOptions="End" />
-                                            </VerticalStackLayout>
-                                        </gauge:GaugeAnnotation.Content>
-                                    </gauge:GaugeAnnotation>
-                                </gauge:RadialAxis.Annotations>
+                                                </VerticalStackLayout>
+                                            </gauge:GaugeAnnotation.Content>
+                                        </gauge:GaugeAnnotation>
+                                    </gauge:RadialAxis.Annotations>
 
-                            </gauge:RadialAxis>
+                                </gauge:RadialAxis>
 
-                        </gauge:SfRadialGauge.Axes>
+                            </gauge:SfRadialGauge.Axes>
 
-                    </gauge:SfRadialGauge>
+                        </gauge:SfRadialGauge>
 
-                    <Grid
+                        <Grid
                         Grid.Row="2"
                         Grid.Column="2"
                         ColumnDefinitions="70, 80"
                         ColumnSpacing="10"
                         RowDefinitions="50, 20, 20">
-                        <Label Grid.Row="1" Text="Feed-In:" HorizontalTextAlignment="End" />
-                        <Label
+                            <Label Grid.Row="1" Text="Feed-In:" HorizontalTextAlignment="End" />
+                            <Label
                             Grid.Row="1"
                             Grid.Column="1"
                             Text="{Binding ActualSellPrice, StringFormat='{0:F2}¢', TargetNullValue='N/A'}">
-                            <Label.Triggers>
-                                <DataTrigger TargetType="Label"
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label"
                                      Binding="{Binding SellPriceNegative}"
                                      Value="True">
-                                    <Setter Property="TextColor" Value="Red" />
-                                </DataTrigger>
-                                <DataTrigger TargetType="Label"
+                                        <Setter Property="TextColor" Value="Red" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label"
                                      Binding="{Binding SellPriceNegative}"
                                      Value="False">
-                                    <Setter Property="TextColor" Value="Black" />
-                                </DataTrigger>
-                            </Label.Triggers>
+                                        <Setter Property="TextColor" Value="Black" />
+                                    </DataTrigger>
+                                </Label.Triggers>
 
-                        </Label>
-                        <Label Grid.Row="2" Text="Buy:" HorizontalTextAlignment="End"/>
-                        <Label
+                            </Label>
+                            <Label Grid.Row="2" Text="Buy:" HorizontalTextAlignment="End"/>
+                            <Label
                             Grid.Row="2"
                             Grid.Column="1"
                             Text="{Binding ActualBuyPrice, StringFormat='{0:F2}¢', TargetNullValue='N/A'}" />
-                    </Grid>
+                        </Grid>
 
 
-                    <chart:SfCircularChart
-                        Grid.Row="2"
-                        Grid.Column="0"
-                        HeightRequest="180"
-                        WidthRequest="180">
+                        <chart:SfCircularChart
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            HeightRequest="180"
+                            WidthRequest="180"
+                            >
 
-                        <!--  Chart Title  -->
-                        <chart:SfCircularChart.Title>
-                            <Label
+                            <!--  Chart Title  -->
+                            <chart:SfCircularChart.Title>
+                                <Label
                                 FontAttributes="Bold"
                                 FontSize="11"
                                 HorizontalOptions="Center"
                                 Text="Energy Sources (kWh)" />
-                        </chart:SfCircularChart.Title>
+                            </chart:SfCircularChart.Title>
 
-                        <!--  Legend Configuration  -->
-                        <chart:SfCircularChart.Legend>
-                            <chart:ChartLegend Placement="Bottom" />
-                        </chart:SfCircularChart.Legend>
+                            <!--  Legend Configuration  -->
+                            <chart:SfCircularChart.Legend>
+                                <chart:ChartLegend Placement="Bottom" />
+                            </chart:SfCircularChart.Legend>
 
-                        <!--  Pie Series Data Binding  -->
-                        <chart:SfCircularChart.Series>
-                            <chart:DoughnutSeries
+
+
+                            <!--  Pie Series Data Binding  -->
+                            <chart:SfCircularChart.Series>
+                                <chart:DoughnutSeries
+                                 Radius="0.75"
                                 InnerRadius="0.8"
                                 ItemsSource="{Binding ProductionValues}"
                                 PointColorPath="SegmentColor"
                                 ShowDataLabels="True"
                                 XBindingPath="Name"
                                 YBindingPath="CurrentValue">
-                                <chart:DoughnutSeries.DataLabelSettings>
-                                    <chart:CircularDataLabelSettings LabelPosition="Outside">
-                                        <chart:CircularDataLabelSettings.LabelStyle>
-                                            <chart:ChartDataLabelStyle FontAttributes="None" FontSize="9" />
-                                        </chart:CircularDataLabelSettings.LabelStyle>
-                                    </chart:CircularDataLabelSettings>
-                                </chart:DoughnutSeries.DataLabelSettings>
-                            </chart:DoughnutSeries>
-                        </chart:SfCircularChart.Series>
+                                    <chart:DoughnutSeries.DataLabelSettings>
+                                        <chart:CircularDataLabelSettings LabelPosition="Outside"
+                                                                     SmartLabelAlignment="Shift">
+                                            <chart:CircularDataLabelSettings.LabelStyle>
+                                                <chart:ChartDataLabelStyle FontAttributes="None" FontSize="9" LabelFormat="0.0" />
+                                            </chart:CircularDataLabelSettings.LabelStyle>
 
-                    </chart:SfCircularChart>
+                                        </chart:CircularDataLabelSettings>
+                                    </chart:DoughnutSeries.DataLabelSettings>
+                                </chart:DoughnutSeries>
+                            </chart:SfCircularChart.Series>
 
-                    <chart:SfCircularChart
+                        </chart:SfCircularChart>
+
+                        <chart:SfCircularChart
                         Grid.Row="2"
                         Grid.Column="1"
                         HeightRequest="180"
                         WidthRequest="180">
 
-                        <!--  Chart Title  -->
-                        <chart:SfCircularChart.Title>
-                            <Label
+                            <!--  Chart Title  -->
+                            <chart:SfCircularChart.Title>
+                                <Label
                                 FontAttributes="Bold"
                                 FontSize="11"
                                 HorizontalOptions="Center"
                                 Text="Energy Consumers (kWh)" />
-                        </chart:SfCircularChart.Title>
+                            </chart:SfCircularChart.Title>
 
-                        <!--  Legend Configuration  -->
-                        <chart:SfCircularChart.Legend>
-                            <chart:ChartLegend Placement="Bottom" />
-                        </chart:SfCircularChart.Legend>
+                            <!--  Legend Configuration  -->
+                            <chart:SfCircularChart.Legend>
+                                <chart:ChartLegend Placement="Bottom" />
+                            </chart:SfCircularChart.Legend>
 
-                        <!--  Pie Series Data Binding  -->
-                        <chart:SfCircularChart.Series>
-                            <chart:DoughnutSeries
+                            <!--  Pie Series Data Binding  -->
+                            <chart:SfCircularChart.Series>
+                                <chart:DoughnutSeries
+                                Radius="0.75"
                                 InnerRadius="0.8"
                                 ItemsSource="{Binding ConsumptionValues}"
                                 PointColorPath="SegmentColor"
                                 ShowDataLabels="True"
                                 XBindingPath="Name"
                                 YBindingPath="CurrentValue">
-                                <chart:DoughnutSeries.DataLabelSettings>
-                                    <chart:CircularDataLabelSettings LabelPosition="Outside">
-                                        <chart:CircularDataLabelSettings.LabelStyle>
-                                            <chart:ChartDataLabelStyle FontAttributes="None" FontSize="9" />
-                                        </chart:CircularDataLabelSettings.LabelStyle>
-                                    </chart:CircularDataLabelSettings>
-                                </chart:DoughnutSeries.DataLabelSettings>
-                            </chart:DoughnutSeries>
-                        </chart:SfCircularChart.Series>
+                                    <chart:DoughnutSeries.DataLabelSettings>
+                                        <chart:CircularDataLabelSettings LabelPosition="Outside" 
+                                            SmartLabelAlignment="None">
+                                            <chart:CircularDataLabelSettings.LabelStyle>
+                                                <chart:ChartDataLabelStyle FontAttributes="None" FontSize="9" LabelFormat="0.0" />
+                                            </chart:CircularDataLabelSettings.LabelStyle>
 
-                    </chart:SfCircularChart>
+                                        </chart:CircularDataLabelSettings>
+                                    </chart:DoughnutSeries.DataLabelSettings>
+                                </chart:DoughnutSeries>
+                            </chart:SfCircularChart.Series>
 
-
-                </Grid>
-
-
-                <Grid HeightRequest="300" WidthRequest="350" />
+                        </chart:SfCircularChart>
 
 
-            </HorizontalStackLayout>
+                    </Grid>
 
-            <Grid
-                ColumnDefinitions="170, 80, 110, 80, 110, 80"
+
+                    <Grid HeightRequest="300" WidthRequest="350" />
+
+
+                </HorizontalStackLayout>
+
+                <Grid
+                ColumnDefinitions="110, 60, 110, 40, 110, 80"
                 ColumnSpacing="10"
-                RowDefinitions="30, 30, 30, 30, 30, 30">
-                <Label
+                RowDefinitions="30, 30, 30, 30, 30, 30, 30">
+                    <Label
+                        Grid.Row="1"
                     Grid.Column="0"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="Grid Power:" />
-                <Label
+                    <Label
+                        Grid.Row="1"
                     Grid.Column="1"
                     FontSize="12"
                     Text="{Binding InverterReading.GridPower, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="1"
+                    <Label
+                    Grid.Row="2"
                     Grid.Column="0"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="PV String 1 Power:" />
-                <Label
-                    Grid.Row="1"
+                    <Label
+                    Grid.Row="2"
                     Grid.Column="1"
                     FontSize="12"
                     Text="{Binding InverterReading.PV1Power, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="2"
+                    <Label
+                    Grid.Row="3"
                     Grid.Column="0"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="PV String 2 Power:" />
-                <Label
-                    Grid.Row="2"
+                    <Label
+                    Grid.Row="3"
                     Grid.Column="1"
                     FontSize="12"
                     Text="{Binding InverterReading.PV2Power, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="3"
+                    <Label
+                    Grid.Row="4"
                     Grid.Column="0"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="PV String 3 Power:" />
-                <Label
-                    Grid.Row="3"
+                    <Label
+                    Grid.Row="4"
                     Grid.Column="1"
                     FontSize="12"
                     Text="{Binding InverterReading.PV3Power, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="4"
+                    <Label
+                    Grid.Row="5"
                     Grid.Column="0"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="PV Total Power:" />
-                <Label
-                    Grid.Row="4"
+                    <Label
+                    Grid.Row="5"
                     Grid.Column="1"
                     FontSize="12"
                     Text="{Binding InverterReading.PVTotalPower, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="5"
+                    <Label
+                    Grid.Row="6"
                     Grid.Column="0"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="Day Production:" />
-                <Label
-                    Grid.Row="5"
+                    <Label
+                    Grid.Row="6"
                     Grid.Column="1"
                     FontSize="12"
                     Text="{Binding InverterReading.DayProduction, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
+                    <Label
+                        Grid.Row="1"
                     Grid.Column="2"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="Day Import:" />
-                <Label
+                    <Label
+                        Grid.Row="1"
                     Grid.Column="3"
                     FontSize="12"
                     Text="{Binding InverterReading.DayImport, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="1"
+                    <Label
+                    Grid.Row="2"
                     Grid.Column="2"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="Day Export:" />
-                <Label
-                    Grid.Row="1"
+                    <Label
+                    Grid.Row="2"
                     Grid.Column="3"
                     FontSize="12"
                     Text="{Binding InverterReading.DayExport, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="2"
+                    <Label
+                    Grid.Row="3"
                     Grid.Column="2"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="Day Charge:" />
-                <Label
-                    Grid.Row="2"
+                    <Label
+                    Grid.Row="3"
                     Grid.Column="3"
                     FontSize="12"
                     Text="{Binding InverterReading.DayCharge, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="3"
+                    <Label
+                    Grid.Row="4"
                     Grid.Column="2"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="Day Discharge:" />
-                <Label
-                    Grid.Row="3"
+                    <Label
+                    Grid.Row="4"
                     Grid.Column="3"
                     FontSize="12"
                     Text="{Binding InverterReading.DayDischarge, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="4"
+                    <Label
+                    Grid.Row="5"
                     Grid.Column="2"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="Day Consumption:" />
-                <Label
-                    Grid.Row="4"
+                    <Label
+                    Grid.Row="5"
                     Grid.Column="3"
                     FontSize="12"
                     Text="{Binding InverterReading.DayConsumption, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
+                    <Label
+                        Grid.Row="1"
                     Grid.Column="4"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="Battery Voltage:" />
-                <Label
+                    <Label
+                        Grid.Row="1"
                     Grid.Column="5"
                     FontSize="12"
                     Text="{Binding InverterReading.InvBatV, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="1"
+                    <Label
+                    Grid.Row="2"
                     Grid.Column="4"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="Battery Power:" />
-                <Label
-                    Grid.Row="1"
+                    <Label
+                    Grid.Row="2"
                     Grid.Column="5"
                     FontSize="12"
                     Text="{Binding InverterReading.InvBatPower, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="2"
+                    <Label
+                    Grid.Row="3"
                     Grid.Column="4"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="Battery SOC:" />
-                <Label
-                    Grid.Row="2"
+                    <Label
+                    Grid.Row="3"
                     Grid.Column="5"
                     FontSize="12"
                     Text="{Binding InverterReading.InvSOC, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="3"
+                    <Label
+                    Grid.Row="4"
                     Grid.Column="4"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="Load Power:" />
-                <Label
-                    Grid.Row="3"
+                    <Label
+                    Grid.Row="4"
                     Grid.Column="5"
                     FontSize="12"
                     Text="{Binding InverterReading.LoadUPSPower, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
 
-                <Label
-                    Grid.Row="4"
+                    <Label
+                    Grid.Row="5"
                     Grid.Column="4"
                     FontAttributes="Bold"
                     FontSize="12"
                     HorizontalOptions="End"
                     Text="Solar F'cast Factor:" />
-                <Label
-                    Grid.Row="4"
+                    <Label
+                    Grid.Row="5"
                     Grid.Column="5"
                     FontSize="12"
                     Text="{Binding InverterReading.CurrentSolarForecastFactor, StringFormat='{0:F2}'}" />
 
-            </Grid>
+                </Grid>
 
-        </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Grid>
     </ScrollView>
 
 </ContentPage>
