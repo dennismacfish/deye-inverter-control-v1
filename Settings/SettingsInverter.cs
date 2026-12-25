@@ -43,14 +43,18 @@ namespace Settings
         public float buyPriceTolerance;
 
         // Use the strategy module to auto sell energy to the grid
+        [JsonInclude]
         public bool useAutoEnergySell { get; internal set; } = true;
         // Use the strategy module to auto buy energy from the grid
+        [JsonInclude]
         public bool useAutoEnergyBuy { get; internal set; } = false;
 
         // The number of contiguous 5 minute intervals that are compared between forecast and current day actual
         // to calculate a moderation factor to be applied to the forecast
+        [JsonInclude]
         public int solarModerationIntervals { get; internal set; } = 12;
         // Forecast values below this threshold are not used for moderation
+        [JsonInclude]
         public int solarModerationThresholdPower { get; internal set; } = 100;
 
         [JsonInclude]
@@ -410,7 +414,7 @@ namespace Settings
             SellPriceTolerance = raw.sellPriceTolerance;
             BuyPriceTolerance = raw.buyPriceTolerance;
 
-            useAutoEnergySell = raw.useAutoEnergySell;
+            UseAutoEnergySell = raw.useAutoEnergySell;
             UseAutoEnergyBuy = raw.useAutoEnergyBuy;
             SolarModerationIntervals = raw.solarModerationIntervals;
             SolarModerationThresholdPower = raw.solarModerationThresholdPower;
