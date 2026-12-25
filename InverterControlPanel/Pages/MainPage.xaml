@@ -11,7 +11,7 @@
 
     <ScrollView x:DataType="model:MainPageModel">
         <Grid
-            ColumnDefinitions="5, Auto">
+            ColumnDefinitions="10, Auto">
             
             <VerticalStackLayout Padding="0,0" Spacing="0"
                 Grid.Column="1">
@@ -541,8 +541,8 @@
                             <!--  Pie Series Data Binding  -->
                             <chart:SfCircularChart.Series>
                                 <chart:DoughnutSeries
-                                 Radius="0.75"
-                                InnerRadius="0.8"
+                                 Radius="0.6"
+                                InnerRadius="0.77"
                                 ItemsSource="{Binding ProductionValues}"
                                 PointColorPath="SegmentColor"
                                 ShowDataLabels="True"
@@ -552,7 +552,7 @@
                                         <chart:CircularDataLabelSettings LabelPosition="Outside"
                                                                      SmartLabelAlignment="Shift">
                                             <chart:CircularDataLabelSettings.LabelStyle>
-                                                <chart:ChartDataLabelStyle FontAttributes="None" FontSize="9" LabelFormat="0.0" />
+                                                <chart:ChartDataLabelStyle FontAttributes="None" FontSize="8.5" LabelFormat="0.0" />
                                             </chart:CircularDataLabelSettings.LabelStyle>
 
                                         </chart:CircularDataLabelSettings>
@@ -585,8 +585,8 @@
                             <!--  Pie Series Data Binding  -->
                             <chart:SfCircularChart.Series>
                                 <chart:DoughnutSeries
-                                Radius="0.75"
-                                InnerRadius="0.8"
+                                Radius="0.6"
+                                InnerRadius="0.77"
                                 ItemsSource="{Binding ConsumptionValues}"
                                 PointColorPath="SegmentColor"
                                 ShowDataLabels="True"
@@ -596,7 +596,7 @@
                                         <chart:CircularDataLabelSettings LabelPosition="Outside" 
                                             SmartLabelAlignment="None">
                                             <chart:CircularDataLabelSettings.LabelStyle>
-                                                <chart:ChartDataLabelStyle FontAttributes="None" FontSize="9" LabelFormat="0.0" />
+                                                <chart:ChartDataLabelStyle FontAttributes="None" FontSize="8.5" LabelFormat="0.0" />
                                             </chart:CircularDataLabelSettings.LabelStyle>
 
                                         </chart:CircularDataLabelSettings>

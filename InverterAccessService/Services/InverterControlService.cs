@@ -19,10 +19,6 @@ namespace InverterAccessService.Services
         // Initial state detected at startup - records initial manual state
         private bool _energySellOn = true;
 
-        // Indicates when this service has disabled Solar Sell due to negative Feed-In Price
-        private bool _solarSellWasDisabledForPrice = false;
-
-        private bool _solarSellAutoOn = true;
         private float _minFeedInTarrif = 0.001f; // Default - Allow feed-in for any price above zero
 
         private SettingsTimeOfUse_Modbus? _currentTouSettings;
@@ -87,18 +83,28 @@ namespace InverterAccessService.Services
 
         private async Task StartProcessingAsync(CancellationToken stoppingToken)
         {
+            double nextRunMinute = 0.0;
             while (!stoppingToken.IsCancellationRequested)
             {
+                int dayMinute = (((int)DateTime.Now.TimeOfDay.TotalMinutes) / 5) * 5;
+
                 logger.LogInformation("InverterControlService - Checking Plan");
                 _currentTouSettings = await GetCurrentInverterControlAsync();
 
-                bool? lowFeedinPrice = await CheckForLowFeedinPriceAsync();
+                bool? lowFeedinPrice;
+                float? price;
+                (lowFeedinPrice, price) = await CheckForLowFeedinPriceAsync();
                 if (lowFeedinPrice is null)
                 {
                     await Task.Delay(10000, stoppingToken);
                     continue;
                 }
-
+                if (lowFeedinPrice.Value)
+                {
+                    logger.LogInformation($"InverterControlService - Feed-In price is too low {price}", -price);
+                    await Task.Delay(30000, stoppingToken);
+                    continue;
+                }
                 
                 if (_settingsService.SettingsInverter.UseAutoEnergyBuy)
                 {
@@ -120,25 +126,21 @@ namespace InverterAccessService.Services
 
                 autoSell = _settingsService.SettingsInverter.UseAutoEnergySell;
 
-                bool success = false;
-                
                 if (_currentTouSettings != null && UseBuyOrSell)
                 {
-                    success = await ManageInverterEnergyBuySellAsync(lowFeedinPrice.Value, stoppingToken); 
+                    if (nextRunMinute <= DateTime.Now.TimeOfDay.TotalMinutes)
+                    {
+                        await ManageInverterEnergyBuySellAsync(lowFeedinPrice.Value, stoppingToken);
+                        nextRunMinute = dayMinute + 5.5;
+                    }
                 }
 
-                int dayMinute = (((int)DateTime.Now.TimeOfDay.TotalMinutes) / 5) * 5;
-                double nextRunMinute = dayMinute + 5.5;
-                double delay = (nextRunMinute - DateTime.Now.TimeOfDay.TotalMinutes) * 60000;
-                if (success)
-                {
-                    if (delay > 0.0)
-                        await Task.Delay((int)delay, stoppingToken);
-                }
-                else
-                {
+                double secondsToNextRun = nextRunMinute * 60 - DateTime.Now.TimeOfDay.TotalSeconds;
+                // Checks for low price every 10 seconds
+                if (secondsToNextRun > 10)
                     await Task.Delay(10000, stoppingToken);
-                }
+                else
+                    await Task.Delay((int)(secondsToNextRun * 1000.0), stoppingToken);
             }
         }
 
@@ -224,13 +226,13 @@ namespace InverterAccessService.Services
             return normalizedPower;
         }
 
-        private async Task<bool?> CheckForLowFeedinPriceAsync()
+        private async Task<(bool?, float?)> CheckForLowFeedinPriceAsync()
         {
             await _amberPriceService.AmberUtilities.ReadingInterval_Price_Ready.Task;
             currentPrices = _amberPriceService.GetCurrentPriceRecord();
 
             if (currentPrices is null)
-                return null;
+                return (null, null);
 
             // Note - Amber Feed-In is negative when you are paid for Feed-IN
             // positive if you are charged for Feed-In
@@ -239,20 +241,18 @@ namespace InverterAccessService.Services
                 if (_energySellOn)
                 {
                     await TurnOffSellAsync();
-                    _solarSellWasDisabledForPrice = true;
                     logger.LogInformation("InverterControlService.CheckForLowFeedinPriceAsync - >>>>>> Solar Sell OFF for acceptable Feed-In");
                 }
-                return true;
+                return (true, -currentPrices.ActualSellPrice);
             }
             else
             {
                 if (!_energySellOn)
                 {
                     await TurnOnSellAsync();
-                    _solarSellWasDisabledForPrice = false;
                     logger.LogInformation("InverterControlService.CheckForLowFeedinPriceAsync - >>>>>> Solar Sell ON for acceptable Feed-In");
                 }
-                return false;
+                return (false, -currentPrices.ActualSellPrice);
             }
         }
 
@@ -260,7 +260,14 @@ namespace InverterAccessService.Services
         {
             SettingsTimeOfUse_Modbus touSettings = _currentTouSettings!.CreateCopy();
             touSettings.SystemWorkMode = TaranisInterfaces.DeyeSystemWorkMode.ZeroExportToLoad;
+
+            // Turn off selling of energy surplus at full charge
             touSettings.SolarSellEnabled = false;
+
+            // Turn of any current battery sell activities
+            for (int i = 0; i < touSettings.TimePeriods.Length; i++)
+                touSettings.TimePeriods[i].Sell = false;
+
             await _queryInverterService.SetCurrentInverterTOUAsync(touSettings);
             _currentTouSettings = touSettings;
             _energySellOn = false;
