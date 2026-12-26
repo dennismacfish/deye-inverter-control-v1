@@ -2,18 +2,18 @@
 using System.Collections.Generic;
 using System.Text;
 using InverterAccessService.BuySellStrategies;
-
 using Settings;
-
 
 namespace InverterAccessService.Services
 {
-    internal class InverterControlService : BackgroundService
+    internal class InverterControlService(
+        InverterStrategyService strategyService,
+        QueryInverterService queryInverterService,
+        AmberPriceService amberPriceService,
+        SettingsService settingsService,
+        ILogger<InverterControlService> logger
+        ) : BackgroundService
     {
-        private InverterStrategyService _strategyService;
-        private AmberPriceService _amberPriceService;
-        private QueryInverterService _queryInverterService;
-        private SettingsService _settingsService;
 
         // Solar Sell currently enabled
         // Initial state detected at startup - records initial manual state
@@ -24,29 +24,10 @@ namespace InverterAccessService.Services
         private SettingsTimeOfUse_Modbus? _currentTouSettings;
 
         private int _currentPeriodIndex;
-        private ILogger<InverterControlService> logger;
-        private ILoggerFactory loggerFactory;
-
         private bool? autoBuy = null;
         private bool? autoSell = null;
 
         private bool UseBuyOrSell {  get { return autoBuy is null ?  false : autoBuy.Value || autoSell is null ? false : autoSell.Value; } }
-
-        public InverterControlService(
-            InverterStrategyService strategyService,
-            QueryInverterService queryInverterService,
-            AmberPriceService amberPriceService,
-            SettingsService settingsService,
-            ILoggerFactory loggerFactory,
-            ILogger<InverterControlService> logger
-        )
-        {
-            _strategyService = strategyService;
-            _queryInverterService = queryInverterService;
-            _amberPriceService = amberPriceService;
-            _settingsService = settingsService;
-            this.logger = logger;
-        }
 
         private TaranisInterfaces.CurrentPriceRecord? currentPrices;
 
@@ -106,7 +87,7 @@ namespace InverterAccessService.Services
                     continue;
                 }
                 
-                if (_settingsService.SettingsInverter.UseAutoEnergyBuy)
+                if (settingsService.SettingsInverter.UseAutoEnergyBuy)
                 {
                     if (!autoBuy ?? false)
                         logger.LogInformation("InverterControlService - Auto Buy is Enabled");
@@ -114,9 +95,9 @@ namespace InverterAccessService.Services
                 else if (autoBuy ?? true)
                     logger.LogInformation("InverterControlService - Auto Buy is Disabled");
 
-                autoBuy = _settingsService.SettingsInverter.UseAutoEnergyBuy;
+                autoBuy = settingsService.SettingsInverter.UseAutoEnergyBuy;
 
-                if (_settingsService.SettingsInverter.UseAutoEnergySell)
+                if (settingsService.SettingsInverter.UseAutoEnergySell)
                 {
                     if (!autoSell ?? false)
                         logger.LogInformation("InverterControlService - Auto Sell is Enabled");
@@ -124,7 +105,7 @@ namespace InverterAccessService.Services
                 else if (autoSell ?? true)
                     logger.LogInformation("InverterControlService - Auto Sell is Disabled");
 
-                autoSell = _settingsService.SettingsInverter.UseAutoEnergySell;
+                autoSell = settingsService.SettingsInverter.UseAutoEnergySell;
 
                 if (_currentTouSettings != null && UseBuyOrSell)
                 {
@@ -144,13 +125,11 @@ namespace InverterAccessService.Services
             }
         }
 
-        private int prevSalesPeriod = -1;
-
         private async Task<bool> ManageInverterEnergyBuySellAsync(bool haveLowFeedInPrice, CancellationToken stoppingToken)
         {
-            bool haveLock = await _strategyService.StrategyLock.WaitAsync(20000, stoppingToken);
+            bool haveLock = await strategyService.StrategyLock.WaitAsync(20000, stoppingToken);
 
-            if (!haveLock || _strategyService.CurrentSaleIntervals.Length == 0)
+            if (!haveLock || strategyService.CurrentSaleIntervals.Length == 0)
                 return false;
             try
             {
@@ -159,15 +138,15 @@ namespace InverterAccessService.Services
 
                 SettingsTimeOfUse_Modbus touSettings = _currentTouSettings!.CreateCopy();
 
-                EnergySaleInterval currentInterval = _strategyService.CurrentSaleIntervals[0];
-                EnergySaleInterval nextInterval = _strategyService.CurrentSaleIntervals[1];
+                EnergySaleInterval currentInterval = strategyService.CurrentSaleIntervals[0];
+                EnergySaleInterval nextInterval = strategyService.CurrentSaleIntervals[1];
 
-                ushort batSellPower = NormalizeSellingPower(currentInterval.BatteryToGrid_W + currentInterval.SolarToGrid_W, _settingsService.SettingsInverter.SellingStepPower);
+                ushort batSellPower = NormalizeSellingPower(currentInterval.BatteryToGrid_W + currentInterval.SolarToGrid_W, settingsService.SettingsInverter.SellingStepPower);
 
                 touSettings.TOUActive = true;
                 ushort sellPower = NormalizeSellingPower(
                     currentInterval.BatteryToGrid_W + currentInterval.SolarToGrid_W + currentInterval.SolarAvailableForSale_W
-                    , _settingsService.SettingsInverter.SellingStepPower);
+                    , settingsService.SettingsInverter.SellingStepPower);
                 touSettings.SolarSellEnabled = true;
                 int extraIntervals = 0;
                 TimeSpan endTime = TimeSpan.FromDays(0);
@@ -180,7 +159,7 @@ namespace InverterAccessService.Services
                         endTime.Add(TimeSpan.FromDays(-endTime.Days));
                 }
                 else
-                    touSettings.maxSellPower = (ushort)_settingsService.SettingsInverter.MaxGridExport;
+                    touSettings.maxSellPower = (ushort)settingsService.SettingsInverter.MaxGridExport;
 
                 touSettings.SystemWorkMode = TaranisInterfaces.DeyeSystemWorkMode.ZeroExportToLoad;
                 touSettings.SolarSellEnabled = true;
@@ -213,7 +192,7 @@ namespace InverterAccessService.Services
                         if (autoBuy!.Value && currentInterval.GridToCharge_W > 0)
                         {
                             touSettings.TimePeriods[i].GridCharge = true;
-                            touSettings.TimePeriods[i].BatterySOC = (ushort)(_settingsService.SettingsInverter.GridStopCapacity * 100.0f / _settingsService.SettingsInverter.Capacity);
+                            touSettings.TimePeriods[i].BatterySOC = (ushort)(settingsService.SettingsInverter.GridStopCapacity * 100.0f / settingsService.SettingsInverter.Capacity);
                         }
                         else
                             touSettings.TimePeriods[i].GridCharge = false;
@@ -228,7 +207,7 @@ namespace InverterAccessService.Services
                 logger.LogInformation("InverterControlService.ManageInverterEnergySellAsync Selling - Power {power}W"
                     , sellPower);
 
-                await _queryInverterService.SetCurrentInverterTOUAsync(touSettings);
+                await queryInverterService.SetCurrentInverterTOUAsync(touSettings);
                 _currentTouSettings = touSettings;
             }
             catch (OperationCanceledException e)
@@ -242,7 +221,7 @@ namespace InverterAccessService.Services
             finally
             {
                 if (haveLock)
-                    _strategyService.StrategyLock.Release();
+                    strategyService.StrategyLock.Release();
             }
             return true;
         }
@@ -259,9 +238,9 @@ namespace InverterAccessService.Services
         private int FindForwardSellingIntervals()
         {
             int count = 0;
-            for(int i = 1; i < _strategyService.CurrentSaleIntervals.Length; i++)
+            for(int i = 1; i < strategyService.CurrentSaleIntervals.Length; i++)
             {
-                if (_strategyService.CurrentSaleIntervals[i].BatteryToGrid_W > 0.0)
+                if (strategyService.CurrentSaleIntervals[i].BatteryToGrid_W > 0.0)
                     count++;
                 else
                     break;
@@ -271,8 +250,8 @@ namespace InverterAccessService.Services
 
         private async Task<(bool?, float?)> CheckForLowFeedinPriceAsync()
         {
-            await _amberPriceService.AmberUtilities.ReadingInterval_Price_Ready.Task;
-            currentPrices = _amberPriceService.GetCurrentPriceRecord();
+            await amberPriceService.AmberUtilities.ReadingInterval_Price_Ready.Task;
+            currentPrices = amberPriceService.GetCurrentPriceRecord();
 
             if (currentPrices is null)
                 return (null, null);
@@ -311,7 +290,7 @@ namespace InverterAccessService.Services
             for (int i = 0; i < touSettings.TimePeriods.Length; i++)
                 touSettings.TimePeriods[i].Sell = false;
 
-            await _queryInverterService.SetCurrentInverterTOUAsync(touSettings);
+            await queryInverterService.SetCurrentInverterTOUAsync(touSettings);
             _currentTouSettings = touSettings;
             _energySellOn = false;
         }
@@ -321,7 +300,7 @@ namespace InverterAccessService.Services
             SettingsTimeOfUse_Modbus touSettings = _currentTouSettings!.CreateCopy();
             touSettings.SystemWorkMode = TaranisInterfaces.DeyeSystemWorkMode.ZeroExportToLoad;
             touSettings.SolarSellEnabled = true;
-            await _queryInverterService.SetCurrentInverterTOUAsync(touSettings);
+            await queryInverterService.SetCurrentInverterTOUAsync(touSettings);
             _currentTouSettings = touSettings;
             _energySellOn = true;
         }
@@ -403,7 +382,7 @@ namespace InverterAccessService.Services
         private async Task<SettingsTimeOfUse_Modbus?> GetCurrentInverterControlAsync()
         {
             SettingsTimeOfUse_Modbus? touSettings =
-                await _queryInverterService.GetCurrentInverterTOUAsync();
+                await queryInverterService.GetCurrentInverterTOUAsync();
             if (touSettings != null)
             {
                 (_currentPeriodIndex, TimePeriod currentTimePeriod) = touSettings.GetTimePeriodFor(
