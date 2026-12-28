@@ -27,7 +27,7 @@ namespace InverterAccessService.Services
         private bool? autoBuy = null;
         private bool? autoSell = null;
 
-        private bool UseBuyOrSell {  get { return autoBuy is null ?  false : autoBuy.Value || autoSell is null ? false : autoSell.Value; } }
+        private bool UseBuyOrSell {  get { return (autoBuy ?? false) || (autoSell ?? false); } }
 
         private TaranisInterfaces.CurrentPriceRecord? currentPrices;
 
@@ -127,9 +127,12 @@ namespace InverterAccessService.Services
 
         private async Task<bool> ManageInverterEnergyBuySellAsync(bool haveLowFeedInPrice, CancellationToken stoppingToken)
         {
+            if (strategyService.CurrentSaleIntervals.Length == 0)
+                return false;
+
             bool haveLock = await strategyService.StrategyLock.WaitAsync(20000, stoppingToken);
 
-            if (!haveLock || strategyService.CurrentSaleIntervals.Length == 0)
+            if (!haveLock)
                 return false;
             try
             {
@@ -139,14 +142,18 @@ namespace InverterAccessService.Services
                 SettingsTimeOfUse_Modbus touSettings = _currentTouSettings!.CreateCopy();
 
                 EnergySaleInterval currentInterval = strategyService.CurrentSaleIntervals[0];
-                EnergySaleInterval nextInterval = strategyService.CurrentSaleIntervals[1];
 
-                ushort batSellPower = NormalizeSellingPower(currentInterval.BatteryToGrid_W + currentInterval.SolarToGrid_W, settingsService.SettingsInverter.SellingStepPower);
+                // Power provided by the battery - TOU not used to sell full charge surplus power
+                ushort batSellPower = NormalizeSellingPower(currentInterval.BatteryToGrid_W, settingsService.SettingsInverter.SellingStepPower);
 
                 touSettings.TOUActive = true;
+
+                // sellPower includes any surplus power available for sale - not just that coming from the battery
+                // this allows TOU battery sale to occur withour curtailing any concurrent surplus power sales
                 ushort sellPower = NormalizeSellingPower(
                     currentInterval.BatteryToGrid_W + currentInterval.SolarToGrid_W + currentInterval.SolarAvailableForSale_W
                     , settingsService.SettingsInverter.SellingStepPower);
+
                 touSettings.SolarSellEnabled = true;
                 int extraIntervals = 0;
                 TimeSpan endTime = TimeSpan.FromDays(0);
@@ -179,11 +186,13 @@ namespace InverterAccessService.Services
                     {
                         if (autoSell!.Value && !haveLowFeedInPrice)
                         {
-                            touSettings.TimePeriods[i].Sell = (batSellPower > 0);
-                            if (touSettings.TimePeriods[i].Sell)
+                            // note - full charge surplus does not trigger TOU based sale
+                            bool sell = (batSellPower > 0);
+                            touSettings.TimePeriods[i].Sell = sell;
+                            if (sell)
                             {
                                 touSettings.TimePeriods[i].StartTime = currentInterval.StartTime.TimeOfDay;
-                                if (i < 5)
+                                if (i < (SettingsTimeOfUse.DeyeTOU_Size - 1))
                                     touSettings.TimePeriods[i + 1].StartTime = endTime;
                                 else
                                     touSettings.TimePeriods[0].StartTime = endTime;

@@ -195,11 +195,17 @@
                     WidthRequest="200" />
 
             </Grid>
+            
             <datagrid:SfDataGrid x:Name="dataGrid"
                 AutoGenerateColumnsMode="None"
                 AllowEditing="True"
                 NavigationMode="Cell"
+                RowHeight="30"
+                HeightRequest="100"
+                MinimumHeightRequest="60"
+                VerticalOptions="Start"
                 SelectionMode="Single"
+                SelectedRow="{Binding SelectedPriceWindow, Mode=TwoWay}"
                 EditTapAction="OnDoubleTap"
      
                 ColumnWidthMode="FitByCell"
@@ -218,14 +224,97 @@
                 </datagrid:SfDataGrid.Columns>
                 
             </datagrid:SfDataGrid>
+            
             <Grid
-                ColumnDefinitions="135, 135, 135"
+                ColumnDefinitions="100,100, 100, 100"
                 ColumnSpacing="10"
                 RowDefinitions="70" >
-                
+
+                <Button
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Clicked="OnAddButtonClicked"
+                    HorizontalOptions="End"
+                    HeightRequest="30"
+                    IsEnabled="true"
+                    Text="Add">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CommonStates">
+
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="0.8" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOver" />
+
+                                <VisualState x:Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Green" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </VisualState.Setters>
+                                </VisualState>
+
+                                <!--  State when IsEnabled="False"  -->
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Gray" />
+                                        <Setter Property="TextColor" Value="LightGray" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                </Button>
+
+
                 <Button
                     Grid.Row="0"
                     Grid.Column="1"
+                    Clicked="OnRemoveButtonClicked"
+                    HorizontalOptions="End"
+                    HeightRequest="30"
+                    IsEnabled="true"
+                    Text="Remove">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CommonStates">
+
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="0.8" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOver" />
+
+                                <VisualState x:Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Green" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </VisualState.Setters>
+                                </VisualState>
+
+                                <!--  State when IsEnabled="False"  -->
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                        <Setter Property="Background" Value="Gray" />
+                                        <Setter Property="TextColor" Value="LightGray" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                </Button>
+
+
+                <Button
+                    Grid.Row="0"
+                    Grid.Column="2"
                     Clicked="OnCancelButtonClicked"
                     HorizontalOptions="End"
                     HeightRequest="30"
@@ -265,7 +354,7 @@
 
                 <Button
                     Grid.Row="0"
-                    Grid.Column="2"
+                    Grid.Column="3"
                     Clicked="OnSaveButtonClicked"
                     HorizontalOptions="Center"
                     HeightRequest="30"

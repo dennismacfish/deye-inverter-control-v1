@@ -25,6 +25,22 @@ public partial class InverterSettingsPage : ContentPage
         }
     }
 
+    private void OnAddButtonClicked(object sender, EventArgs e)
+    {
+        pageModel.SettingsInverter.AddSellPriceWindow();
+        
+        pageModel.SettingsInverter.HasChanged = true;
+    }
+
+    private void OnRemoveButtonClicked(object sender, EventArgs e)
+    {
+        if (pageModel.SelectedPriceWindow is null)
+            return;
+        pageModel.SettingsInverter.SellPriceWindowList.Remove(pageModel.SelectedPriceWindow);
+        
+        pageModel.SettingsInverter.HasChanged = true;
+    }
+
     private void OnSaveButtonClicked(object sender, EventArgs e)
     {
         pageModel.SaveSettingsInverterAsync().GetAwaiter();

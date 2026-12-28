@@ -432,8 +432,10 @@ namespace Settings
             //PropertyChanged += OnPropertyChanged;
         }
 
-        public void AddSellPriceWindow(SellPriceWindow newPriceWindow)
+        public void AddSellPriceWindow(SellPriceWindow? newPriceWindow = null)
         {
+            if (newPriceWindow is null)
+                newPriceWindow = new SellPriceWindow();
             SellPriceWindowList.Add(newPriceWindow);
             //SellPriceWindowList.Sort((x, y) => x.StartTime.CompareTo(y.StartTime));
             OnPropertyChangedByMethod(nameof(SellPriceWindowList));

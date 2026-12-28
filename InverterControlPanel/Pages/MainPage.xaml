@@ -23,9 +23,9 @@
                 <HorizontalStackLayout Padding="00,0" Spacing="0">
 
                     <Grid
-                    ColumnDefinitions="Auto, Auto, Auto"
-                    ColumnSpacing="5"
-                    RowDefinitions="Auto, Auto, Auto">
+                        ColumnDefinitions="Auto, Auto, Auto"
+                        ColumnSpacing="5"
+                        RowDefinitions="Auto, Auto, Auto, Auto">
                         <gauge:SfRadialGauge
                         x:Name="PVPowerGauge"
                         Grid.Row="0"
@@ -420,7 +420,7 @@
 
                     </gauge:SfRadialGauge>
 -->
-                        <gauge:SfRadialGauge
+                    <gauge:SfRadialGauge
                         x:Name="Load"
                         Grid.Row="1"
                         Grid.Column="1">
@@ -483,11 +483,11 @@
                         </gauge:SfRadialGauge>
 
                         <Grid
-                        Grid.Row="2"
-                        Grid.Column="2"
-                        ColumnDefinitions="70, 80"
-                        ColumnSpacing="10"
-                        RowDefinitions="50, 20, 20">
+                            Grid.Row="2"
+                            Grid.Column="2"
+                            ColumnDefinitions="70, 80"
+                            ColumnSpacing="10"
+                            RowDefinitions="50, 20, 20">
                             <Label Grid.Row="1" Text="Feed-In:" HorizontalTextAlignment="End" />
                             <Label
                             Grid.Row="1"
@@ -518,8 +518,8 @@
                         <chart:SfCircularChart
                             Grid.Row="2"
                             Grid.Column="0"
-                            HeightRequest="180"
-                            WidthRequest="180"
+                            HeightRequest="220"
+                            WidthRequest="220"
                             >
 
                             <!--  Chart Title  -->
@@ -541,7 +541,7 @@
                             <!--  Pie Series Data Binding  -->
                             <chart:SfCircularChart.Series>
                                 <chart:DoughnutSeries
-                                 Radius="0.6"
+                                 Radius="0.63"
                                 InnerRadius="0.77"
                                 ItemsSource="{Binding ProductionValues}"
                                 PointColorPath="SegmentColor"
@@ -563,10 +563,10 @@
                         </chart:SfCircularChart>
 
                         <chart:SfCircularChart
-                        Grid.Row="2"
-                        Grid.Column="1"
-                        HeightRequest="180"
-                        WidthRequest="180">
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            HeightRequest="220"
+                            WidthRequest="220">
 
                             <!--  Chart Title  -->
                             <chart:SfCircularChart.Title>
@@ -585,7 +585,7 @@
                             <!--  Pie Series Data Binding  -->
                             <chart:SfCircularChart.Series>
                                 <chart:DoughnutSeries
-                                Radius="0.6"
+                                Radius="0.63"
                                 InnerRadius="0.77"
                                 ItemsSource="{Binding ConsumptionValues}"
                                 PointColorPath="SegmentColor"
@@ -606,228 +606,237 @@
 
                         </chart:SfCircularChart>
 
+                        <Grid Grid.Row="3" Grid.Column="0"
+                            ColumnDefinitions="110, 60"
+                            ColumnSpacing="10"
+                            RowDefinitions="10, 30, 30, 30, 30, 30, 30">
+
+                            <Label
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="Grid Power:" />
+                            <Label
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.GridPower, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+                            <Label
+                                Grid.Row="2"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="PV String 1 Power:" />
+                            <Label
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.PV1Power, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+                            <Label
+                                Grid.Row="3"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="PV String 2 Power:" />
+                            <Label
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.PV2Power, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+                            <Label
+                                Grid.Row="4"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="PV String 3 Power:" />
+                            <Label
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.PV3Power, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+                            <Label
+                                Grid.Row="5"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="PV Total Power:" />
+                            <Label
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.PVTotalPower, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+                            <Label
+                                Grid.Row="6"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="Day Production:" />
+                            <Label
+                                Grid.Row="6"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.DayProduction, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+                        </Grid>
+                        
+                        <Grid Grid.Row="3" Grid.Column="1"
+                            ColumnDefinitions="110, 60"
+                            ColumnSpacing="10"
+                            RowDefinitions="10, 30, 30, 30, 30, 30, 30" >
+
+                            <Label
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="Day Import:" />   
+                            <Label
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.DayImport, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+                            <Label
+                                Grid.Row="2"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="Day Export:" />
+                            <Label
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.DayExport, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+                            <Label
+                                Grid.Row="3"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="Day Charge:" />
+                            <Label
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.DayCharge, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+                            <Label
+                                Grid.Row="4"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="Day Discharge:" />
+                            <Label
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.DayDischarge, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+                            <Label
+                                Grid.Row="5"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="Day Consumption:" />
+                            <Label
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.DayConsumption, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+                        </Grid>
+                        
+                        <Grid Grid.Row="3" Grid.Column="2"
+                            ColumnDefinitions="110, 60"
+                            ColumnSpacing="10"
+                            RowDefinitions="10, 30, 30, 30, 30, 30, 30">
+
+                            <Label
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="Battery Voltage:" />
+                            <Label
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.InvBatV, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+                            <Label
+                                Grid.Row="2"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="Battery Power:" />
+                            <Label
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.InvBatPower, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+
+                            <Label
+                                Grid.Row="3"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="Battery SOC:" />
+                            <Label
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.InvSOC, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+                            <Label
+                                Grid.Row="4"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="Load Power:" />
+                            <Label
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.LoadUPSPower, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
+
+                            <Label
+                                Grid.Row="5"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HorizontalOptions="End"
+                                Text="Solar F'cast Factor:" />
+                            <Label
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                FontSize="12"
+                                Text="{Binding InverterReading.CurrentSolarForecastFactor, StringFormat='{0:F2}'}" />
+
+                        </Grid>
 
                     </Grid>
 
-
-                    <Grid HeightRequest="300" WidthRequest="350" />
-
-
                 </HorizontalStackLayout>
-
-                <Grid
-                ColumnDefinitions="110, 60, 110, 40, 110, 80"
-                ColumnSpacing="10"
-                RowDefinitions="30, 30, 30, 30, 30, 30, 30">
-                    <Label
-                        Grid.Row="1"
-                    Grid.Column="0"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="Grid Power:" />
-                    <Label
-                        Grid.Row="1"
-                    Grid.Column="1"
-                    FontSize="12"
-                    Text="{Binding InverterReading.GridPower, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="2"
-                    Grid.Column="0"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="PV String 1 Power:" />
-                    <Label
-                    Grid.Row="2"
-                    Grid.Column="1"
-                    FontSize="12"
-                    Text="{Binding InverterReading.PV1Power, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="3"
-                    Grid.Column="0"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="PV String 2 Power:" />
-                    <Label
-                    Grid.Row="3"
-                    Grid.Column="1"
-                    FontSize="12"
-                    Text="{Binding InverterReading.PV2Power, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="4"
-                    Grid.Column="0"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="PV String 3 Power:" />
-                    <Label
-                    Grid.Row="4"
-                    Grid.Column="1"
-                    FontSize="12"
-                    Text="{Binding InverterReading.PV3Power, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="5"
-                    Grid.Column="0"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="PV Total Power:" />
-                    <Label
-                    Grid.Row="5"
-                    Grid.Column="1"
-                    FontSize="12"
-                    Text="{Binding InverterReading.PVTotalPower, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="6"
-                    Grid.Column="0"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="Day Production:" />
-                    <Label
-                    Grid.Row="6"
-                    Grid.Column="1"
-                    FontSize="12"
-                    Text="{Binding InverterReading.DayProduction, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                        Grid.Row="1"
-                    Grid.Column="2"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="Day Import:" />
-                    <Label
-                        Grid.Row="1"
-                    Grid.Column="3"
-                    FontSize="12"
-                    Text="{Binding InverterReading.DayImport, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="2"
-                    Grid.Column="2"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="Day Export:" />
-                    <Label
-                    Grid.Row="2"
-                    Grid.Column="3"
-                    FontSize="12"
-                    Text="{Binding InverterReading.DayExport, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="3"
-                    Grid.Column="2"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="Day Charge:" />
-                    <Label
-                    Grid.Row="3"
-                    Grid.Column="3"
-                    FontSize="12"
-                    Text="{Binding InverterReading.DayCharge, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="4"
-                    Grid.Column="2"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="Day Discharge:" />
-                    <Label
-                    Grid.Row="4"
-                    Grid.Column="3"
-                    FontSize="12"
-                    Text="{Binding InverterReading.DayDischarge, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="5"
-                    Grid.Column="2"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="Day Consumption:" />
-                    <Label
-                    Grid.Row="5"
-                    Grid.Column="3"
-                    FontSize="12"
-                    Text="{Binding InverterReading.DayConsumption, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                        Grid.Row="1"
-                    Grid.Column="4"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="Battery Voltage:" />
-                    <Label
-                        Grid.Row="1"
-                    Grid.Column="5"
-                    FontSize="12"
-                    Text="{Binding InverterReading.InvBatV, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="2"
-                    Grid.Column="4"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="Battery Power:" />
-                    <Label
-                    Grid.Row="2"
-                    Grid.Column="5"
-                    FontSize="12"
-                    Text="{Binding InverterReading.InvBatPower, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="3"
-                    Grid.Column="4"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="Battery SOC:" />
-                    <Label
-                    Grid.Row="3"
-                    Grid.Column="5"
-                    FontSize="12"
-                    Text="{Binding InverterReading.InvSOC, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="4"
-                    Grid.Column="4"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="Load Power:" />
-                    <Label
-                    Grid.Row="4"
-                    Grid.Column="5"
-                    FontSize="12"
-                    Text="{Binding InverterReading.LoadUPSPower, StringFormat='{0:F2}', TargetNullValue='N/A'}" />
-
-                    <Label
-                    Grid.Row="5"
-                    Grid.Column="4"
-                    FontAttributes="Bold"
-                    FontSize="12"
-                    HorizontalOptions="End"
-                    Text="Solar F'cast Factor:" />
-                    <Label
-                    Grid.Row="5"
-                    Grid.Column="5"
-                    FontSize="12"
-                    Text="{Binding InverterReading.CurrentSolarForecastFactor, StringFormat='{0:F2}'}" />
-
-                </Grid>
 
             </VerticalStackLayout>
         </Grid>

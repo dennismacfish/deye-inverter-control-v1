@@ -246,11 +246,11 @@ namespace InverterAccessService.BuySellStrategies
             batterySellPower += solarSellPower;
             // Deye inverters do not export from battery at less than 500 watts
             // TOU settings power restriction
-            if (batterySellPower < SettingsInverter.SellingStepPower / 2)
-            {
-                interval.BatteryToGrid_W = 0.0;
-                return;
-            }
+            //if (batterySellPower < SettingsInverter.SellingStepPower / 2)
+            //{
+            //    interval.BatteryToGrid_W = 0.0;
+            //    return;
+            //}
 
             batterySell_kWh += solarSell_kWh;
             ApplyBatterySell(interval, (batterySell_kWh > maxChargeDropAllowed_kWh) ? maxChargeDropAllowed_kWh : batterySell_kWh);
@@ -317,22 +317,6 @@ namespace InverterAccessService.BuySellStrategies
                 index++;
             }
             return (maxChargeDropAllowed, false);
-        }
-
-        protected double FindChargeDropRequested(EnergySaleInterval[] saleIntervals, IndexRange indexRange)
-        {
-            double chargePowerDropRequested = double.MaxValue;
-
-            for(int i = indexRange.StartIndex; i <= indexRange.EndIndex; i++)
-            {
-                double solarToCharge = saleIntervals[i].SolarToCharge_W;
-                //double solarAvailable = saleIntervals[i].SolarAvailable_W;
-                //double solarToGrid = saleIntervals[i].SolarToGrid_W;
-
-                if (solarToCharge < chargePowerDropRequested)
-                    chargePowerDropRequested = solarToCharge;
-            }
-            return BuySellStrategy_Core.IntervalEnergyFromPower(chargePowerDropRequested) * indexRange.PricePoints.Count;
         }
 
         protected int? FindLastIntervalAtFulCharge(EnergySaleInterval[] saleIntervals, int startIndex)

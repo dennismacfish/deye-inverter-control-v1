@@ -16,6 +16,8 @@ public partial class InverterSettingsPageModel : ObservableObject
     [ObservableProperty]
     public partial SettingsInverter SettingsInverter { get; set; } = new SettingsInverter();
 
+    public SellPriceWindow? SelectedPriceWindow { get; set; } = null;
+
     public InverterSettingsPageModel(ISignalRService signalRService)
     {
         this.signalRService = signalRService;

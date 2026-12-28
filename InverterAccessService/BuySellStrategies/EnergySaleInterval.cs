@@ -27,7 +27,8 @@ namespace InverterAccessService.BuySellStrategies
 
         // Forecast Buy Price
         public double BuyPrice { get { return BaseInterval.BuyPrice; } }
-        // Forecast Sell Price
+
+        // Forecast Sell Price - negative is a credit to our bill; positive is a charge against our bill
         public double SellPrice { get { return BaseInterval.SellPrice; } }
 
 
@@ -58,7 +59,7 @@ namespace InverterAccessService.BuySellStrategies
         { 
             get
             {
-                if (BatteryStartCharge_kWh >= Container.SettingsInverter.AutoSellThreshold)
+                if ( SellPrice <= 0.0 && BatteryStartCharge_kWh >= Container.SettingsInverter.AutoSellThreshold)
                     return SolarAvailableForSale_W;
                 else
                     return 0.0;

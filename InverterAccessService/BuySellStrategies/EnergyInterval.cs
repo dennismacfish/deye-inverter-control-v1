@@ -21,13 +21,12 @@ namespace InverterAccessService.BuySellStrategies
 
         public int Index { get; set; }
 
-        //public TimeSpan StartTime { get; init; }
-
         public DateTime IntervalTime { get { return Container.StartTime + TimeSpan.FromMinutes(Index * 5);  } }
 
         //********************* Pricing -----------------------
         // Forecast Buy Price
         public double BuyPrice { get; init; }
+
         // Forecast Sell Price - negative is a credit to our bill; positive is a charge against our bill
         public double SellPrice { get; init; }
 

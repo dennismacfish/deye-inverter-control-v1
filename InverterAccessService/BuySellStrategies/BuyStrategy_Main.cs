@@ -94,10 +94,5 @@ namespace InverterAccessService.BuySellStrategies
                 }
             }
         }
-
-        private void FindBuyRanges()
-        {
-
-        }
     }
 }
