@@ -148,8 +148,8 @@ namespace InverterAccessService.BuySellStrategies
             {
                 // Find the charge allowed on intervals beyond this interval
                 double maxExportAllowed;
-                bool reduceBatCharge;
-                (maxExportAllowed, reduceBatCharge) = FindMaxChargeDropAllowed(saleIntervals, indexRange);
+                bool solarRecoveryOnly;
+                (maxExportAllowed, solarRecoveryOnly) = FindMaxChargeDropAllowed(saleIntervals, indexRange);
                 if (maxExportAllowed < 0.0)
                     maxExportAllowed = 0.0;
                 // distribute the allowed drop across all intervals in the current index range
@@ -168,12 +168,12 @@ namespace InverterAccessService.BuySellStrategies
                 for (int i = 0; i < count; i++)
                 {
                     // Sell each interval in the range limited to the allowed battery charge drop
-                    SellOnePriceInterval(saleIntervals, adjustedMaxExportAllowed, indexRange.PricePoints[i], reduceBatCharge);
+                    SellOnePriceInterval(saleIntervals, adjustedMaxExportAllowed, indexRange.PricePoints[i], solarRecoveryOnly);
                 }
             }
         }
 
-        private void SellOnePriceInterval(EnergySaleInterval[] saleIntervals, double maxChargeDropAllowed_kWh, PricePoint pricePoint, bool reduceBatCharge)
+        private void SellOnePriceInterval(EnergySaleInterval[] saleIntervals, double maxChargeDropAllowed_kWh, PricePoint pricePoint, bool solarRecoveryOnly)
         {
             // max allowed export energy for a single interval
             double maxGridIntervalExport_kWh = BuySellStrategy_Core.IntervalEnergyFromPower(SettingsInverter.MaxGridExport);
@@ -280,7 +280,7 @@ namespace InverterAccessService.BuySellStrategies
         // Reducing the charge at the start interval is limited by the impact on following intervals
         // If the start interval is before sunrise, Scan forward from the specified interval until sunrise 
         // If the start interval is after sunrise, scan forward to the end interval
-        protected (double chargeDrop, bool reduceBatCharge) FindMaxChargeDropAllowed(EnergySaleInterval[] saleIntervals, IndexRange indexRange)
+        protected (double chargeDrop, bool solarRecoveryOnly) FindMaxChargeDropAllowed(EnergySaleInterval[] saleIntervals, IndexRange indexRange)
         {
             int index = indexRange.EndIndex + 1;
             int? lastIntervalAtFullCharge = FindLastIntervalAtFulCharge(saleIntervals, index);
@@ -303,7 +303,9 @@ namespace InverterAccessService.BuySellStrategies
                 {
                     recoveredFromAvailable_kWh += availableFromSolar_kWh;
                 }
-                if (lastIntervalAtFullCharge.HasValue && indexRange.EndIndex < lastIntervalAtFullCharge.Value)
+                if (lastIntervalAtFullCharge.HasValue 
+                && indexRange.EndIndex <= lastIntervalAtFullCharge.Value
+                && index == lastIntervalAtFullCharge.Value)
                     return (recoveredFromAvailable_kWh, true);
 
                 double chargeDropAllowed = saleIntervals[index].BatteryEndCharge_kWh - Intervals[index].MinBatteryCharge_kWh;

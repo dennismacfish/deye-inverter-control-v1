@@ -99,10 +99,10 @@ namespace InverterAccessService.Services
 
                 if (settingsService.SettingsInverter.UseAutoEnergySell)
                 {
-                    if (!autoSell ?? false)
+                    if (!autoSell ?? false || logger.IsEnabled(LogLevel.Trace))
                         logger.LogInformation("InverterControlService - Auto Sell is Enabled");
                 }
-                else if (autoSell ?? true)
+                else if (autoSell ?? true || logger.IsEnabled(LogLevel.Trace))
                     logger.LogInformation("InverterControlService - Auto Sell is Disabled");
 
                 autoSell = settingsService.SettingsInverter.UseAutoEnergySell;
@@ -111,13 +111,20 @@ namespace InverterAccessService.Services
                 {
                     if (nextRunMinute <= DateTime.Now.TimeOfDay.TotalMinutes)
                     {
+                        logger.LogTrace("InverterControlService - Checking at {time}", DateTime.Now.TimeOfDay);
                         await ManageInverterEnergyBuySellAsync(lowFeedinPrice.Value, stoppingToken);
                         nextRunMinute = dayMinute + 5.5;
                     }
+                    else
+                        logger.LogTrace("InverterControlService - Not Checking at {time}", DateTime.Now.TimeOfDay);
                 }
+                else
+                    logger.LogTrace("InverterControlService - No operation at {time}", DateTime.Now.TimeOfDay);
+
 
                 double secondsToNextRun = nextRunMinute * 60 - DateTime.Now.TimeOfDay.TotalSeconds;
                 // Checks for low price every 10 seconds
+                logger.LogTrace("InverterControlService - Delay for {seconds} seconds", secondsToNextRun);
                 if (secondsToNextRun > 10)
                     await Task.Delay(10000, stoppingToken);
                 else
@@ -128,14 +135,22 @@ namespace InverterAccessService.Services
         private async Task<bool> ManageInverterEnergyBuySellAsync(bool haveLowFeedInPrice, CancellationToken stoppingToken)
         {
             if (strategyService.CurrentSaleIntervals.Length == 0)
+            {
+                logger.LogTrace("InverterControlService - No activity - Intervals not present");
                 return false;
+            }
 
             bool haveLock = await strategyService.StrategyLock.WaitAsync(20000, stoppingToken);
 
+
             if (!haveLock)
+            {
+                logger.LogTrace("InverterControlService - Lock NOT acquired");
                 return false;
+            }
             try
             {
+                logger.LogTrace("InverterControlService - Lock acquired");
                 int dayMinute = (((int)DateTime.Now.TimeOfDay.TotalMinutes) / 5) * 5;
                 TimeSpan todNow = TimeSpan.FromMinutes(dayMinute);
 
@@ -145,6 +160,7 @@ namespace InverterAccessService.Services
 
                 // Power provided by the battery - TOU not used to sell full charge surplus power
                 ushort batSellPower = NormalizeSellingPower(currentInterval.BatteryToGrid_W, settingsService.SettingsInverter.SellingStepPower);
+                logger.LogTrace("InverterControlService - batSellPower {batSellPower}", batSellPower);
 
                 touSettings.TOUActive = true;
 
@@ -153,6 +169,7 @@ namespace InverterAccessService.Services
                 ushort sellPower = NormalizeSellingPower(
                     currentInterval.BatteryToGrid_W + currentInterval.SolarToGrid_W + currentInterval.SolarAvailableForSale_W
                     , settingsService.SettingsInverter.SellingStepPower);
+                logger.LogTrace("InverterControlService - sellPower {sellPower}", sellPower);
 
                 touSettings.SolarSellEnabled = true;
                 int extraIntervals = 0;
@@ -164,9 +181,13 @@ namespace InverterAccessService.Services
                     endTime = currentInterval.StartTime.TimeOfDay.Add(TimeSpan.FromMinutes((1 + extraIntervals) * 5));
                     if (endTime.Days > 0)
                         endTime.Add(TimeSpan.FromDays(-endTime.Days));
+                    logger.LogTrace("InverterControlService - Selling selPower {sellPower} until endTime {endTime}", sellPower, endTime);
                 }
                 else
+                {
                     touSettings.maxSellPower = (ushort)settingsService.SettingsInverter.MaxGridExport;
+                    logger.LogTrace("InverterControlService - Not Selling");
+                }
 
                 touSettings.SystemWorkMode = TaranisInterfaces.DeyeSystemWorkMode.ZeroExportToLoad;
                 touSettings.SolarSellEnabled = true;
@@ -184,6 +205,7 @@ namespace InverterAccessService.Services
                 {
                     if (i == timePeriodIndex)
                     {
+                        logger.LogTrace("InverterControlService - Selected index {timePeriodIndex}", timePeriodIndex);
                         if (autoSell!.Value && !haveLowFeedInPrice)
                         {
                             // note - full charge surplus does not trigger TOU based sale
@@ -191,6 +213,7 @@ namespace InverterAccessService.Services
                             touSettings.TimePeriods[i].Sell = sell;
                             if (sell)
                             {
+                                logger.LogTrace("InverterControlService - Selling");
                                 touSettings.TimePeriods[i].StartTime = currentInterval.StartTime.TimeOfDay;
                                 if (i < (SettingsTimeOfUse.DeyeTOU_Size - 1))
                                     touSettings.TimePeriods[i + 1].StartTime = endTime;
@@ -213,9 +236,6 @@ namespace InverterAccessService.Services
                     }
                 }
 
-                logger.LogInformation("InverterControlService.ManageInverterEnergySellAsync Selling - Power {power}W"
-                    , sellPower);
-
                 await queryInverterService.SetCurrentInverterTOUAsync(touSettings);
                 _currentTouSettings = touSettings;
             }
@@ -230,7 +250,10 @@ namespace InverterAccessService.Services
             finally
             {
                 if (haveLock)
+                {
                     strategyService.StrategyLock.Release();
+                    logger.LogTrace("InverterControlService - Lock released");
+                }
             }
             return true;
         }
