@@ -24,7 +24,7 @@ namespace InverterAccessService.BuySellStrategies
         ) 
         {
             buySellStrategy_Core = new BuySellStrategy_Core(settingsAnalysis, settingsInverter, readingIntervals_SolarForecast, readingIntervals_LoadEstimate, readingIntervalsPrice, currentReadings, startIntervalChanged, logger);
-            sellStrategy_Main = new SellStrategy_Main(buySellStrategy_Core);
+            sellStrategy_Main = new SellStrategy_Main_New(buySellStrategy_Core);
             buyStrategy_Main = new BuyStrategy_Main(buySellStrategy_Core);
         }
 
