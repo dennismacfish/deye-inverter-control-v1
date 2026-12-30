@@ -158,6 +158,14 @@ namespace InverterAccessService.Services
 
                 EnergySaleInterval currentInterval = strategyService.CurrentSaleIntervals[0];
 
+                bool justUseSurplusSelling = false;
+                int startSOCoffset = (int)((currentInterval.BatteryStartCharge_kWh - settingsService.SettingsInverter.Capacity) * 100.0 / settingsService.SettingsInverter.Capacity);
+                if (Math.Abs(startSOCoffset) <= 2)
+                {
+                    int endSOCoffset = (int)((currentInterval.BatteryEndCharge_kWh - settingsService.SettingsInverter.Capacity) * 100.0 / settingsService.SettingsInverter.Capacity);
+                    justUseSurplusSelling = Math.Abs(endSOCoffset) <= 2;
+                }
+ 
                 // Power provided by the battery - TOU not used to sell full charge surplus power
                 ushort batSellPower = NormalizeSellingPower(currentInterval.BatteryToGrid_W, settingsService.SettingsInverter.SellingStepPower);
                 logger.LogTrace("InverterControlService - batSellPower {batSellPower}", batSellPower);
@@ -167,14 +175,14 @@ namespace InverterAccessService.Services
                 // sellPower includes any surplus power available for sale - not just that coming from the battery
                 // this allows TOU battery sale to occur withour curtailing any concurrent surplus power sales
                 ushort sellPower = NormalizeSellingPower(
-                    currentInterval.BatteryToGrid_W + currentInterval.SolarToGrid_W + currentInterval.SolarAvailable_W
+                    currentInterval.BatteryToGrid_W 
                     , settingsService.SettingsInverter.SellingStepPower);
                 logger.LogTrace("InverterControlService - sellPower {sellPower}", sellPower);
 
                 touSettings.SolarSellEnabled = true;
                 int extraIntervals = 0;
                 TimeSpan endTime = TimeSpan.FromDays(0);
-                if (batSellPower > 0)
+                if (!justUseSurplusSelling && batSellPower > 0)
                 {
                     touSettings.maxSellPower = sellPower;
                     extraIntervals = FindForwardSellingIntervals();
@@ -185,7 +193,10 @@ namespace InverterAccessService.Services
                 }
                 else
                 {
-                    touSettings.maxSellPower = (ushort)settingsService.SettingsInverter.MaxGridExport;
+                    if (justUseSurplusSelling)
+                        touSettings.maxSellPower = sellPower;
+                    else
+                        touSettings.maxSellPower = (ushort)settingsService.SettingsInverter.MaxGridExport;
                     logger.LogTrace("InverterControlService - Not Selling");
                 }
 
@@ -206,26 +217,28 @@ namespace InverterAccessService.Services
                     if (i == timePeriodIndex)
                     {
                         logger.LogTrace("InverterControlService - Selected index {timePeriodIndex}", timePeriodIndex);
-                        if (autoSell!.Value && !haveLowFeedInPrice)
+                        // note - full charge surplus does not trigger TOU based sale
+                        bool sell = (batSellPower > 0);
+                        if (!autoSell!.Value || !sell || justUseSurplusSelling || haveLowFeedInPrice)
                         {
-                            // note - full charge surplus does not trigger TOU based sale
-                            bool sell = (batSellPower > 0);
-                            touSettings.TimePeriods[i].Sell = sell;
-                            if (sell)
+                            touSettings.TimePeriods[i].Sell = false;
+                            touSettings.TimePeriods[i].GridCharge = false;
+                        }
+                        else
+                        {
+                            touSettings.TimePeriods[i].Sell = sell;                           
+                            logger.LogTrace("InverterControlService - Selling");
+                            touSettings.TimePeriods[i].StartTime = currentInterval.StartTime.TimeOfDay;
+                            if (i < (SettingsTimeOfUse.DeyeTOU_Size - 1))
                             {
-                                logger.LogTrace("InverterControlService - Selling");
-                                touSettings.TimePeriods[i].StartTime = currentInterval.StartTime.TimeOfDay;
-                                if (i < (SettingsTimeOfUse.DeyeTOU_Size - 1))
-                                {
-                                    if (endTime < touSettings.TimePeriods[i + 1].EndTime)
-                                        touSettings.TimePeriods[i + 1].StartTime = endTime;
-                                }
-                                else
-                                {
-                                    if (endTime < touSettings.TimePeriods[i].StartTime)
-                                        if (endTime < touSettings.TimePeriods[0].EndTime)
-                                            touSettings.TimePeriods[0].StartTime = endTime;
-                                }
+                                if (endTime < touSettings.TimePeriods[i + 1].EndTime)
+                                    touSettings.TimePeriods[i + 1].StartTime = endTime;
+                            }
+                            else
+                            {
+                                if (endTime < touSettings.TimePeriods[i].StartTime)
+                                    if (endTime < touSettings.TimePeriods[0].EndTime)
+                                        touSettings.TimePeriods[0].StartTime = endTime;
                             }
                         }
                         if (autoBuy!.Value && currentInterval.GridToCharge_W > 0)
