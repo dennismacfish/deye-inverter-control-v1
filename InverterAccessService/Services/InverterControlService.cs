@@ -167,7 +167,7 @@ namespace InverterAccessService.Services
                 // sellPower includes any surplus power available for sale - not just that coming from the battery
                 // this allows TOU battery sale to occur withour curtailing any concurrent surplus power sales
                 ushort sellPower = NormalizeSellingPower(
-                    currentInterval.BatteryToGrid_W + currentInterval.SolarToGrid_W + currentInterval.SolarAvailableForSale_W
+                    currentInterval.BatteryToGrid_W + currentInterval.SolarToGrid_W + currentInterval.SolarAvailable_W
                     , settingsService.SettingsInverter.SellingStepPower);
                 logger.LogTrace("InverterControlService - sellPower {sellPower}", sellPower);
 
@@ -216,9 +216,16 @@ namespace InverterAccessService.Services
                                 logger.LogTrace("InverterControlService - Selling");
                                 touSettings.TimePeriods[i].StartTime = currentInterval.StartTime.TimeOfDay;
                                 if (i < (SettingsTimeOfUse.DeyeTOU_Size - 1))
-                                    touSettings.TimePeriods[i + 1].StartTime = endTime;
+                                {
+                                    if (endTime < touSettings.TimePeriods[i + 1].EndTime)
+                                        touSettings.TimePeriods[i + 1].StartTime = endTime;
+                                }
                                 else
-                                    touSettings.TimePeriods[0].StartTime = endTime;
+                                {
+                                    if (endTime < touSettings.TimePeriods[i].StartTime)
+                                        if (endTime < touSettings.TimePeriods[0].EndTime)
+                                            touSettings.TimePeriods[0].StartTime = endTime;
+                                }
                             }
                         }
                         if (autoBuy!.Value && currentInterval.GridToCharge_W > 0)
