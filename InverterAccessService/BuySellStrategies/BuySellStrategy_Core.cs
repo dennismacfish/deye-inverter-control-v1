@@ -10,7 +10,7 @@ namespace InverterAccessService.BuySellStrategies
 {
     public interface ISellStrategy
     {
-        public (DateTime, EnergySaleInterval[]) CalculateSellIntervals(float initialBatteryCharge);
+        public (DateTime StartTime, EnergySaleInterval[] IntervalsWithBatterySell) CalculateSellIntervals(float initialBatteryCharge);
 
     }
 
@@ -158,14 +158,15 @@ namespace InverterAccessService.BuySellStrategies
         internal static void AdjustStartEndCharge(
             EnergySaleInterval[] saleIntervals,
             int startIndex,
-            double newStartCharge
+            double newStartCharge,
+            double capacity
         )
         {
             double startCharge = newStartCharge;
             for (int i = startIndex; i < saleIntervals.Length; i++)
             {
                 startCharge = saleIntervals[i]
-                    .AdjustStartEndCharge(startCharge);
+                    .AdjustStartEndCharge(startCharge, capacity);
             }
         }
 

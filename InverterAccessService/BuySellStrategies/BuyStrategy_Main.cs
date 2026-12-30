@@ -62,7 +62,8 @@ namespace InverterAccessService.BuySellStrategies
                         BuySellStrategy_Core.AdjustStartEndCharge(
                             buySellIntervals,
                             point.Index + 1,
-                            buySellIntervals[point.Index].BatteryEndCharge_kWh
+                            buySellIntervals[point.Index].BatteryEndCharge_kWh,
+                            SettingsInverter.Capacity
                         );
 
                         if (isComplete)

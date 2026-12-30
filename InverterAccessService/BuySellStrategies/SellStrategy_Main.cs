@@ -30,7 +30,7 @@ namespace InverterAccessService.BuySellStrategies
 
         // Calculate power and energy movements in each interval
         //
-        public (DateTime, EnergySaleInterval[]) CalculateSellIntervals(float initialBatteryCharge)
+        public (DateTime StartTime, EnergySaleInterval[] IntervalsWithBatterySell) CalculateSellIntervals(float initialBatteryCharge)
         {
             double prevBattEnergy = initialBatteryCharge; // Initial battery charge in kWh
             for (int i = 0; i < Intervals.Length; i++)
@@ -195,7 +195,7 @@ namespace InverterAccessService.BuySellStrategies
             interval.Sold = true;
             double batteryCharge_kWh = interval.BatteryEndCharge_kWh;
             double minBatteryCharge_kWh = interval.MinBatteryCharge_kWh;
-            double solarAvailableForSale_kWh = BuySellStrategy_Core.IntervalEnergyFromPower(interval.SolarAvailableForSale_W);
+            double solarAvailableForSale_kWh = BuySellStrategy_Core.IntervalEnergyFromPower(interval.SolarAvailable_W);
 
             // allowed max energy drop in this interval
             double batteryAvailable_kWh = batteryCharge_kWh - minBatteryCharge_kWh;
@@ -258,7 +258,8 @@ namespace InverterAccessService.BuySellStrategies
             BuySellStrategy_Core.AdjustStartEndCharge(
                 saleIntervals,
                 pricePoint.Index + 1,
-                interval.BatteryEndCharge_kWh
+                interval.BatteryEndCharge_kWh,
+                SettingsInverter.Capacity
             );
         }
 

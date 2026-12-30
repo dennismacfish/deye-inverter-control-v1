@@ -36,20 +36,9 @@ namespace InverterAccessService.BuySellStrategies
 
         public double InitialSolarAvailable_W { get { return BaseInterval.InitialSolarAvailable_W; } }
 
-        public double SolarAvailableForSale_W 
+        public double SolarAvailable_W 
         { 
             get { return BaseInterval.InitialSolarAvailable_W - (SolarToCharge_W + SolarToLoad_W ); } 
-        }
-
-        public double SolarAvailable_W
-        {
-            get 
-            {
-                if (BatteryStartCharge_kWh >= Container.SettingsInverter.AutoSellThreshold)
-                    return 0.0;
-                else
-                    return SolarAvailableForSale_W; 
-            }
         }
 
         // The amount of solar power (in watts) being exported to the grid
@@ -60,7 +49,7 @@ namespace InverterAccessService.BuySellStrategies
             get
             {
                 if ( SellPrice <= 0.0 && BatteryStartCharge_kWh >= Container.SettingsInverter.AutoSellThreshold)
-                    return SolarAvailableForSale_W;
+                    return SolarAvailable_W;
                 else
                     return 0.0;
             }
@@ -210,7 +199,7 @@ namespace InverterAccessService.BuySellStrategies
         // When intervals have energy sold, the sold amount comes from available solar and the battery
         // Sales in one interval affect the start battery capacity in following intervals
         // This method is used to adjust intervals, filling in with solar where solar is still available
-        internal double AdjustStartEndCharge(double newStartCharge)
+        internal double AdjustStartEndCharge(double newStartCharge, double capacity)
         {
             // Battery charge change in this interval
             double deltaIntervalCharge = BatteryEndCharge_kWh - BatteryStartCharge_kWh;
@@ -220,28 +209,26 @@ namespace InverterAccessService.BuySellStrategies
             // Note SolarToCharge_W setter checks to over charge condition
             // That check not required here
             double initialSolarToCharge = SolarToCharge_W;
-            SolarToCharge_W += SolarAvailableForSale_W;
+            SolarToCharge_W += SolarAvailable_W;
             double solarSold = SolarToCharge_W - initialSolarToCharge;
 
             // Energy available from surplus solar in this interval (in kWh)
             double energyChangeFromSolar_kWh = Container.IntervalEnergyFromPower(solarSold);
 
             double newEndCharge  = newStartCharge + deltaIntervalCharge + energyChangeFromSolar_kWh;
-            /*
+            
             // detect too much solar applied
-            if (newEndCharge > settingsInverter.Capacity)
+            if (newEndCharge > capacity)
             {
                 // calc the capacity overrun
-                double overCapacity = newEndCharge - settingsInverter.Capacity;
+                double overCapacity = newEndCharge - capacity;
                 // calc the excess solar applied
                 double excessSolar = Container.IntervalPowerFromEnergy(overCapacity);
                 // reduce the solar applied to the max the battery can handle
                 SolarToCharge_W -= excessSolar;
-                newEndCharge = settingsInverter.Capacity;
+                //newEndCharge = capacity;
             }
-            */
-            
-
+ 
             return BatteryEndCharge_kWh;
         }
     }

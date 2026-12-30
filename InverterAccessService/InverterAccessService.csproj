@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-	<Version>0.0.30</Version>
+	<Version>0.0.31</Version>
 	<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <UserSecretsId>dotnet-InverterAccessService-39e88404-91ed-4b69-af3b-e697a3c3fbda</UserSecretsId>
     <!-- Force reflection-based serialization/deserialization to stay ON -->
