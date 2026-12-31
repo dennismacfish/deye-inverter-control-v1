@@ -39,11 +39,8 @@ namespace InverterAccessService.Services
             get { return currentBuySellActivity; }
             set
             {
-                //if (currentBuySellActivity != value)
-                {
-                    currentBuySellActivity = value;
-                    Services.InverterHub.NotificationController.SendCurrentActivity(currentBuySellActivity).GetAwaiter().GetResult();
-                }
+                currentBuySellActivity = value;
+                Services.InverterHub.NotificationController.SendCurrentActivity(currentBuySellActivity).GetAwaiter().GetResult();
             }
         }
 
