@@ -24,5 +24,6 @@ namespace InverterControlPanel.SignalR
         event Action<InverterEnergyReading> OnEnergyReadingReceived;     
         event Action<CurrentPriceRecord> OnCurrentPriceRecordReceived;
         event Action<ChartData> OnChartDataReceived;
+        event Action<BuySellActivity> OnCurrentActivityReceived;
     }
 }

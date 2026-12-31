@@ -13,6 +13,21 @@ namespace TaranisInterfaces
         SellSurplus
     }
 
+    public static class BuySellTypeExtensions
+    {
+        public static string ToName(this BuySellType type)
+        {
+            return type switch
+            {
+                BuySellType.NoActivity => "No Activity",
+                BuySellType.Buy => "Buying from Grid",
+                BuySellType.Sell => "Selling from Battery",
+                BuySellType.SellSurplus => "Selling surplus solar only",
+                _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+            };
+        } 
+    }
+
     public enum AdvancedPriceType
     {
         Low,
@@ -32,7 +47,6 @@ namespace TaranisInterfaces
 
     public static class IntervalTypeExtensions
     {
-        
         public static int ToSeconds(this IntervalType type)
         {
             return type switch

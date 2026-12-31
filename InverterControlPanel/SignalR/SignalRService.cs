@@ -21,6 +21,7 @@ namespace InverterControlPanel.SignalR
         public event Action<InverterEnergyReading> OnEnergyReadingReceived;
         public event Action<CurrentPriceRecord> OnCurrentPriceRecordReceived;
         public event Action<ChartData> OnChartDataReceived;
+        public event Action<BuySellActivity> OnCurrentActivityReceived;
 
         public HubConnectionState ConnectionState => _hubConnection.State;
 
@@ -29,8 +30,8 @@ namespace InverterControlPanel.SignalR
 
             // Replace with your actual server URL. 
             // Note: Use actual IP address (e.g., "http://10.0.2.2:5000" for Android Emulator) instead of localhost.
-            //string hubUrl = "http://localhost:5100/inverterHub";
-            string hubUrl = "http://192.168.10.166:5100/inverterHub";
+            string hubUrl = "http://localhost:5100/inverterHub";
+            //string hubUrl = "http://192.168.10.166:5100/inverterHub";
 
             _hubConnection = new HubConnectionBuilder()
                 .WithUrl(hubUrl)
@@ -75,6 +76,11 @@ namespace InverterControlPanel.SignalR
             _hubConnection.On<ChartData>("ReceiceChartData", (chartData) =>
             {
                 OnChartDataReceived?.Invoke(chartData);
+            });
+
+            _hubConnection.On<BuySellActivity>("ReceiceCurrentActivity", (currentActivity) =>
+            {
+                OnCurrentActivityReceived?.Invoke(currentActivity);
             });
         }    
 

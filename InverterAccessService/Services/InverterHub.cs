@@ -20,6 +20,7 @@ namespace InverterAccessService.Services
         Task ReceiveCurrentPrices(CurrentPriceRecord prices);
         Task ReceiveMessage(string user, string message);
         Task ReceiceChartData(ChartData chartData);
+        Task ReceiceCurrentActivity(BuySellActivity currentActivity);
     }
 
     public class InverterHub(SettingsService settingsService, QueryInverterService queryInverterService,
@@ -172,6 +173,15 @@ namespace InverterAccessService.Services
         {
             // Invoke the client method with full type safety
             await _hubContext.Clients.All.ReceiceChartData(chartData);
+
+            return Ok("Readings broadcast successfully.");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SendCurrentActivity([FromBody] BuySellActivity currentActivity)
+        {
+            // Invoke the client method with full type safety
+            await _hubContext.Clients.All.ReceiceCurrentActivity(currentActivity);
 
             return Ok("Readings broadcast successfully.");
         }

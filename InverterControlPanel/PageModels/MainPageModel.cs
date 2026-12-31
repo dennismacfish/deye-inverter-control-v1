@@ -56,7 +56,13 @@ namespace InverterControlPanel.PageModels
         
         [ObservableProperty]
         public partial float? ActualSellPrice { get; set; }
-        
+
+        [ObservableProperty]
+        public partial string CurrentActivityType { get; set; } = "No Activity Reported";
+
+        [ObservableProperty]
+        public partial string CurrentActivityDescription { get; set; } = "No Activity Reported";
+
         partial void OnActualSellPriceChanging(float? value)
         {
             if ((value ?? 0.0f) < 0.0f)
@@ -166,6 +172,16 @@ namespace InverterControlPanel.PageModels
                 {
                     ActualBuyPrice = prices.ActualBuyPrice;
                     ActualSellPrice = -prices.ActualSellPrice;
+                });
+            };
+
+            _signalRService.OnCurrentActivityReceived += (currentActivity) =>
+            {
+                // MAUI UI updates must run on the Main Thread
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    CurrentActivityDescription = currentActivity.Description;
+                    CurrentActivityType = currentActivity.ActivityType.ToName();
                 });
             };
         }
