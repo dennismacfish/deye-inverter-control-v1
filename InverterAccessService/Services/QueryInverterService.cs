@@ -199,39 +199,6 @@ namespace InverterAccessService.Services
             return;
         }
 
-        /*
-        public async Task TurnOffInverterSellAsync(TimePeriod[] timePeriods)
-        {
-            ushort[] values = new ushort[timePeriods.Length];
-            for (int i = 0; i < timePeriods.Length; i++)
-            {
-                timePeriods[i].Sell = false;
-                values[i] = timePeriods[i].ControlBits;
-            }
-            await inverterViaTCP.WriteModbusRegistersAsync(InverterAttributeType.TOUCtlBitsTime1, 0, values);
-            values = new ushort[1];
-            values[0] = 0;
-            await inverterViaTCP.WriteModbusRegistersAsync(InverterAttributeType.SolarSellEnable, 0, values);
-        }
-
-        public async Task TurnOnInverterSellAsync(int currentPeriodIndex, TimePeriod[] timePeriods)
-        {
-            ushort[] values = new ushort[timePeriods.Length];
-            for (int i = 0; i < timePeriods.Length; i++)
-            {
-                if (i == currentPeriodIndex)
-                    timePeriods[i].Sell = true;
-                else
-                    timePeriods[i].Sell = false;
-                values[i] = timePeriods[i].ControlBits;
-            }
-            await inverterViaTCP.WriteModbusRegistersAsync(InverterAttributeType.TOUCtlBitsTime1, 0, values);
-            values = new ushort[1];
-            values[0] = 1;
-            await inverterViaTCP.WriteModbusRegistersAsync(InverterAttributeType.SolarSellEnable, 0, values);
-        }
-        */
-
         private static DateTime GetIntervalTime(int intervalOffset)
         {
             DateTime nowTime = DateTime.Now;

@@ -6,7 +6,27 @@ using System.Collections.ObjectModel;
 
 namespace TaranisInterfaces
 {
-    
+    public record class BuySellActivity
+    {
+        public BuySellType ActivityType { get; set; }
+        public string Description { get; set; }
+        public float Power { get; set; }
+
+        public BuySellActivity()
+        {
+            ActivityType = BuySellType.NoActivity;
+            Description = "No Activity Specified";
+            Power = 0.0f;
+        }
+
+        public BuySellActivity(BuySellType activityType = BuySellType.NoActivity, string description = "No Activity Specified", float power = 0.0f)
+        {
+            ActivityType = activityType;
+            Description = description;
+            Power = power;
+        }
+    }
+
 
     public record class CurrentPriceRecord
     {

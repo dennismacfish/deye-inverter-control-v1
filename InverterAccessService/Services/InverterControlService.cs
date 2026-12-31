@@ -1,8 +1,9 @@
-﻿using System;
+﻿using InverterAccessService.BuySellStrategies;
+using Settings;
+using System;
 using System.Collections.Generic;
 using System.Text;
-using InverterAccessService.BuySellStrategies;
-using Settings;
+using TaranisInterfaces;
 
 namespace InverterAccessService.Services
 {
@@ -29,7 +30,18 @@ namespace InverterAccessService.Services
 
         private bool UseBuyOrSell {  get { return (autoBuy ?? false) || (autoSell ?? false); } }
 
-        private TaranisInterfaces.CurrentPriceRecord? currentPrices;
+        private CurrentPriceRecord? currentPrices;
+
+        private BuySellActivity currentBuySellActivity = new BuySellActivity(BuySellType.NoActivity);
+
+        public BuySellActivity CurrentBuySellActivity
+        {
+            get { return currentBuySellActivity; }
+            set
+            {
+                currentBuySellActivity = value;
+            }
+        }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
@@ -71,18 +83,26 @@ namespace InverterAccessService.Services
 
                 logger.LogInformation("InverterControlService - Checking Plan");
                 _currentTouSettings = await GetCurrentInverterControlAsync();
+                if (_currentTouSettings is null)
+                {
+                    CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity, "Waiting for TOU settings");
+                    await Task.Delay(10000, stoppingToken);
+                    continue;
+                }
 
                 bool? lowFeedinPrice;
                 float? price;
                 (lowFeedinPrice, price) = await CheckForLowFeedinPriceAsync();
                 if (lowFeedinPrice is null)
                 {
-                    await Task.Delay(10000, stoppingToken);
+                    CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity, "Waiting for pricing information");
+                    await Task.Delay(10000, stoppingToken);                   
                     continue;
                 }
                 if (lowFeedinPrice.Value)
                 {
                     logger.LogInformation($"InverterControlService - Feed-In price is too low {price}", -price);
+                    CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity, "Feed-In price is too low");
                     await Task.Delay(30000, stoppingToken);
                     continue;
                 }
@@ -107,7 +127,7 @@ namespace InverterAccessService.Services
 
                 autoSell = settingsService.SettingsInverter.UseAutoEnergySell;
 
-                if (_currentTouSettings != null && UseBuyOrSell)
+                if (UseBuyOrSell)
                 {
                     if (nextRunMinute <= DateTime.Now.TimeOfDay.TotalMinutes)
                     {
@@ -119,8 +139,10 @@ namespace InverterAccessService.Services
                         logger.LogTrace("InverterControlService - Not Checking at {time}", DateTime.Now.TimeOfDay);
                 }
                 else
+                {
+                    CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity, "Auto Buy and Auto Sell are disabled");
                     logger.LogTrace("InverterControlService - No operation at {time}", DateTime.Now.TimeOfDay);
-
+                }
 
                 double secondsToNextRun = nextRunMinute * 60 - DateTime.Now.TimeOfDay.TotalSeconds;
                 // Checks for low price every 10 seconds
@@ -137,6 +159,7 @@ namespace InverterAccessService.Services
             if (strategyService.CurrentSaleIntervals.Length == 0)
             {
                 logger.LogTrace("InverterControlService - No activity - Intervals not present");
+                CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity, "Interval list is empty");
                 return false;
             }
 
@@ -146,6 +169,7 @@ namespace InverterAccessService.Services
             if (!haveLock)
             {
                 logger.LogTrace("InverterControlService - Lock NOT acquired");
+                CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity, "Strategy Lock NOT Acquired!");
                 return false;
             }
             try
@@ -190,14 +214,22 @@ namespace InverterAccessService.Services
                     if (endTime.Days > 0)
                         endTime.Add(TimeSpan.FromDays(-endTime.Days));
                     logger.LogTrace("InverterControlService - Selling selPower {sellPower} until endTime {endTime}", sellPower, endTime);
+                    CurrentBuySellActivity = new BuySellActivity(BuySellType.Sell, "Battery capacity selling active", sellPower);
                 }
                 else
                 {
                     if (justUseSurplusSelling)
+                    {
                         touSettings.maxSellPower = sellPower;
+                        logger.LogTrace("InverterControlService - Selling surplus only");
+                        CurrentBuySellActivity = new BuySellActivity(BuySellType.SellSurplus, "Selling surplus solar only", sellPower);
+                    }
                     else
+                    {
                         touSettings.maxSellPower = (ushort)settingsService.SettingsInverter.MaxGridExport;
-                    logger.LogTrace("InverterControlService - Not Selling");
+                        logger.LogTrace("InverterControlService - No active selling");
+                        CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity, "No active selling");
+                    }
                 }
 
                 touSettings.SystemWorkMode = TaranisInterfaces.DeyeSystemWorkMode.ZeroExportToLoad;
@@ -245,6 +277,8 @@ namespace InverterAccessService.Services
                         {
                             touSettings.TimePeriods[i].GridCharge = true;
                             touSettings.TimePeriods[i].BatterySOC = (ushort)(settingsService.SettingsInverter.GridStopCapacity * 100.0f / settingsService.SettingsInverter.Capacity);
+                            // NOTE - Cannot Buy and Sell at the same time :)
+                            CurrentBuySellActivity = new BuySellActivity(BuySellType.Buy, "Buying energy from Grid");
                         }
                         else
                             touSettings.TimePeriods[i].GridCharge = false;

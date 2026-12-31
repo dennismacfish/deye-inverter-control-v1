@@ -5,6 +5,14 @@ using System.Text.Json.Serialization;
 
 namespace TaranisInterfaces
 {
+    public enum BuySellType
+    {
+        NoActivity,
+        Sell,
+        Buy,
+        SellSurplus
+    }
+
     public enum AdvancedPriceType
     {
         Low,
