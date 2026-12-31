@@ -183,11 +183,12 @@ namespace InverterAccessService.Services
                 EnergySaleInterval currentInterval = strategyService.CurrentSaleIntervals[0];
 
                 bool justUseSurplusSelling = false;
-                int startSOCoffset = (int)((currentInterval.BatteryStartCharge_kWh - settingsService.SettingsInverter.Capacity) * 100.0 / settingsService.SettingsInverter.Capacity);
-                if (Math.Abs(startSOCoffset) <= 2)
+                double startSOCoffset = (settingsService.SettingsInverter.Capacity - currentInterval.BatteryStartCharge_kWh) * 100.0 / settingsService.SettingsInverter.Capacity;
+                if (startSOCoffset < 0.97)
                 {
-                    int endSOCoffset = (int)((currentInterval.BatteryEndCharge_kWh - settingsService.SettingsInverter.Capacity) * 100.0 / settingsService.SettingsInverter.Capacity);
-                    justUseSurplusSelling = Math.Abs(endSOCoffset) <= 2;
+                    double endSOCoffset = (settingsService.SettingsInverter.Capacity - currentInterval.BatteryEndCharge_kWh) * 100.0 / settingsService.SettingsInverter.Capacity;
+                    // effectively only selling excess solar capacity after reaching full charge
+                    justUseSurplusSelling = endSOCoffset < 0.97;
                 }
  
                 // Power provided by the battery - TOU not used to sell full charge surplus power
