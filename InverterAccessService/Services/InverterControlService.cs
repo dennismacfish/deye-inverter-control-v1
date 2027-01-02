@@ -216,7 +216,7 @@ namespace InverterAccessService.Services
                     if (endTime.Days > 0)
                         endTime.Add(TimeSpan.FromDays(-endTime.Days));
                     logger.LogTrace("InverterControlService - Selling selPower {sellPower} until endTime {endTime}", sellPower, endTime);
-                    CurrentBuySellActivity = new BuySellActivity(BuySellType.Sell, "Battery capacity selling active", sellPower);
+                    CurrentBuySellActivity = new BuySellActivity(BuySellType.Sell);
                 }
                 else
                 {
@@ -224,13 +224,13 @@ namespace InverterAccessService.Services
                     {
                         touSettings.maxSellPower = sellPower;
                         logger.LogTrace("InverterControlService - Selling surplus only");
-                        CurrentBuySellActivity = new BuySellActivity(BuySellType.SellSurplus, "Selling surplus solar only", sellPower);
+                        CurrentBuySellActivity = new BuySellActivity(BuySellType.SellSurplus);
                     }
                     else
                     {
                         touSettings.maxSellPower = (ushort)settingsService.SettingsInverter.MaxGridExport;
                         logger.LogTrace("InverterControlService - No active selling");
-                        CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity, "No active selling");
+                        CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity);
                     }
                 }
 
@@ -280,7 +280,7 @@ namespace InverterAccessService.Services
                             touSettings.TimePeriods[i].GridCharge = true;
                             touSettings.TimePeriods[i].BatterySOC = (ushort)(settingsService.SettingsInverter.GridStopCapacity * 100.0f / settingsService.SettingsInverter.Capacity);
                             // NOTE - Cannot Buy and Sell at the same time :)
-                            CurrentBuySellActivity = new BuySellActivity(BuySellType.Buy, "Buying energy from Grid");
+                            CurrentBuySellActivity = new BuySellActivity(BuySellType.Buy);
                         }
                         else
                             touSettings.TimePeriods[i].GridCharge = false;
@@ -290,6 +290,19 @@ namespace InverterAccessService.Services
                         touSettings.TimePeriods[i].Sell = false;
                         touSettings.TimePeriods[i].GridCharge = false;
                     }
+                }
+
+                if (CurrentBuySellActivity.ActivityType == BuySellType.NoActivity)
+                { 
+                    if (currentInterval.SolarToLoad_W > 0)
+                        if (currentInterval.BatteryToLoad_W == 0)
+                            CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity, "Running & charging on Solar Only");
+                        else
+                            CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity, "Running on Battery & Solar");
+                    else if (currentInterval.BatteryToLoad_W > 0)
+                        CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity, "Running on Battery Only");
+                    else
+                        CurrentBuySellActivity = new BuySellActivity(BuySellType.NoActivity, "No Load or Charge Activity!!!");
                 }
 
                 await queryInverterService.SetCurrentInverterTOUAsync(touSettings);
