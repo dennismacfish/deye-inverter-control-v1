@@ -12,8 +12,8 @@ set "START_TYPE=auto"
 
 :: Log On As Account Settings
 :: Examples: "LocalSystem", "NT AUTHORITY\LocalService", "NT AUTHORITY\NetworkService", ".\LocalUser", or "DOMAIN\DomainUser"
-set "SERVICE_ACCOUNT=.\dennis"
-set "SERVICE_PASSWORD=kir3sty"
+set "SERVICE_ACCOUNT=.\??????"
+set "SERVICE_PASSWORD=???????"
 
 :: ==========================================
 :: Check for Administrator privileges
