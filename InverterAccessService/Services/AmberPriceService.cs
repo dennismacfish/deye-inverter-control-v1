@@ -22,7 +22,7 @@ namespace InverterAccessService.Services
                 if (amberUtilities is null)
                 {
                     ILogger<AmberUtilities> amberLogger = loggerFactory.CreateLogger<AmberUtilities>();
-                    amberUtilities = new AmberUtilities(settingsService.SettingsAnalysis.AmberApiKey, amberLogger);
+                    amberUtilities = new AmberUtilities(settingsService.SettingsInverter.AmberApiKey, amberLogger);
                 }
                 return amberUtilities;
             }

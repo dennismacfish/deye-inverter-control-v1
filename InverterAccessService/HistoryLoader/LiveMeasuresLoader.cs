@@ -57,7 +57,7 @@ namespace InverterAccessService.HistoryLoader
         {
             this.inverterType = settingsService.InverterType;
             this.logger = logger;
-            HistoryLoader_Energy = new HistoryLoader_Energy(inverterType, 10, settingsService.SettingsAnalysis.AmberApiKey, logger);
+            HistoryLoader_Energy = new HistoryLoader_Energy(inverterType, 10, settingsService.SettingsInverter.AmberApiKey, logger);
             solarModerationIntervals = settingsService.SettingsInverter.SolarModerationIntervals;
         }
 

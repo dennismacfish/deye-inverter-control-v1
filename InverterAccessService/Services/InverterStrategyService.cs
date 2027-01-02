@@ -144,7 +144,7 @@ namespace InverterAccessService.Services
                                 calcTime,
                                 IntervalType.FiveMinute,
                                 10,
-                                _settingsService.SettingsAnalysis.AmberApiKey,
+                                _settingsService.SettingsInverter.AmberApiKey,
                                 logger
                             );
 
@@ -198,12 +198,10 @@ namespace InverterAccessService.Services
                             , CurrentPriceRecords.StartTime.DateTime, CurrentPriceRecords.Intervals.Length);
 
                     SettingsInverter settingsInverter = _settingsService.SettingsInverterCopy;
-                    SettingsAnalysis settingsAnalysis = _settingsService.SettingsAnalysisCopy;
 
                     // Prepare the structure for estimating battery capacity over the next 24 hours
                     // and for identifying optimal energy buy and sell points
                     BuySellStrategyControl buySellStrategyControl = new BuySellStrategyControl(
-                        settingsAnalysis,
                         settingsInverter,
                         solarForecast,
                         LoadEstimate,
@@ -288,7 +286,7 @@ namespace InverterAccessService.Services
             DateTime now = DateTime.Now;
             DateTime sunrise;
             DateTime sunset;
-            (sunrise, sunset) = BuySellStrategy_Core.GetNormaliedSunriseSunset(now, _settingsService.SettingsAnalysis.Coordinates);
+            (sunrise, sunset) = BuySellStrategy_Core.GetNormaliedSunriseSunset(now, _settingsService.SettingsInverter.Coordinates);
 
             int sumIntervals = _settingsService.SettingsInverter.SolarModerationIntervals;
             int thresholdPower = _settingsService.SettingsInverter.SolarModerationThresholdPower;

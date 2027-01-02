@@ -13,7 +13,6 @@ namespace InverterAccessService.BuySellStrategies
         private IBuyStrategy buyStrategy_Main;
 
         internal BuySellStrategyControl(
-            Settings.SettingsAnalysis settingsAnalysis,
             Settings.SettingsInverter settingsInverter,
             ReadingIntervals_SolarForecast readingIntervals_SolarForecast,
             ReadingIntervals_LoadEstimate readingIntervals_LoadEstimate,
@@ -23,7 +22,7 @@ namespace InverterAccessService.BuySellStrategies
             ILogger logger
         ) 
         {
-            buySellStrategy_Core = new BuySellStrategy_Core(settingsAnalysis, settingsInverter, readingIntervals_SolarForecast, readingIntervals_LoadEstimate, readingIntervalsPrice, currentReadings, startIntervalChanged, logger);
+            buySellStrategy_Core = new BuySellStrategy_Core(settingsInverter, readingIntervals_SolarForecast, readingIntervals_LoadEstimate, readingIntervalsPrice, currentReadings, startIntervalChanged, logger);
             sellStrategy_Main = new SellStrategy_Main(buySellStrategy_Core);
             buyStrategy_Main = new BuyStrategy_Main(buySellStrategy_Core);
         }

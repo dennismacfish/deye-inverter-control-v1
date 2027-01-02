@@ -14,7 +14,6 @@ namespace InverterAccessService.BuySellStrategies
     {
         private BuySellStrategy_Core BuySellStrategy_Core { get; init; }
         internal EnergyInterval[] Intervals { get { return BuySellStrategy_Core.Intervals; } }
-        internal SettingsAnalysis SettingsAnalysis { get { return BuySellStrategy_Core.SettingsAnalysis; } }
         internal SettingsInverter SettingsInverter { get { return BuySellStrategy_Core.SettingsInverter; } }
         internal DateTime StartTime { get { return BuySellStrategy_Core.StartTime; } }
         internal DateTime Sunrise { get { return BuySellStrategy_Core.Sunrise; } }
@@ -353,9 +352,9 @@ namespace InverterAccessService.BuySellStrategies
         private EnergySaleInterval[] PrepareSaleIntervals()
         {
             EnergySaleInterval[] saleIntervals = new EnergySaleInterval[
-                SettingsAnalysis.IntervalCount
+                SettingsInverter.IntervalCount
             ];
-            for (int i = 0; i < SettingsAnalysis.IntervalCount; i++)
+            for (int i = 0; i < SettingsInverter.IntervalCount; i++)
                 saleIntervals[i] = new EnergySaleInterval(BuySellStrategy_Core.Intervals[i]);
             return saleIntervals;
         }

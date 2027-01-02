@@ -9,7 +9,6 @@ namespace InverterAccessService.BuySellStrategies
     {
         private BuySellStrategy_Core BuySellStrategy_Core { get; init; }
         internal EnergyInterval[] Intervals { get { return BuySellStrategy_Core.Intervals; } }
-        internal SettingsAnalysis SettingsAnalysis { get { return BuySellStrategy_Core.SettingsAnalysis; } }
         internal SettingsInverter SettingsInverter { get { return BuySellStrategy_Core.SettingsInverter; } }
         internal DateTime StartTime { get { return BuySellStrategy_Core.StartTime; } }
         internal DateTime Sunrise { get { return BuySellStrategy_Core.Sunrise; } }

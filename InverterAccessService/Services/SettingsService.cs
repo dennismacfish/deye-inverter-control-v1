@@ -14,8 +14,6 @@ namespace InverterAccessService.Services
         private DeyeStaticConfig _staticConfig;
         private DeyeAuthorisationSettings _authorisationSettings;
         private DeyeServerSettings _deyeServerSettings;
-
-        private SettingsAnalysis _settingsAnalysis;
         private SettingsBattery _settingsBattery;
         private SettingsInverter _settingsInverter;
         private SettingsTimeOfUse _settingsTimeOfUse;
@@ -65,22 +63,6 @@ namespace InverterAccessService.Services
             get
             {
                 return _deyeServerSettings with { };
-            }
-        }
-
-        public SettingsAnalysis SettingsAnalysisCopy
-        {
-            get
-            {
-                return _settingsAnalysis with { };
-            }
-        }
-
-        public SettingsAnalysis SettingsAnalysis
-        {
-            get
-            {
-                return _settingsAnalysis;
             }
         }
 
@@ -145,7 +127,6 @@ namespace InverterAccessService.Services
             _serverSettings = ServerSettings.LoadSettings<ServerSettings>();
             _inverterType = InverterTypes.GetInverterType(_serverSettings.InverterManufacturer, _serverSettings.InverterModel);
 
-            _settingsAnalysis = SettingsAnalysis.LoadSettings<SettingsAnalysis>();
             _settingsBattery = SettingsBattery.LoadSettings<SettingsBattery>();
             _settingsInverter = SettingsInverter.LoadSettings<SettingsInverter>();
             _settingsTimeOfUse = SettingsTimeOfUse.LoadSettings<SettingsTimeOfUse>();
