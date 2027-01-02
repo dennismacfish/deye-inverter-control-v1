@@ -10,6 +10,7 @@ using System.Reflection.Metadata.Ecma335;
 
 namespace Settings
 {
+    public record class SettingsCoordinates(float latitude, float longitude);
     public record class SettingsInverter_Raw
     {
         [JsonInclude] 
@@ -56,6 +57,14 @@ namespace Settings
         // Forecast values below this threshold are not used for moderation
         [JsonInclude]
         public int solarModerationThresholdPower { get; internal set; } = 100;
+        [JsonInclude]
+        public string amberApiKey;
+        [JsonInclude]
+        public int intervalDuration = 5;        
+        [JsonInclude]
+        public float latitude;
+        [JsonInclude]
+        public float longitude;
 
         [JsonInclude]
         public List<SellPriceWindow_Raw> sellPriceWindowList = new List<SellPriceWindow_Raw>();
@@ -63,7 +72,9 @@ namespace Settings
         [JsonInclude]
         public AdvancedPriceType advancedPriceType;
 
-        public SettingsInverter_Raw(){ }
+        public SettingsInverter_Raw() 
+        {
+        }
 
         public SettingsInverter_Raw(SettingsInverter settings) 
         {
@@ -86,6 +97,11 @@ namespace Settings
             useAutoEnergySell = settings.UseAutoEnergySell;
             solarModerationIntervals = settings.SolarModerationIntervals;
             solarModerationThresholdPower = settings.SolarModerationThresholdPower;
+
+            amberApiKey = settings.AmberApiKey;
+            intervalDuration = settings.IntervalDuration;
+            latitude = settings.Coordinates.latitude;
+            longitude = settings.Coordinates.longitude;
 
             foreach (var priceWindow in settings.SellPriceWindowList)
             {
@@ -323,6 +339,29 @@ namespace Settings
             set { SetField(ref solarModerationThresholdPower, value); }
         }
 
+        private string amberApiKey;
+
+        public string AmberApiKey
+        {
+            get { return amberApiKey; }
+            set { SetField(ref amberApiKey, value); }
+        }
+
+        private int intervalDuration = 5;
+        public int IntervalDuration
+        {
+            get { return intervalDuration; }
+            set
+            {
+                SetField(ref intervalDuration, value);
+            }
+        }
+
+        [JsonIgnore]
+        public int IntervalCount { get { return 24 * 60 / intervalDuration; } }
+
+        public SettingsCoordinates Coordinates { get; set; }
+
 
         private ObservableCollection<SellPriceWindow> sellPriceWindowList;
         public ObservableCollection<SellPriceWindow> SellPriceWindowList 
@@ -387,6 +426,10 @@ namespace Settings
             BuyPriceTolerance = 1.5f;
             SellPriceTolerance = 0.75f;
 
+            IntervalDuration = 5;
+            AmberApiKey = "";
+            Coordinates = new SettingsCoordinates( 0.0f, 0.0f);
+
             sellPriceWindowList = new ObservableCollection<SellPriceWindow>();
             // Default min sell price is 1.0 cents
             sellPriceWindowList.Add(new SellPriceWindow(TimeSpan.FromHours(0), 1.0f, this));
@@ -418,7 +461,10 @@ namespace Settings
             UseAutoEnergyBuy = raw.useAutoEnergyBuy;
             SolarModerationIntervals = raw.solarModerationIntervals;
             SolarModerationThresholdPower = raw.solarModerationThresholdPower;
-            
+
+            AmberApiKey = raw.amberApiKey;
+            IntervalDuration = raw.intervalDuration;
+            Coordinates = new SettingsCoordinates(raw.latitude, raw.longitude);
 
             sellPriceWindowList = new ObservableCollection<SellPriceWindow>();
 

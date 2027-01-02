@@ -23,7 +23,6 @@ namespace InverterAccessService.BuySellStrategies
     public class BuySellStrategy_Core
     {
         internal EnergyInterval[] Intervals { get; init; }
-        internal Settings.SettingsAnalysis SettingsAnalysis { get; init; }
         internal Settings.SettingsInverter SettingsInverter { get; init; }
         internal DateTime StartTime { get; init; }
         internal DateTime Sunrise { get; init; }
@@ -36,7 +35,6 @@ namespace InverterAccessService.BuySellStrategies
         internal bool startIntervalChanged;
 
         public BuySellStrategy_Core(
-            Settings.SettingsAnalysis settingsAnalysis,
             Settings.SettingsInverter settingsInverter,
             ReadingIntervals_SolarForecast readingIntervals_SolarForecast,
             ReadingIntervals_LoadEstimate readingIntervals_LoadEstimate,
@@ -45,7 +43,6 @@ namespace InverterAccessService.BuySellStrategies
             bool startIntervalChanged,
             ILogger logger)
         {
-            SettingsAnalysis = settingsAnalysis;
             SettingsInverter = settingsInverter;
             this.Logger = logger;
             this.startIntervalChanged = startIntervalChanged;
@@ -56,11 +53,11 @@ namespace InverterAccessService.BuySellStrategies
             // Expected selling from battery occurs just before Sunrise (morning peak rates)
             // and just after sunset (evening peak rates)
 
-            (Sunrise, Sunset) = GetNormaliedSunriseSunset(StartTime, SettingsAnalysis.Coordinates);
+            (Sunrise, Sunset) = GetNormaliedSunriseSunset(StartTime, SettingsInverter.Coordinates);
 
-            Intervals = new EnergyInterval[settingsAnalysis.IntervalCount];
+            Intervals = new EnergyInterval[settingsInverter.IntervalCount];
 
-            for (int i = 0; i < settingsAnalysis.IntervalCount; i++)
+            for (int i = 0; i < settingsInverter.IntervalCount; i++)
             {
                 double solarAvailable = readingIntervals_SolarForecast.Intervals[i].PVPowerTotal;
 
@@ -108,7 +105,7 @@ namespace InverterAccessService.BuySellStrategies
         public double IntervalEnergyFromPower(double powerWatts)
         {
             // Convert power in watts to energy in kilowatt hours for the interval
-            double energyWattMinutes = ((double)powerWatts) * (double)SettingsAnalysis.IntervalDuration;
+            double energyWattMinutes = ((double)powerWatts) * (double)SettingsInverter.IntervalDuration;
             double energyWattHours = energyWattMinutes / 60.0;
             double energyKiloWattHours = energyWattHours / 1000.0;
             return Math.Round(energyKiloWattHours, 3);
@@ -119,7 +116,7 @@ namespace InverterAccessService.BuySellStrategies
             // convert energy in kilowatt hours to power in watts for the interval
             double energyWattHours = energyKiloWattHours * 1000.0;
             double energyWattMinutes = energyWattHours * 60.0;
-            double powerWatts = energyWattMinutes / (double)SettingsAnalysis.IntervalDuration;
+            double powerWatts = energyWattMinutes / (double)SettingsInverter.IntervalDuration;
             return powerWatts;
         }
 
