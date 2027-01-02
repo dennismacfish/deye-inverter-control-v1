@@ -77,7 +77,7 @@ namespace InverterAccessService.Services
 
         private async Task StartProcessingAsync(CancellationToken stoppingToken)
         {
-            double nextRunMinute = 0.0;
+            double nextRunMinute = (((int)DateTime.Now.TimeOfDay.TotalMinutes) / 5) * 5 + 0.5;
             while (!stoppingToken.IsCancellationRequested)
             {
                 int dayMinute = (((int)DateTime.Now.TimeOfDay.TotalMinutes) / 5) * 5;
@@ -148,7 +148,7 @@ namespace InverterAccessService.Services
                 double secondsToNextRun = nextRunMinute * 60 - DateTime.Now.TimeOfDay.TotalSeconds;
                 // Checks for low price every 10 seconds
                 logger.LogTrace("InverterControlService - Delay for {seconds} seconds", secondsToNextRun);
-                if (secondsToNextRun > 10)
+                if (secondsToNextRun > 10 || secondsToNextRun < 0)
                     await Task.Delay(10000, stoppingToken);
                 else
                     await Task.Delay((int)(secondsToNextRun * 1000.0), stoppingToken);
