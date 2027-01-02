@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
   <Project Path="AmberElectricityAPI-main/AmberElectricityAPI.csproj" />
   <Project Path="DeyeAPI/DeyeAPI.csproj" />
   <Project Path="InverterAccessService/InverterAccessService.csproj" />
