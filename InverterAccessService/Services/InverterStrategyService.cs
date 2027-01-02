@@ -198,6 +198,7 @@ namespace InverterAccessService.Services
                             , CurrentPriceRecords.StartTime.DateTime, CurrentPriceRecords.Intervals.Length);
 
                     SettingsInverter settingsInverter = _settingsService.SettingsInverterCopy;
+                    
 
                     // Prepare the structure for estimating battery capacity over the next 24 hours
                     // and for identifying optimal energy buy and sell points
